@@ -1,0 +1,68 @@
+(function(root){
+'use strict';
+const P=1,L=2,N=3,S=4,G=5,B=6,R=7,K=8;
+const names=['','歩','香','桂','銀','金','角','飛','玉','と','成香','成桂','成銀','','馬','龍'];
+const values=[0,100,290,320,430,520,760,900,20000,540,530,530,530,0,1050,1250];
+const type=p=>Math.abs(p), side=p=>p>0?1:-1, base=t=>t>8?t-8:t, row=i=>Math.floor(i/9), col=i=>i%9;
+function initial(){let b=Array(81).fill(0);let back=[L,N,S,G,K,G,S,N,L];for(let c=0;c<9;c++){b[c]=-back[c];b[18+c]=-P;b[54+c]=P;b[72+c]=back[c]}b[10]=-R;b[16]=-B;b[64]=B;b[70]=R;return{b,h:{1:Array(9).fill(0),'-1':Array(9).fill(0)},turn:1}}
+function clone(s){return{b:s.b.slice(),h:{1:s.h[1].slice(),'-1':s.h[-1].slice()},turn:s.turn}}
+function targets(b,i){let p=b[i],t=type(p),o=side(p),r=row(i),c=col(i),a=[];if(!p)return a;
+const step=(dr,dc,slide=false)=>{for(let n=1;n<9;n++){let y=r+dr*o*n,x=c+dc*o*n;if(y<0||y>8||x<0||x>8)break;let j=y*9+x;if(b[j]&&side(b[j])===o)break;a.push(j);if(b[j]||!slide)break}};
+if(t===P)step(-1,0);else if(t===L)step(-1,0,true);else if(t===N){step(-2,-1);step(-2,1)}else if(t===S){[[-1,-1],[-1,0],[-1,1],[1,-1],[1,1]].forEach(v=>step(...v))}else if(t===G||[9,10,11,12].includes(t)){[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,0]].forEach(v=>step(...v))}else if(t===K){for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++)if(dr||dc)step(dr,dc)}else{if(t===B||t===14){[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(v=>step(...v,true));if(t===14)[[-1,0],[1,0],[0,-1],[0,1]].forEach(v=>step(...v))}if(t===R||t===15){[[-1,0],[1,0],[0,-1],[0,1]].forEach(v=>step(...v,true));if(t===15)[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(v=>step(...v))}}return a}
+function attacks(b,i,j){
+ let p=b[i];if(!p||i===j)return false;let t=type(p),o=side(p),dr=(row(j)-row(i))*o,dc=(col(j)-col(i))*o,ar=Math.abs(dr),ac=Math.abs(dc),ray=false;
+ if(t===P)return dr===-1&&dc===0;
+ if(t===N)return dr===-2&&ac===1;
+ if(t===S)return dr===-1&&ac<=1||dr===1&&ac===1;
+ if(t===G||t>=9&&t<=12)return dr===-1&&ac<=1||dr===0&&ac===1||dr===1&&dc===0;
+ if(t===K)return ar<=1&&ac<=1;
+ if(t===L)ray=dr<0&&dc===0;
+ if(t===B||t===14){if(t===14&&(ar+ac===1))return true;ray=ar===ac}
+ if(t===R||t===15){if(t===15&&ar===1&&ac===1)return true;ray=dr===0||dc===0}
+ if(!ray)return false;let rr=Math.sign(row(j)-row(i)),cc=Math.sign(col(j)-col(i));for(let r=row(i)+rr,c=col(i)+cc;r!==row(j)||c!==col(j);r+=rr,c+=cc)if(b[r*9+c])return false;return true
+}
+function check(s,o=s.turn){let k=s.b.indexOf(o*K);if(k<0)return false;for(let i=0;i<81;i++)if(s.b[i]&&side(s.b[i])!==o&&attacks(s.b,i,k))return true;return false}
+function apply(s,m){let n=clone(s),o=s.turn;if(m.from<0){n.h[o][m.drop]--;n.b[m.to]=o*m.drop}else{let t=type(n.b[m.from]),capture=n.b[m.to];if(capture)n.h[o][base(type(capture))]++;n.b[m.from]=0;n.b[m.to]=o*(m.promote?t+8:t)}n.turn=-o;return n}
+const zone=(i,o)=>o===1?row(i)<=2:row(i)>=6;
+function pseudo(s){let a=[],o=s.turn;for(let i=0;i<81;i++){let p=s.b[i];if(!p||side(p)!==o)continue;let t=type(p);for(const to of targets(s.b,i)){if(type(s.b[to])===K)continue;let can=[P,L,N,S,B,R].includes(t)&&(zone(i,o)||zone(to,o)),r=o===1?row(to):8-row(to),must=(t===P||t===L)&&r===0||t===N&&r<=1;if(!must)a.push({from:i,to,promote:false});if(can)a.push({from:i,to,promote:true})}}
+for(let t=1;t<=7;t++)if(s.h[o][t])for(let to=0;to<81;to++){if(s.b[to])continue;let r=o===1?row(to):8-row(to);if((t===P||t===L)&&r===0||t===N&&r<=1)continue;if(t===P&&s.b.some((p,i)=>p===o*P&&col(i)===col(to)))continue;a.push({from:-1,to,drop:t,promote:false})}return a}
+function legal(s,skipPawnMate=false){return pseudo(s).filter(m=>{let n=apply(s,m);if(check(n,s.turn))return false;if(!skipPawnMate&&m.drop===P&&targets(n.b,m.to).includes(n.b.indexOf(n.turn*K))&&!legal(n,true).length)return false;return true})}
+function key(s){return s.b.join(',')+'|'+s.h[1].join(',')+'|'+s.h[-1].join(',')+'|'+s.turn}
+function declaration(s){let o=s.turn,k=s.b.indexOf(o*K);if(k<0||!zone(k,o)||check(s,o))return false;let count=0,points=0;s.b.forEach((p,i)=>{if(p&&side(p)===o&&type(p)!==K&&zone(i,o)){count++;points+=[B,R].includes(base(type(p)))?5:1}});for(let t=1;t<=7;t++)points+=s.h[o][t]*([B,R].includes(t)?5:1);return count>=10&&points>=(o===1?28:27)}
+function evaluate(s){
+ let total=0,kings={1:s.b.indexOf(K),'-1':s.b.indexOf(-K)},force=0;for(let p of s.b)if(p&&type(p)!==K)force+=values[type(p)];const endgame=Math.max(0,1-force/12000);
+ for(let i=0;i<81;i++){let p=s.b[i];if(!p)continue;let o=side(p),t=type(p),r=o===1?row(i):8-row(i),advance=8-r,center=4-Math.abs(4-col(i)),v=values[t];
+  if(t===P)v+=advance*4+center*2;
+  else if(t===N)v+=center*5+advance*3-(r===8?8:0);
+  else if(t===S||t===G){v+=center*3;let k=kings[o];if(k>=0){let distance=Math.max(Math.abs(row(k)-row(i)),Math.abs(col(k)-col(i)));v+=Math.max(0,3-distance)*12;}}
+  else if(t===B||t===R||t===14||t===15)v+=targets(s.b,i).length*3+(t>8?center*5:0);
+  else if(t===K){v+=(r*4-Math.abs(4-col(i))*-4)*(1-endgame);let threats=0,guards=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){let y=row(i)+dr,x=col(i)+dc;if(y<0||y>8||x<0||x>8)continue;let q=s.b[y*9+x];if(q&&side(q)===o&&type(q)!==K)guards+=type(q)===G||type(q)===S?12:5;if(q&&side(q)!==o)threats+=12;}v+=guards-threats;}
+  else v+=advance*3;
+  total+=o*v;
+ }
+ for(let o of [1,-1])for(let t=1;t<=7;t++)total+=o*s.h[o][t]*values[t]*1.04;return Math.round(total*s.turn)
+}
+function search(s,{ms=900,depth=5,level=9,progress=null,history=[]}={}){
+ const start=Date.now(),end=start+ms,timeout=Symbol('timeout'),tt=new Map(),killers=[],path=new Set();let nodes=0,completed=0,scored=[],rootMoves=legal(s);if(!rootMoves.length)return{move:null,pv:[],depth:0,nodes,score:-90000,candidates:[]};
+ const moveKey=m=>(m.from+1)*512+m.to*4+(m.promote?1:0)+(m.drop||0)*65536;
+ function order(s,moves,ply,preferred){return moves.map(m=>({m,v:(preferred&&moveKey(m)===moveKey(preferred)?1e7:0)+(s.b[m.to]?values[type(s.b[m.to])]*16-values[type(s.b[m.from])||1]:0)+(m.promote?500:0)+(killers[ply]===moveKey(m)?300:0)})).sort((a,b)=>b.v-a.v).map(x=>x.m)}
+ function tick(){nodes++;if((nodes&31)===0&&Date.now()>=end)throw timeout}
+ function neg(s,d,alpha,beta,ply,q=0){
+  tick();const inCheck=check(s);if(ply>=16)return{v:evaluate(s),pv:[]};const hash=key(s);if(path.has(hash))return{v:0,pv:[]};let entry=d>0?tt.get(hash):null;
+  if(entry&&entry.depth>=d&&Math.abs(entry.v)<80000){if(entry.flag==='exact')return{v:entry.v,pv:entry.pv};if(entry.flag==='lower')alpha=Math.max(alpha,entry.v);if(entry.flag==='upper')beta=Math.min(beta,entry.v);if(alpha>=beta)return{v:entry.v,pv:entry.pv}}
+  const origAlpha=alpha,origBeta=beta;let best=-Infinity,bestPV=[],moves;
+  if(d<=0&&!inCheck){best=evaluate(s);if(best>=beta)return{v:best,pv:[]};if(best>alpha)alpha=best;if(q>=4)return{v:best,pv:[]};moves=pseudo(s).filter(m=>(s.b[m.to]||m.promote)&&!check(apply(s,m),s.turn));if(!moves.length)return{v:best,pv:[]}}
+  else{moves=legal(s);if(!moves.length)return{v:-90000+ply,pv:[]}}
+  path.add(hash);
+  try{for(let m of order(s,moves,ply,entry?.pv?.[0])){let child=neg(apply(s,m),d-1,-beta,-alpha,ply+1,q+(d<=0?1:0)),v=-child.v;if(v>best){best=v;bestPV=[m,...child.pv]}if(v>alpha)alpha=v;if(alpha>=beta){if(!s.b[m.to])killers[ply]=moveKey(m);break}}}finally{path.delete(hash)}
+  if(d>0&&tt.size<14000)tt.set(hash,{depth:d,v:best,flag:best<=origAlpha?'upper':best>=origBeta?'lower':'exact',pv:bestPV.slice(0,8)});return{v:best,pv:bestPV}
+ }
+ rootMoves=order(s,rootMoves,0,null);let fallback=rootMoves[0];
+ for(let d=1;d<=depth;d++){let round=[];try{for(let m of rootMoves){if(Date.now()>=end)throw timeout;let n=apply(s,m),child=neg(n,d-1,-Infinity,Infinity,1),penalty=history.filter(h=>h===key(n)).length*12;round.push({m,v:-child.v-penalty,pv:[m,...child.pv].slice(0,8)})}}catch(err){if(err!==timeout)throw err;break}
+ scored=round.sort((a,b)=>b.v-a.v);completed=d;rootMoves=scored.map(x=>x.m);fallback=scored[0].m;if(progress)progress({depth:d,nodes,elapsed:Date.now()-start,score:scored[0].v});if(scored[0].v>80000)break;
+ }
+ if(scored.length){const tolerance=[350,250,165,100,65,35,15,5,0][level-1]??0,candidates=scored.filter(x=>scored[0].v-x.v<=tolerance),weights=candidates.map(x=>Math.exp((x.v-scored[0].v)/Math.max(12,tolerance/2)));let pick=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<candidates.length;i++){pick-=weights[i];if(pick<=0){fallback=candidates[i].m;break}}}
+ const chosen=scored.find(x=>moveKey(x.m)===moveKey(fallback));return{move:fallback,pv:chosen?.pv||[fallback],depth:completed,nodes,elapsed:Date.now()-start,score:chosen?.v??evaluate(s),candidates:scored.slice(0,3).map(x=>({move:x.m,score:x.v,pv:x.pv}))}
+}
+const api={initial,clone,targets,check,apply,legal,pseudo,key,declaration,search,names,values,type,side,base,zone,evaluate,attacks};root.Shogi=api;if(typeof module!=='undefined')module.exports=api;
+})(typeof self!=='undefined'?self:globalThis);
