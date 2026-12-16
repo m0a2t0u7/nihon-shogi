@@ -1,14 +1,23 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>日本将棋 | 画面幅の確認</title>
-<style>body{margin:0;background:#101512;color:#fff;text-align:center;font:15px sans-serif}button{min-height:44px;padding:0 14px}iframe{display:block;border:none;margin:auto;max-width:100%}</style>
-<nav aria-label="表示幅"><button>360</button> <button>390</button> <button>540</button> px <output></output></nav>
-<iframe title="日本将棋" width="540" height="850" src="../index.html?preview=round8b"></iframe>
+<title>日本将棋 | 縦画面の検証</title>
+<style>body{margin:0;background:#101512;color:#fff;text-align:center;font:14px sans-serif}button{min-height:40px;padding:0 10px}iframe{display:block;border:none;margin:auto;max-width:100%}output{display:block;line-height:24px}</style>
+<nav aria-label="表示サイズ"></nav><output></output>
+<iframe title="日本将棋" width="360" height="640" src="../index.html?preview=baseline9"></iframe>
 <script>
 const frame=document.querySelector('iframe');
 function measure(){
- const d=frame.contentDocument.documentElement;
- document.querySelector('output').textContent=d.clientWidth+'px / 横はみ出し '+Math.max(0,d.scrollWidth-d.clientWidth)+'px';
+ const doc=frame.contentDocument,d=doc.documentElement;
+ const rect=s=>doc.querySelector(s)?.getBoundingClientRect();
+ const board=rect('#board'),dock=rect('#playDock'),buttons=rect('.tools');
+ if(!board||!dock||!buttons)return;
+ const cells=[...doc.querySelectorAll('#board .cell')];
+ const hits=cells.filter(c=>{const r=c.getBoundingClientRect();return c.contains(doc.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+ const ninth=hits.filter(c=>cells.indexOf(c)>=72).length;
+ const text=[d.clientWidth+'×'+d.clientHeight,'盤 '+Math.round(board.top)+'〜'+Math.round(board.bottom),'操作 '+Math.round(dock.top)+'〜'+Math.round(buttons.bottom),'全体 '+hits.length+'/81','下段 '+ninth+'/9','横超過 '+(d.scrollWidth-d.clientWidth),'スクロール '+d.scrollTop].join(' ｜ ');
+ const out=document.querySelector('output');if(out.textContent!==text)out.textContent=text;
 }
-frame.onload=()=>{frame.contentDocument.documentElement.style.scrollbarWidth='none';new ResizeObserver(measure).observe(frame.contentDocument.documentElement);measure()};
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{frame.width=b.textContent;measure()});
+frame.onload=()=>{frame.contentDocument.documentElement.style.scrollbarWidth='none';measure();setInterval(measure,180)};
+for(const size of ['360×560','360×640','375×667','390×700','390×844','412×732','430×760','430×932','540×850']){
+ const b=document.createElement('button');b.textContent=size;b.onclick=()=>{[frame.width,frame.height]=size.split('×');measure()};document.querySelector('nav').append(b)
+}
 </script></html>
