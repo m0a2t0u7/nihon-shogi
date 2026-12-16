@@ -75,6 +75,27 @@ const Salon=(()=>{
   return url(art,100,100)
  }
  const portraits=cast.map(portrait);
+ const rewards=[35,30,20,33,18,6,7,8,1,0,13,12];
+ const titles='黒兜 赤備え 仙翁 旅笠 藍忍 雅 白面 影狼 白虎 山神 金獅子 黒豹 金龍 鳳凰 赤鬼 天狗丸 小面 静寂 荒鷲 丹頂 八咫烏 福籠 翡翠 孔雀 雪富士 月影塔 白鷺城 朱門 宝船 竹林 錦鯉 玄武 白駒 神鹿 雪猿 眠り猫'.split(' ');
+ const order=titles.map((_,i)=>i).filter(i=>!rewards.includes(i)).concat(rewards);
+ const base=cast.length;
+ order.forEach(i=>cast.push([titles[i]]));
+ let peak=0;
+ function unlock(notify=false){
+  const old=peak;
+  const current=E.ladder.findIndex(p=>p.rank===standing(ranked).split('（')[0])+1;
+  peak=Math.max(peak,current);
+  try{
+   const saved=Number(localStorage.getItem('nihon-shogi-best-rank'));
+   if(Number.isInteger(saved)&&saved>=0&&saved<=12)peak=Math.max(peak,saved);
+   localStorage.setItem('nihon-shogi-best-rank',peak);
+  }catch{}
+  if(notify&&peak>old)toast(rankName(peak)+'到達！「'+titles[rewards[peak-1]]+'」を獲得');
+ }
+ function face(node,id){
+  if(id>=base)Scroll.paint(node,order[id-base]);
+  else{node.style.backgroundSize='cover';node.style.backgroundPosition='center';node.style.backgroundImage=portraits[id]}
+ }
  const groups=['和の趣','自然','幻想','ポップ'];
  const rooms=[
  ['wood','木目',0,'452d1b','e3b678'],['stone','石畳',0,'333d40','b5d5ce'],['shrine','神殿',0,'17253d','abbfe9'],['sakura','夜桜',0,'44283e','f19cbd'],
@@ -145,7 +166,7 @@ const Salon=(()=>{
    const second=game.mode==='human'&&side<0;
    const id=ai?game.level-1:second?other:mine;
    const button=box.querySelector('.avatar');
-   button.style.backgroundImage=portraits[id];
+   face(button,id);
    button.title=ai?cast[id][0]+'の棋風':second?'後手アイコンを変更':'自分のアイコンを変更';
    button.setAttribute('aria-label',button.title);
    button.onclick=()=>ai?open('rivals',id):open(second?'other':'mine',id);
@@ -172,10 +193,14 @@ const Salon=(()=>{
    body.querySelectorAll('article').forEach((b,i)=>b.firstChild.style.backgroundImage=portraits[i]);
   }else{
    const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
-   body.innerHTML=section('和の英雄と妖',20,cast.length)+section('どうぶつ',0,20);
+   body.innerHTML=section('墨絵の肖像',28,52)+section('昇級・昇段の証　'+peak+'/12',52,64)+section('和の英雄と妖',20,28)+section('どうぶつ',0,20);
    body.querySelectorAll('[data-face]').forEach(b=>{
     const i=+b.dataset.face;
-    b.firstChild.style.backgroundImage=portraits[i];
+    face(b.firstChild,i);
+    if(i>=52){
+     b.disabled=i>=52+peak;
+     b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+rankName(i-51)+'</small>');
+    }
     b.onclick=()=>{if(tab==='other')other=i;else mine=i;save('nihon-shogi-'+tab,i);faces();d.close()}
    });
   }
@@ -184,6 +209,7 @@ const Salon=(()=>{
   if(tab==='rivals')body.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
  }
  function init(){
+  unlock();
   mine=read('nihon-shogi-mine',12);other=read('nihon-shogi-other',0);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn" aria-label="盤に戻る">×</button></div><nav id="salonTabs"></nav><div id="salonBody"></div></dialog>`);
   el('salon').querySelector('.iconbtn').onclick=()=>el('salon').close();
@@ -198,5 +224,5 @@ const Salon=(()=>{
   card.firstChild.style.backgroundImage=portraits[level-1];
   card.lastChild.innerHTML='<b>'+cast[level-1][0]+'</b><br>「'+cast[level-1][4]+'」';
  }
- return {init,apply,faces,opponent}
+ return {init,apply,faces,opponent,unlock}
 })();
