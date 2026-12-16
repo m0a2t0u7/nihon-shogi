@@ -71,3 +71,5 @@
 #clips{grid-template-columns:repeat(3,1fr)}
 #clips button:last-child{grid-column:span 2}
 #theater button[aria-pressed=true]{color:#ffe4ac;border-color:#edcf92;background:#594328}
+#sceneBoard{position:relative}
+.boardframe>.cutin,#sceneBoard>.cutin{visibility:hidden;position:absolute;inset:0;margin:auto;pointer-events:none;z-index:20;width:100%;height:auto;max-height:80%;object-fit:contain;box-shadow:0 4px 18px #130901ad;border-block:1px solid #e4b663}

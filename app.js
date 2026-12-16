@@ -169,9 +169,10 @@ function clickCell(i){if(!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))
  ]))return;
  modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
 // Presentation is independent of the saved position and engine timing.
-const fx = {enabled:true, level:1, volume:55};
+const fx = {cutin:true,enabled:true, level:1, volume:55};
 try {
   const saved = JSON.parse(localStorage.getItem('nihon-shogi-fx') || '{}');
+  if(typeof saved.cutin==="boolean")fx.cutin=saved.cutin;
   if (typeof saved.enabled === 'boolean') fx.enabled=saved.enabled;
   if ([0,1,2].includes(saved.level)) fx.level=saved.level;
   if (Number.isInteger(saved.volume)) fx.volume=Math.min(100,Math.max(0,saved.volume));
@@ -257,6 +258,34 @@ function burst(dest,kind,level,delay){
     fleck.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0,transform:'translate('+Math.cos(a)*d*14+'%,'+Math.sin(a)*d*8+'%) rotate(150deg)'}],{duration:level===2?460:300,delay,easing:'ease-out'}).onfinish=()=>fleck.remove();
   }
 }
+const cutArt={'穴熊':'bear','金矢倉':'armor','美濃囲い':'crane','船囲い':'ship','両取り':'hawks','王手':'fox','王手飛車取り':'tiger','詰み':'dragon'};
+function cutin(name,preview,reduced){
+ const file=cutArt[name];
+ if(!file||(!preview&&(!fx.enabled||!fx.cutin)))return;
+ const host=preview?$('sceneBoard'):$('board').parentElement;
+ host.querySelector('.cutin')?.remove();
+ const art=new Image();
+ art.className='cutin';art.alt='';art.draggable=false;
+ const duration=preview?1550:[670,950,1300][fx.level];
+ const start=performance.now();
+ art.onload=()=>{
+  if(!art.isConnected||performance.now()-start>900){art.remove();return}
+  art.style.visibility='visible';
+  if(reduced||!art.animate)return;
+  const wipe=preview||fx.level>0;
+  const motion=art.animate([
+   {opacity:0,clipPath:wipe?'inset(0 100% 0 0)':'none'},
+   {opacity:1,clipPath:wipe?'inset(0 0% 0 0)':'none',offset:.17,filter:fx.level===2?'brightness(1.35)':'none'},
+   {opacity:1,filter:'none',offset:.82},
+   {opacity:0}
+  ],{duration,easing:'ease-out',fill:'both'});
+  motion.onfinish=()=>art.remove();
+ };
+ art.onerror=()=>art.remove();
+ art.src='assets/cuts/'+file+'.webp';
+ host.append(art);
+ setTimeout(()=>art.remove(),duration+180);
+}
 function markMove(before,s,m,mate=false) {
   clearTimeout($('moveSeal').hideTimer);
   $("moveSeal").hidden=true;
@@ -288,7 +317,7 @@ function animateMove(cell,m,kind,event,label,seal){
       glow(dest,kind==='take'?'#ff8531':'#ffdf79',duration*.55,duration*2.3);
       event.cells.forEach((i,k)=>glow(cell(i),event.cue==='castle'?'#ffda79':'#ff5031',duration+k*65,820));
     }
-    if(event.name)showSeal(label,event.cue,reduced,seal);
+    if(event.name){showSeal(label,event.cue,reduced,seal);cutin(event.name,!!seal,reduced)}
 }
 function showSeal(label,cue,reduced,seal=$('moveSeal')) {
 
@@ -354,6 +383,7 @@ function setupEffects(){
     id:'fxPanel',className:'panel',innerHTML:`
     <summary>演出と効果音</summary>
     <label>エフェクト<input type="checkbox" id="fxEnabled"></label>
+    <label>対局中の和風カットイン<input type="checkbox" id="fxCut"></label>
     <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
     <label>効果音<input type="checkbox" id="fxSound"></label>
     <label>音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
@@ -365,6 +395,9 @@ function setupEffects(){
   const levels=[...document.querySelectorAll('#fxPanel .fxRow:first-of-type button')];
   function sync(){
     $('fxEnabled').checked=fx.enabled;
+    $('fxCut').checked=fx.cutin;
+    $('fxCut').disabled=!fx.enabled;
+    if(!fx.enabled||!fx.cutin)document.querySelector('.boardframe .cutin')?.remove();
     $('fxSound').checked=sound;
     $('fxVolume').value=fx.volume;
     $('fxValue').textContent=fx.volume+'%';
@@ -382,6 +415,7 @@ function setupEffects(){
     sync();
     try{localStorage.setItem('nihon-shogi-fx',JSON.stringify(fx))}catch{toast('演出設定を保存できませんでした')}
   }
+  $('fxCut').onchange=e=>{fx.cutin=e.target.checked;persist()};
   $('fxEnabled').onchange=e=>{fx.enabled=e.target.checked;persist()};
   levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist();if(btn.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){btn.style.position='relative';burst(btn,'drop',i,0);btn.animate([{boxShadow:'inset 0 0 '+[8,16,26][i]+'px #ffda79'},{boxShadow:'none'}],{duration:450})}});
   $('sound').addEventListener('click',sync);
@@ -464,6 +498,7 @@ function setupGallery(stopDemo){
  let timer,step,audible=false;
  const clips=[...$('clips').children],board=$('sceneBoard');
  function stop(){
+  board.querySelector('.cutin')?.remove();
   clearTimeout(timer);clearTimeout(step);clearTimeout($('showSeal').hideTimer);
   $('runAll').textContent='▶ 全11種を再生';
   if(previewBus)previewBus.gain.setTargetAtTime(0,audioContext.currentTime,.008);
@@ -496,7 +531,7 @@ function setupGallery(stopDemo){
   $('showAudio').setAttribute('aria-pressed',audible);
  }
  function open(){
-  stopDemo();audible=sound&&!!fx.volume;audioLabel();d.showModal();d.scrollTop=0;play(0);
+  stopDemo();audible=sound&&!!fx.volume;audioLabel();d.showModal();d.scrollTop=0;play(scenes.findIndex(s=>s[0]==='王手'));
  }
  $('showAudio').onclick=()=>{audible=!audible;audioLabel();if(audible)playSound('move','',true);else previewBus?.gain.setTargetAtTime(0,audioContext.currentTime,.008)};
  clips.forEach((b,i)=>b.onclick=()=>play(i));
@@ -506,11 +541,14 @@ function setupGallery(stopDemo){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open)stop()});
  $('galleryLink').onclick=open;
  if(location.hash==='#gallery')open();
+ window.addEventListener('load',()=>{
+  if((d.open||(fx.enabled&&fx.cutin))&&!navigator.connection?.saveData)for(const id of Object.values(cutArt)){const img=new Image();img.fetchPriority='low';img.src='assets/cuts/'+id+'.webp'}
+ },{once:true});
 }
 
 function makeMove(m){if(coach&&!coachApplying&&game.state.turn===game.human)coach=null;analysisResult=null;analysisSource=null;stopAutoplay();if(!cachedLegal(display()).some(x=>JSON.stringify(x)===JSON.stringify(m)))return;if(lesson?.kind==='puzzle'){const n=E.apply(display(),m);if(E.check(n)&&!E.legal(n).length){lesson.states.push(n);lesson.moves.push(m);lesson.index++;lesson.solved=true;solvedProblems[lesson.title]=true;try{localStorage.setItem('nihon-shogi-learning',JSON.stringify(solvedProblems))}catch{}markMove(lesson.states.at(-2),n,m,true);toast('正解！玉の逃げ道がなくなりました。')}else toast('まだ詰んでいません。別の一手を考えてみましょう。');selected=null;render();return}
  game.state=E.apply(game.state,m);game.moves.push(m);game.states.push(E.clone(game.state));selected=null;review=null;hintLine=null;hintMarks=[];finishCheck();save();render();markMove(game.states.at(-2),game.state,m,!!game.result&&E.check(game.state)&&!E.legal(game.state).length);$('record').scrollTop=$('record').scrollHeight;if(!game.result)maybeAI()}
-function result(text,winner,reason){coach=null;game.result={text,winner,reason};stopAI();if(!game.counted&&game.mode==='ai'&&!game.practice&&!game.assisted){let v=stats[game.level]??{win:0,lose:0,draw:0};v[winner===0?'draw':winner===game.human?'win':'lose']++;stats[game.level]=v;countRank(winner);game.counted=true}save();archiveCurrent();setTimeout(()=>{if(!game.result)return;modal(text,`<p class="eyebrow">終 局 · ${game.moves.length} 手</p><p class="fulltext">${esc(reason)}</p>${game.mode==="ai"&&!game.practice?rankCard()+(game.unrated||game.assisted||!game.rated||!game.moves.length?"<p>この対局は棋力推定の対象外です。</p>":""):""}<div class="choicegrid"><button class="outline" id="reviewEnd">棋譜を振り返る</button><button class="primary" id="newEnd">もう一局</button></div>`);$('reviewEnd').onclick=()=>{$('modal').close();review=game.moves.length;render()};$('newEnd').onclick=()=>{$('modal').close();newGameDialog()};},fx.enabled&&reason.startsWith("詰み")?1050:200)}
+function result(text,winner,reason){coach=null;game.result={text,winner,reason};stopAI();if(!game.counted&&game.mode==='ai'&&!game.practice&&!game.assisted){let v=stats[game.level]??{win:0,lose:0,draw:0};v[winner===0?'draw':winner===game.human?'win':'lose']++;stats[game.level]=v;countRank(winner);game.counted=true}save();archiveCurrent();setTimeout(()=>{if(!game.result)return;modal(text,`<p class="eyebrow">終 局 · ${game.moves.length} 手</p><p class="fulltext">${esc(reason)}</p>${game.mode==="ai"&&!game.practice?rankCard()+(game.unrated||game.assisted||!game.rated||!game.moves.length?"<p>この対局は棋力推定の対象外です。</p>":""):""}<div class="choicegrid"><button class="outline" id="reviewEnd">棋譜を振り返る</button><button class="primary" id="newEnd">もう一局</button></div>`);$('reviewEnd').onclick=()=>{$('modal').close();review=game.moves.length;render()};$('newEnd').onclick=()=>{$('modal').close();newGameDialog()};},fx.enabled&&reason.startsWith("詰み")?(fx.cutin?1550:1050):200)}
 function finishCheck(){const s=game.state;if(!E.legal(s).length){const w=-s.turn;result(`${w===1?'先手':'後手'}の勝ち`,w,E.check(s)?'詰みです。王手を解除できる手がありません。':'合法手がなくなりました。');return}const k=E.key(s),hits=[];game.states.forEach((p,i)=>{if(E.key(p)===k)hits.push(i)});if(hits.length>=4){let start=hits[hits.length-4],loser=0;for(let o of [1,-1]){let positions=[];for(let i=start+1;i<game.states.length;i++)if(game.states[i-1].turn===o)positions.push(game.states[i]);if(positions.length&&positions.every(p=>E.check(p,-o)))loser=o}result(loser?`${loser===1?'後手':'先手'}の勝ち`:'千日手・引き分け',loser?-loser:0,loser?'連続王手の千日手により、王手を続けた側の負けです。':'同じ盤面・持ち駒・手番が4回現れました。')}}
 function stopAI(){thinkingProgress=null;requestId++;worker?.terminate();worker=null;busy=false;thinkingKind=null;engineError=false}
 function askInternal(state,options,pv,callback){stopAutoplay();stopAI();busy=true;thinkingKind=pv?'hint':'move';const id=++requestId;render();try{worker=new Worker('worker.js?v=r8');worker.onmessage=e=>{if(e.data.id!==requestId)return;if(e.data.progress){thinkingProgress=e.data.progress;updateThinking();return}busy=false;worker?.terminate();worker=null;if(e.data.error){engineError=true;toast('思考中に問題が起きました。もう一度お試しください。');render();return}callback(e.data);render()};worker.onerror=()=>{if(id!==requestId)return;busy=false;engineError=true;worker?.terminate();worker=null;toast('AIを起動できませんでした。「もう一度考える」で再試行できます。');render()};worker.postMessage({id,state,options,pv,history:game.states.slice(-16).map(E.key)})}catch{busy=false;engineError=true;toast('このブラウザではAIを起動できません。ふたり対局は利用できます。');render()}}
@@ -533,7 +571,7 @@ function exportKIF(){let lines=['#KIF version=2.0 encoding=UTF-8','開始日時�
 function showStats(){let all=Object.values(stats).reduce((a,s)=>({win:a.win+s.win,lose:a.lose+s.lose,draw:a.draw+s.draw}),{win:0,lose:0,draw:0});modal('あなたの戦績',`${rankCard()}${rankedHistory()}<p class="muted">新しいAIとの直近30局の勝敗と相手の強さで推定。最近の対局を重く評価します。最高勝利の相手を上限とし、5局未満は暫定。最善手・待った・分析・お手本・練習は除きます。実際の段級位とは異なります。</p><div class="statsgrid" style="margin-top:20px"><div class="stat"><b>${all.win}</b><span>勝ち</span></div><div class="stat"><b>${all.lose}</b><span>負け</span></div><div class="stat"><b>${all.draw}</b><span>引き分け</span></div></div><table class="statstable"><thead><tr><th>強さ</th><th>勝ち</th><th>負け</th><th>分け</th></tr></thead><tbody>${E.ladder.map((p,i)=>{let v=stats[i+1]||{win:0,lose:0,draw:0};return `<tr><td>Lv.${i+1} ${p.rank}</td><td>${v.win}</td><td>${v.lose}</td><td>${v.draw}</td></tr>`}).join('')}</tbody></table><p class="muted" style="margin-top:16px">表は旧版と待った・ヒント使用局を含む累計です。ブラウザのデータを消すと記録も消えます。中断した対局は戦績に含めません。</p>`) };
 function sq(str){return (Number(str[1])-1)*9+9-Number(str[0])}
 function castle(title,sequence,tip){let s=E.initial(),states=[E.clone(s)],moves=[];for(let pair of sequence.split(' ')){const [a,b]=pair.split('-'),m=E.legal(s).find(m=>m.from===sq(a)&&m.to===sq(b)&&!m.promote);if(!m)throw new Error('囲い手順 '+title+' '+pair);moves.push(m);s=E.apply(s,m);s.turn=1;states.push(E.clone(s))}return{kind:'castle',title,states,moves,index:0,notes:states.map((_,i)=>i===0?'先手の手順のみを再生します。相手の着手は省略しています。':i===states.length-1?tip:`${i}手目：${notation(states[i-1],moves[i-1])}。矢印で次の手へ進めます。`)}}
-const castleDefs=[['美濃囲い','28-68 59-48 48-38 38-28 39-38 69-58','玉を右へ移し、銀と2枚の金で支えます。横からの攻めに強い囲いです。'],['金矢倉','77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88','金銀3枚で玉の正面を固めます。上からの攻めに備える形です。'],['穴熊','28-68 59-48 48-38 38-28 17-16 19-18 28-19 39-28 49-38 69-58','玉を隅に入れ、香と銀で包みます。完成までに手数がかかります。'],['舟囲い','77-76 59-68 49-58','少ない手数で玉を左に寄せます。急戦に向けた基本の囲いです。']];
+const castleDefs=[['美濃囲い','28-68 59-48 48-38 38-28 39-38 69-58','玉を右へ移し、銀と2枚の金で支えます。横からの攻めに強い囲いです。'],['金矢倉','77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88','金銀3枚で玉の正面を固めます。上からの攻めに備える形です。'],['穴熊','28-68 59-48 48-38 38-28 17-16 19-18 28-19 39-28 49-38 69-58','玉を隅に入れ、香と銀で包みます。完成までに手数がかかります。'],['船囲い','77-76 59-68 49-58','少ない手数で玉を左に寄せます。急戦に向けた基本の囲いです。']];
 function puzzle(title,pieces,held,tip){let s={b:Array(81).fill(0),h:{1:Array(9).fill(0),'-1':Array(9).fill(0)},turn:1};for(let [at,p] of pieces)s.b[sq(at)]=p;for(let [t,n] of held)s.h[1][t]=n;const totals={1:18,2:4,3:4,4:4,5:4,6:2,7:2};for(let t=1;t<=7;t++)s.h[-1][t]=totals[t]-s.b.filter(p=>p&&E.base(E.type(p))===t).length-s.h[1][t];return{kind:'puzzle',title,states:[s],moves:[],index:0,notes:[tip],solved:false}}
 const puzzleDefs=[['金で仕留める',[['51',-8],['53',5] ],[[5,1]],'玉の頭に金を打つ形を考えます。'],['銀の斜めの利き',[['51',-8],['53',5]],[[4,1]],'銀と金、それぞれの利きを組み合わせます。'],['飛車の一撃',[['51',-8],['61',-2],['41',-2],['62',-1],['42',-1],['53',5]],[[7,1]],'取られないように支えのある場所へ。'],['桂馬で王手',[['51',-8],['41',-2],['62',7],['63',5]],[[3,1]],'桂馬は1枚飛び越えて王手をかけられます。']];
 puzzleDefs.push(...[["香をまっすぐ打つ", [["51", -8], ["61", -2], ["41", -2], ["53", 5]], [[2, 1]], "香は前へまっすぐ利きます。"], ["角の斜線", [["51", -8], ["61", -3], ["41", -3], ["53", 5]], [[6, 1]], "角の斜めの利きと金の支えを組み合わせます。"], ["飛車を横から寄せる", [["51", -8], ["61", -2], ["41", -2], ["53", 5], ["72", 7]], [], "持ち駒を打たず、盤上の飛車を動かします。"], ["歩を進めて詰ます", [["51", -8], ["61", -2], ["41", -2], ["42", -1], ["63", 5], ["53", 1]], [], "打ち歩詰めは禁止ですが、盤上の歩を進める詰みは指せます。"], ["銀を寄せる", [["51", -8], ["61", -2], ["41", -2], ["53", 5], ["43", 4]], [], "銀を玉の近くへ。成る手・成らない手を考えます。"], ["角を成って仕留める", [["51", -8], ["61", -2], ["41", -2], ["53", 5], ["74", 6]], [], "馬は縦・横にも1マス動けます。"], ["端の玉を金で", [["11", -8], ["13", 5]], [[5, 1]], "盤の端では玉の逃げ道が少なくなります。"], ["龍の横の利き", [["51", -8], ["61", -3], ["41", -3], ["53", 5], ["73", 15]], [], "龍を王手になる場所へ移します。"]]);
