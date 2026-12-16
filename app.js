@@ -108,8 +108,20 @@ function occasion(before,s,m,mate) {
   if(check) return {name:targets.includes(king)&&targets.some(i=>E.base(E.type(s.b[i]))===7)?'王手飛車取り':'王手',cue:'check',cells:[king]};
   const built=detectCastle(s.b,side);
   if(built && !detectCastle(before.b,side)) return {...built,cue:'castle'};
-  if(targets.length>=2) return {name:'両取り',cells:targets};
+  if(targets.length>=2 && !E.legal(s).some(reply=>reply.to===m.to)) return {name:'両取り',cells:targets};
   return {cells:[]};
+}
+function burst(dest,kind,level,delay){
+  if(!level || (kind==='move' && level<2))return;
+  const count=level===2?12:6;
+  for(let i=0;i<count;i++){
+    const a=i*2*Math.PI/count, d=(kind==='take'?85:56)*(i%2?.72:1);
+    const fleck=document.createElement('i');
+    fleck.setAttribute('aria-hidden','true');
+    fleck.style.cssText='position:absolute;pointer-events:none;top:48%;left:48%;z-index:6;width:7%;height:12%;background:#fff5bd;box-shadow:0 0 4px #f4a524;border-radius:50%;opacity:0';
+    dest.append(fleck);
+    fleck.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0,transform:'translate('+Math.cos(a)*d*14+'%,'+Math.sin(a)*d*8+'%) rotate(150deg)'}],{duration:level===2?460:300,delay,easing:'ease-out'}).onfinish=()=>fleck.remove();
+  }
 }
 function markMove(before,s,m,mate=false) {
   const kind=m.from<0?'drop':before.b[m.to]?'take':'move';
@@ -124,12 +136,15 @@ function markMove(before,s,m,mate=false) {
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
     const level=fx.level, duration=[110,170,224][level];
     if(!reduced && piece.animate) {
+      dest.style.zIndex='5';
+      setTimeout(()=>dest.style.zIndex='',duration);
       const rect=dest.getBoundingClientRect(), from=cell(m.from)?.getBoundingClientRect();
       const x=from?from.left-rect.left:0, y=from?from.top-rect.top:-rect.height*.58;
       piece.animate([{translate:x+'px '+y+'px',scale:from?'1':'1.27'},{translate:'0 0',scale:'.95',offset:.84},{scale:'1'}],{duration,easing:'ease-out'});
       function glow(el,color,delay,ms) {
         el?.animate([{boxShadow:'inset 0 0 0 0 transparent'},{boxShadow:'inset 0 0 '+[8,16,26][level]+'px 3px '+color,offset:.22},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:ms,delay});
       }
+      burst(dest,kind,level,duration*.65);
       glow(dest,kind==='take'?'#ff8531':'#ffdf79',duration*.55,duration*2.3);
       event.cells.forEach((i,k)=>glow(cell(i),event.cue==='castle'?'#ffda79':'#ff5031',duration+k*65,820));
     }
@@ -149,7 +164,16 @@ function setupEffects(){
   const style=document.createElement('style');
   style.textContent=`
   #board .cell.justmoved .piece{animation:none!important}
-  #fxPanel{display:grid;gap:8px;min-width:0}
+  #fxPanel{min-width:0;padding:8px 14px;color:#f2e3c3}
+  #fxPanel button{color:#e9d6b0;border:1px solid #756549;background:#23271f}
+  #fxPanel button:disabled{opacity:.5}
+  #fxPanel button[aria-pressed=true]{border-color:#ebbc6f}
+  #fxPanel summary::marker{color:#e4bb78}
+  #fxPanel[open]{padding-bottom:14px}
+  #fxPanel [hidden]{display:none}
+  #fxPanel .fxRow{margin:4px 0}
+
+  
   #fxPanel summary{cursor:pointer;line-height:44px;font-weight:600}
   #fxPanel label,#fxPanel .fxRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px}
   #fxPanel input{accent-color:#af7025;min-width:0}
@@ -188,7 +212,7 @@ function setupEffects(){
     try{localStorage.setItem('nihon-shogi-fx',JSON.stringify(fx))}catch{toast('演出設定を保存できませんでした')}
   }
   $('fxEnabled').onchange=e=>{fx.enabled=e.target.checked;persist()};
-  levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist()});
+  levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist();if(btn.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){btn.style.position='relative';burst(btn,'drop',i,0);btn.animate([{boxShadow:'inset 0 0 '+[8,16,26][i]+'px #ffda79'},{boxShadow:'none'}],{duration:450})}});
   $('sound').addEventListener('click',sync);
   $('fxSound').onchange=()=>$('sound').click();
   $('fxVolume').oninput=e=>{fx.volume=+e.target.value;persist()};
