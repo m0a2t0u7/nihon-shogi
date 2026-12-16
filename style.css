@@ -87,3 +87,7 @@ html{height:auto;scroll-padding-top:58px}body{height:auto;min-height:100dvh;disp
 .rankCard span,.rankCard small{font-size:13px}
 #levelNote{line-height:1.6;font-size:13px;margin:8px 0}
 @media(max-width:550px){.playdock .tools button span{display:none}.playdock .tools button,.playdock .tools button#coachStart{font-size:clamp(11px,3.5vw,14px)}.playdock .tools{gap:3px}}
+#rankingStatus{color:#ddc58d;margin:6px 0;font-size:13px;line-height:1.6}
+.rankHistory{background:#161e19;border-radius:9px;margin:10px 0;padding:0 12px}
+.rankHistory summary{cursor:pointer;line-height:48px;color:#efcf91}
+.rankHistory div{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-top:1px solid #ffffff20;min-height:36px}

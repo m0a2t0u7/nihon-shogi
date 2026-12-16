@@ -25,14 +25,17 @@ self.onmessage = function (e) {
         self.postMessage({ id: data.id, progress: progress });
       }
     });
+    var started = Date.now();
     var result = self.Shogi.search(data.state, options);
     var move = (result && (result.move || result.best)) || null;
     var pv = (result && (result.pv || result.bestPV)) || null;
-    self.postMessage(Object.assign(
+    // The main thread can still cancel this reply by terminating the worker.
+    const delay = options.ladderGame ? Math.max(0, options.minReply - (Date.now()-started)) : 0;
+    setTimeout(() => self.postMessage(Object.assign(
       { type: 'result', engine: 'internal', id: data.id },
       result || {},
       { move: move, best: move, pv: pv, bestPV: pv }
-    ));
+    )), delay);
   } catch (err) {
     self.postMessage({ type: 'result', engine: 'internal', id: data.id, best: null, move: null, error: String((err && err.message) || err) });
   }
