@@ -21,13 +21,40 @@ const Salon=(()=>{
  ['ラテ','cat','b98460','f4c89b'],['あずき','rabbit','f6b6c6','804862'],
  ['しらゆき','fox','fff7ec','5c9db3'],['そら','bird','75cdf0','43659d'],
  ['よもぎ','frog','94d076','315546'],['あめ','bear','c7aff1','52548b'],
- ['くろ','cat','515467','e6b369'],['もなか','dog','f2be7e','b86448']
+ ['くろ','cat','515467','e6b369'],['もなか','dog','f2be7e','b86448'],
+ ['金兜','helm','25304b','a72e27'],['月影','ninja','353961','173452'],
+ ['白狐','mask','fff4df','aa302e'],['蒼武者','helm','154a66','121c36'],
+ ['天狗','tengu','b82e27','dba452'],['黒狐','mask','272539','955551'],
+ ['浪人','ronin','3a2825','64332a'],['紫電','ninja','702763','3d1744']
  ];
  const ink='#272039',ivory='#fff6de',gold='#ffd466';
  function portrait([name,k,fur,bg],i){
   const c='#'+fur,mirror=art=>art+'<g transform="translate(100 0) scale(-1 1)">'+art+'</g>';
   const round=['bear','panda','frog'].includes(k),bird=k==='bird',owl=k==='owl';
   let art=circle(50,50,50,'#'+bg)+circle(50,95,35,c);
+  if(i>=20){
+   const black='#121724',red='#dc4236',trim=i%2?'#ade2ed':gold;
+   art=circle(50,50,50,'#'+bg)+circle(50,49,42,trim)+circle(50,49,40,'#'+bg);
+   art+=path('M0 100Q50 53 100 100',black);
+   if(k==='mask'){
+    art+=mirror(path('M50 25L37 28 9 5 15 52Q19 83 50 94Z',c)+path('M17 19L23 46 32 33Z',red)+path('M17 54Q36 53 43 68Q25 69 17 54',i%2?gold:black)+path('M19 47L40 54 29 44ZM22 69L36 72 29 76Z',red));
+    art+=path('M50 27L57 41 50 52 43 41ZM43 77H57L50 84Z',red);
+   }else if(k==='tengu'){
+    art+=circle(50,47,37,black)+path('M18 38L50 26 82 38 74 76 50 92 26 76Z',c);
+    art+=mirror(path('M5 31L48 50 42 57 20 48Z',black)+path('M25 48L44 56 32 57Z',gold)+path('M23 71L50 76V82Z',ivory));
+    art+=path('M50 39L63 68 42 69Z','#fa8452')+path('M37 25L43 9H57L63 25Z',black);
+   }else{
+    art+=circle(50,50,38,c)+path('M17 42H83L74 66 50 89 26 66Z',black);
+    art+=mirror(path('M23 48L45 55 39 59 29 57Z',trim)+path('M26 64L47 70 48 77Z',c));
+    if(k==='helm'){
+     art+=mirror(path('M18 35L5 76 25 80 32 43Z',c)+path('M19 9L50 36V48L26 32Z',trim)+path('M9 47L50 38V46Z',black)+path('M10 65L25 69 25 72 9 68Z',trim));
+     art+=circle(50,36,7,trim)+circle(50,36,4,red);
+    }else if(k==='ninja'){
+     art+=path('M12 28Q50 18 88 28L87 40Q50 31 13 40Z',trim)+path('M12 75L87 86 71 100 27 95Z',red)+path('M50 20L59 30 50 39 41 30Z',black);
+    }else art+=path('M2 46L50 9 98 46Z',trim)+mirror(path('M50 10L21 45H31Z','#ab713a'))+path('M6 46H94V50H6Z',black);
+   }
+   return url(art,100,100)
+  }
   if(k==='rabbit')art+=mirror(path('M28 48Q6 3 26 3Q39 3 42 40',c)+path('M31 38Q17 7 26 10Q31 9 36 38','#f299a9'));
   else if(round)art+=mirror(circle(24,31,16,k==='panda'?ink:c)+circle(24,31,9,k==='frog'?ivory:'#9a5352'));
   else if(bird)art+=path('M45 30Q23 6 51 20Q51 1 61 13L58 29',c);
@@ -144,8 +171,10 @@ const Salon=(()=>{
    body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ladder.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${i===game.level-1}"><i></i><div><b>${cast[i][0]}</b>　Lv.${i+1} · ${p.rank}<br>${p.style}<br><small>「${cast[i][4]}」</small></div></article>`).join('');
    body.querySelectorAll('article').forEach((b,i)=>b.firstChild.style.backgroundImage=portraits[i]);
   }else{
-   body.innerHTML='<p>'+ (tab==='other'?'後手':game.mode==='human'?'先手':'あなた')+'のアイコンを選んでください。</p><div class="faces">'+cast.map(([name],i)=>`<button aria-pressed="${i===sid}"><i></i>${name}</button>`).join('')+'</div>';
-   body.querySelectorAll('button').forEach((b,i)=>{
+   const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
+   body.innerHTML=section('和の英雄と妖',20,cast.length)+section('どうぶつ',0,20);
+   body.querySelectorAll('[data-face]').forEach(b=>{
+    const i=+b.dataset.face;
     b.firstChild.style.backgroundImage=portraits[i];
     b.onclick=()=>{if(tab==='other')other=i;else mine=i;save('nihon-shogi-'+tab,i);faces();d.close()}
    });
