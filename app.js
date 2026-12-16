@@ -18,7 +18,7 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clea
 function modal(title,html){stopAutoplay();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
 $('closeModal').onclick=()=>$('modal').close();$('modal').addEventListener('click',e=>{if(e.target===$('modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 function pieceHTML(p,faceUp=false){const t=E.type(p),enemy=!faceUp&&((p<0)!==flipped);let name=pieceStyle==='simple'?(t===8?(p>0?'王':'玉'):E.names[t]):t===8?(p>0?'王将':'玉将'):fullNames[t];return `<span aria-hidden="true" class="piece ${enemy?'enemy':''} ${t>8?'promoted':''} ${name.length>1?'double':''}">${[...name].map(x=>`<span>${x}</span>`).join('')}</span>`}
-function render(){let s=display(),o=s.turn,top=flipped?1:-1;const boardFocus=document.activeElement?.closest?.('#board [data-i]');if(boardFocus)lastFocus=+boardFocus.dataset.i;const stamp=E.key(s),changed=stamp!==renderStamp;renderStamp=stamp;const checkedKing=E.check(s)?s.b.indexOf(o*8):-1;legal=(playable()||lesson?.kind==='puzzle'&&!lesson.solved)?cachedLegal(s):[];
+function render(){let s=display(),o=s.turn,top=flipped?1:-1;const boardFocus=document.activeElement?.closest?.('#board [data-i]');if(boardFocus)lastFocus=+boardFocus.dataset.i;const stamp=E.key(s),changed=stamp!==renderStamp;if(changed && $('moveSeal'))$('moveSeal').hidden=true;renderStamp=stamp;const checkedKing=E.check(s)?s.b.indexOf(o*8):-1;legal=(playable()||lesson?.kind==='puzzle'&&!lesson.solved)?cachedLegal(s):[];
 $('files').innerHTML=Array.from({length:9},(_,c)=>`<span>${flipped?c+1:9-c}</span>`).join('');$('ranks').innerHTML=Array.from({length:9},(_,r)=>`<span>${JP[flipped?8-r:r]}</span>`).join('');
 const last=lesson?lesson.moves?.[lesson.index-1]:game.moves[(review??game.moves.length)-1];
 $('board').innerHTML=Array.from({length:81},(_,n)=>{let i=flipped?80-n:n,p=s.b[i],poss=selected&&legal.some(m=>m.to===i&&(selected.from<0?m.from<0&&m.drop===selected.drop:m.from===selected.from));return `<button class="cell ${last?.to===i?'lastmove':''} ${last?.from===i?'lastfrom':''} ${last?.to===i&&changed?'justmoved':''} ${checkedKing===i?'incheck':''} ${selected?.from===i?'selected':''} ${poss?'legal':''} ${hintMarks.includes(i)?'hinted':''}" role="gridcell" data-i="${i}" tabindex="${i===lastFocus?0:-1}" aria-label="${coord(i)} ${p?(p>0?'先手':'後手')+fullNames[E.type(p)]:'空き'}${poss?' 移動できます':''}" ${selected?.from===i?'aria-selected="true"':''}>${p?pieceHTML(p):''}</button>`}).join('');
@@ -124,6 +124,8 @@ function burst(dest,kind,level,delay){
   }
 }
 function markMove(before,s,m,mate=false) {
+  clearTimeout(showSeal.timer);
+  $("moveSeal").hidden=true;
   const kind=m.from<0?'drop':before.b[m.to]?'take':'move';
   const event=occasion(before,s,m,mate);
   playSound(kind,event.cue);
