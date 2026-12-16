@@ -89,9 +89,10 @@ const formations=[
   ['穴熊',[[99,8],[98,2],[88,4],[78,5]]],
   ['金矢倉',[[88,8],[78,5],[67,5],[77,4]]],
   ['美濃囲い',[[28,8],[38,4],[49,5],[58,5]]],
+  ['船囲い',[[68,8],[79,4],[69,5],[58,5]]],
   ['船囲い',[[78,8],[79,4],[69,5],[58,5]]]
 ];
-function castle(b,side) {
+function detectCastle(b,side) {
   for(const [name,shape] of formations) for(const mirror of [false,true]) {
     const cells=shape.map(([sq])=>{
       const file=Math.floor(sq/10), i=(sq%10-1)*9+(mirror?file-1:9-file);
@@ -105,8 +106,8 @@ function occasion(before,s,m,mate) {
   if(mate) return {name:'詰み',cue:'mate',cells:[king]};
   const targets=E.targets(s.b,m.to).filter(i=>s.b[i]*side<0 && E.type(s.b[i])>=4);
   if(check) return {name:targets.includes(king)&&targets.some(i=>E.base(E.type(s.b[i]))===7)?'王手飛車取り':'王手',cue:'check',cells:[king]};
-  const built=castle(s.b,side);
-  if(built && !castle(before.b,side)) return {...built,cue:'castle'};
+  const built=detectCastle(s.b,side);
+  if(built && !detectCastle(before.b,side)) return {...built,cue:'castle'};
   if(targets.length>=2) return {name:'両取り',cells:targets};
   return {cells:[]};
 }
