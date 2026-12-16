@@ -14,12 +14,13 @@
  * - Shogi.search returns { move, pv, depth, nodes, elapsed,
  *   score, candidates }; app.js uses r.move and r.pv. */
 
-importScripts('engine.js');
+importScripts('engine.js?v=r6a');
 
 self.onmessage = function (e) {
   var data = e.data || {};
   try {
     var options = Object.assign({}, data.options || {}, {
+      history: data.history || [],
       progress: function (progress) {
         self.postMessage({ id: data.id, progress: progress });
       }
@@ -36,3 +37,4 @@ self.onmessage = function (e) {
     self.postMessage({ type: 'result', engine: 'internal', id: data.id, best: null, move: null, error: String((err && err.message) || err) });
   }
 };
+
