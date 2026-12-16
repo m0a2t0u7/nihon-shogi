@@ -18,6 +18,7 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clea
 function modal(title,html){stopAutoplay();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
 $('closeModal').onclick=()=>$('modal').close();$('modal').addEventListener('click',e=>{if(e.target===$('modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 function pieceHTML(p,faceUp=false){const t=E.type(p),enemy=!faceUp&&((p<0)!==flipped);let name=pieceStyle==='simple'?(t===8?(p>0?'王':'玉'):E.names[t]):t===8?(p>0?'王将':'玉将'):fullNames[t];return `<span data-kind="${E.base(t)}" aria-hidden="true" class="piece ${enemy?'enemy':''} ${t>8?'promoted':''} ${name.length>1?'double':''}">${[...name].map(x=>`<span>${x}</span>`).join('')}</span>`}
+matchMedia('(max-width:760px) and (orientation:portrait)').addEventListener('change',clearChoice);
 function clearChoice(){
  const row=$('moveChoice');
  if(row){row.hidden=true;row.replaceChildren()}
@@ -64,7 +65,32 @@ $('recordTitle').textContent=lesson?lesson.kind==='castle'?'手順のお手本':
 $('record').innerHTML=moves?.length?moves.map((m,i)=>`<button class="recordrow ${idx===i+1?'current':''}" data-ply="${i+1}"><small>${i+1}</small><span>${states[i].turn===1?'▲':'△'} ${notation(states[i],m)}</span></button>`).join(''):`<p class="empty">${lesson?'持ち駒も使えます。<br>玉の逃げ道をよく見ましょう。':'最初の一手から、<br>対局の記録がここに残ります。'}</p>`;
 $('position').textContent=lesson?`${idx} / ${moves?.length||0}`:review===null?'現在の局面':`${review} / ${moves.length}`;$('first').disabled=idx===0||lesson?.kind==='puzzle';$('prev').disabled=$('first').disabled;$('next').disabled=idx===(moves?.length||0)||lesson?.kind==='puzzle';$('last').disabled=$('next').disabled;$('returnGame').hidden=!lesson&&review===null;
 $('hintPanel').hidden=!hintLine&&!engineError;if(engineError){$('hintPanel').innerHTML='<span>AIの思考を完了できませんでした。</span><button id="retryAI">もう一度考える</button>';$('retryAI').onclick=()=>{engineError=false;render();if(game.state.turn!==game.human)maybeAI();else $('hint').click()}} if(hintLine?.length){$('hintPanel').innerHTML=`<strong>最善手候補：${notation(game.state,hintLine[0])}</strong><small class="enginecredit">${hintEngine==='yaneuraou'?'やねうら王・水匠Petite':'内蔵AI'}の読み</small><span>${movePoint(game.state,hintLine[0])}</span><button id="showPV">読み筋を見る</button><button id="applyHint">この手を指す</button>`;$('showPV').onclick=showPV;$('applyHint').onclick=()=>{if(playable()&&hintOrigin===E.key(game.state)&&hintLine?.[0]){game.assisted=true;makeMove(hintLine[0])}}}
-$('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');$('playNav').classList.toggle('active',!lesson);$('learnNav').classList.toggle('active',!!lesson);renderStudio();renderTutor()}
+$('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');$('playNav').classList.toggle('active',!lesson);$('learnNav').classList.toggle('active',!!lesson);renderStudio();renderTutor();
+ if(lesson){
+   const leave=document.createElement('button');
+   leave.id='lessonExit';leave.textContent='対局へ';leave.onclick=returnGame;
+   $('boardContext').append(leave);
+ }
+ const panel=$('hintPanel');
+ const explanation=$('hintExplanation');
+ if(explanation)explanation.hidden=true;
+ if(hintLine?.length && !panel.hidden && $('showPV')){
+   const more=document.createElement('button');
+   more.id='hintMore';more.textContent='解説';
+   $('showPV').before(more);
+   more.onclick=()=>{
+     let note=$('hintExplanation');
+     if(!note){
+       note=document.createElement('section');note.id='hintExplanation';
+       $('studySidebar').prepend(note);
+     }
+     note.textContent=panel.querySelector('strong').textContent+'　'+panel.querySelector('span').textContent+'（'+panel.querySelector('small').textContent+'）';
+     note.hidden=false;
+     $('openDetails').click();
+     $('detailsDrawer').scrollTop=0;
+   };
+ }
+}
 $('board').onclick=e=>{let b=e.target.closest('[data-i]');if(b)clickCell(Number(b.dataset.i))};$('board').onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;let a=[...$('board').children],idx=a.indexOf(document.activeElement);if(idx<0)return;e.preventDefault();let r=Math.floor(idx/9),c=idx%9;if(e.key==='ArrowUp')r--;if(e.key==='ArrowDown')r++;if(e.key==='ArrowLeft')c--;if(e.key==='ArrowRight')c++;const next=Math.max(0,Math.min(8,r))*9+Math.max(0,Math.min(8,c));a[idx].tabIndex=-1;a[next].tabIndex=0;a[next].focus();lastFocus=+a[next].dataset.i};
 for(const id of ['handTop','handBottom'])$(id).onclick=e=>{const b=e.target.closest('[data-drop]');if(!b||!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))return;if(+b.dataset.owner!==display().turn)return;selected=selected?.drop===+b.dataset.drop?null:{from:-1,drop:+b.dataset.drop};hintLine=null;hintMarks=[];render()};
 const rankName=n=>E.ladder[n-1].rank;

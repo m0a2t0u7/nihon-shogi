@@ -2,7 +2,7 @@
 <title>日本将棋 | 縦画面の検証</title>
 <style>body{margin:0;background:#101512;color:#fff;text-align:center;font:14px sans-serif}button{min-height:40px;padding:0 10px}iframe{display:block;border:none;margin:auto;max-width:100%}output{display:block;line-height:24px}</style>
 <nav aria-label="表示サイズ"></nav><output></output>
-<iframe title="日本将棋" width="360" height="640" src="../index.html?preview=portrait9"></iframe>
+<iframe title="日本将棋" width="360" height="640" src="../index.html?preview=portrait10"></iframe>
 <script>
 const frame=document.querySelector('iframe');
 function measure(){
@@ -13,7 +13,7 @@ function measure(){
  const cells=[...doc.querySelectorAll('#board .cell')];
  const hits=cells.filter(c=>{const r=c.getBoundingClientRect();return c.contains(doc.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
  const ninth=hits.filter(c=>cells.indexOf(c)>=72).length;
- const text=[d.clientWidth+'×'+d.clientHeight,'盤 '+Math.round(board.top)+'〜'+Math.round(board.bottom),'操作 '+Math.round(dock.top)+'〜'+Math.round(buttons.bottom),'全体 '+hits.length+'/81','下段 '+ninth+'/9','横超過 '+(d.scrollWidth-d.clientWidth),'スクロール '+d.scrollTop].join(' ｜ ');
+ const text=[d.clientWidth+'×'+d.clientHeight,'盤 '+Math.round(board.top)+'〜'+Math.round(board.bottom),'操作 '+Math.round(buttons.top)+'〜'+Math.round(buttons.bottom),'全体 '+hits.length+'/81','下段 '+ninth+'/9','横超過 '+(d.scrollWidth-d.clientWidth),'スクロール '+d.scrollTop].join(' ｜ ');
  const out=document.querySelector('output');if(out.textContent!==text)out.textContent=text;
 }
 frame.onload=()=>{frame.contentDocument.documentElement.style.scrollbarWidth='none';measure();setInterval(measure,180)};

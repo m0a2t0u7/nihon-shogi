@@ -45,13 +45,26 @@
   });
   compact.addEventListener('change', arrange);
   const portrait=matchMedia('(max-width:760px) and (orientation:portrait)');
+  const tall=matchMedia('(min-height:780px) and (max-aspect-ratio:1/2)');
+  const short=matchMedia('(max-height:619px) and (orientation:portrait)');
+  const menu=document.createElement('button'), back=document.createElement('button');
+  menu.id='compactNav';menu.className='outline';menu.textContent='メニュー';
+  back.id='returnControls';back.className='outline';back.textContent='戻る';
+  document.querySelector('.headingactions').append(menu);
+  document.querySelector('header').prepend(back);
+  function closeNavigation(){document.body.classList.remove('navOpen')}
+  menu.onclick=()=>{document.body.classList.add('navOpen');back.focus({preventScroll:true})};
+  document.querySelector('header').addEventListener('click',closeNavigation);
+  document.querySelector('.room').addEventListener('pointerdown',closeNavigation);
+  short.addEventListener('change',closeNavigation);
   const foot=document.querySelector('.roomfoot');
   function placeFooter(){
-    clearChoice();
-    if(portrait.matches) sidebar.insertBefore(foot,document.querySelector('.statuspanel'));
+
+    if(portrait.matches&&!tall.matches) sidebar.insertBefore(foot,document.querySelector('.statuspanel'));
     else dock.after(foot);
   }
   portrait.addEventListener('change',placeFooter);
+  tall.addEventListener('change',placeFooter);
   arrange();
   placeFooter();
 })();

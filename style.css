@@ -174,3 +174,52 @@ html{height:auto;scroll-padding-top:58px}body{height:auto;min-height:100dvh;disp
   .room .table .hand button{height:40px;min-height:40px}
   .room .table .boardframe{width:min(100%,calc((100cqh - 96px) / 1.06))!important}
 }
+#compactNav,#returnControls,#boardContext #lessonExit,#playDock #hintPanel #hintMore{display:none}
+@media(max-width:760px) and (orientation:portrait){
+  .room .table,body.focus-mode .room .table{grid-template-columns:96px minmax(0,1fr)}
+  .table .player span:not(.turnmark){white-space:nowrap;font-variant-numeric:tabular-nums}
+  .table .player.current-player{box-shadow:inset 3px 0 #e2bc72;background:#cbac5921}
+  .room .table .player{padding-left:6px}
+  .room .table .hand:has(button:nth-child(7)) button{min-width:0;padding:0}
+  .table .hand .qty{right:0;bottom:0}
+  .table .hand .piece{max-width:100%}
+  #boardContext #lessonExit,#playDock #hintPanel #hintMore{display:inline-block}
+  #playDock #hintPanel button,#boardContext button{border:1px solid #786749;border-radius:7px;background:#1d2d23;min-height:40px;padding:0 6px}
+  #playDock #hintPanel strong{line-height:1.35}
+  #boardContext{border:0;padding:0;justify-content:space-evenly}
+  #boardContext button{font-size:13px;min-width:50px}
+  #boardContext>span{white-space:nowrap}
+  #boardContext:has(#lessonExit)>span{font-size:12px}
+  #playDock #coachPanel button{white-space:nowrap;font-size:12px}
+  .room:has(#boardContext:not([hidden])) #coachPanel,.room:has(#coachPanel:not([hidden])) #hintPanel{display:none}
+  .room:has(#thinking:not([hidden])) #playDock :is(#coachPanel,#hintPanel){display:none}
+  #moveChoice strong{font-variant-numeric:tabular-nums;text-align:center}
+  #moveChoice button{min-width:60px}
+  #moveChoice button.primary{min-width:80px}
+  #playDock .tools button{font-weight:500}
+  #playDock .tools #undo:not(:disabled){border-color:#b79454}
+  #boardHelp{font-size:13px;line-height:1.45}
+  #hintExplanation{font-size:14px;line-height:1.7;border-left:3px solid #c89c54;padding:6px 10px;margin-bottom:10px}
+}
+@media(max-width:760px) and (orientation:portrait) and (max-height:619px){
+  body{grid-template-rows:minmax(0,1fr)}
+  body>header{display:none}
+  #compactNav,#returnControls{display:block;font-size:13px;padding:0 6px;min-height:44px}
+  .headingactions{justify-content:space-between;gap:3px}
+  .headingactions #openDetails{margin:0}
+  body.navOpen>header{display:flex;grid-area:1/1;align-self:start;z-index:4;background:#18211a;justify-content:space-between}
+  body.navOpen main,main{grid-area:1/1}
+  body.navOpen .pageheading{visibility:hidden}
+  body.navOpen .brand{display:none}
+  body.navOpen header nav{margin:0}
+  body.navOpen header .nav{min-height:42px}
+  .room .table .boardframe{width:min(100%,calc(100cqh - 94px))!important}
+  .room .board{aspect-ratio:1}
+}
+@media(max-width:760px) and (orientation:portrait) and (min-height:780px) and (max-aspect-ratio:1/2){
+  .workspace .room,body.focus-mode .workspace .room{grid-template-rows:32px minmax(0,1fr) 46px 50px 48px}
+  .room .roomfoot{grid-area:5/1;margin:0;padding:0 4px;align-items:center;width:100%}
+  .room .roomfoot button,.room .roomfoot #flip{min-height:44px}
+  .room .table,body.focus-mode .room .table{grid-template-rows:54px minmax(0,1fr) 54px}
+  .room .table .boardframe{width:min(100%,calc((100cqh - 122px) / 1.06))!important}
+}
