@@ -267,6 +267,10 @@ function markMove(before,s,m,mate=false) {
   queueMicrotask(()=>{
     if(display()!==s || !fx.enabled) return;
     const cell=i=>$('board').querySelector('[data-i="'+i+'"]');
+    animateMove(cell,m,kind,event,(s.turn===-1?'先手':'後手')+'　'+event.name);
+  });
+}
+function animateMove(cell,m,kind,event,label,seal){
     const dest=cell(m.to), piece=dest?.querySelector('.piece');
     if(!piece) return;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -284,8 +288,7 @@ function markMove(before,s,m,mate=false) {
       glow(dest,kind==='take'?'#ff8531':'#ffdf79',duration*.55,duration*2.3);
       event.cells.forEach((i,k)=>glow(cell(i),event.cue==='castle'?'#ffda79':'#ff5031',duration+k*65,820));
     }
-    if(event.name) showSeal((s.turn===-1?'先手':'後手')+'　'+event.name,event.cue,reduced);
-  });
+    if(event.name)showSeal(label,event.cue,reduced,seal);
 }
 function showSeal(label,cue,reduced,seal=$('moveSeal')) {
 
@@ -433,6 +436,76 @@ function setupEffects(){
   $('detailsDrawer').addEventListener('close',stopDemo);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});
   sync();
+  setupGallery(stopDemo);
+}
+function setupGallery(stopDemo){
+ const scenes=[
+  ['着手',12,7,1,{}],['駒取り',12,7,7,{7:-4}],['駒打ち',-1,7,6,{}],
+  ...formations.slice(0,4).map(([name,shape])=>{
+   const left=Math.max(...shape.map(([sq])=>Math.floor(sq/10)));
+   const cells=shape.map(([sq])=>(sq%10-7)*5+left-Math.floor(sq/10));
+   const to=cells[0];
+   return [name, to+(name==='穴熊'?1:name==='船囲い'?1:5),to,8,Object.fromEntries(shape.slice(1).map(([,p],j)=>[cells[j+1],p])),'castle',cells]
+  }),
+  ['両取り',12,7,4,{1:-7,3:-6},'',[1,3]],
+  ['王手',12,7,1,{2:-8},'check',[2]],
+  ['王手飛車取り',12,7,4,{1:-8,3:-7},'check',[1,3]],
+  ['詰み',-1,7,5,{2:-8,12:7},'mate',[2]]
+ ];
+ const d=document.createElement('dialog');
+ d.id='theater';d.setAttribute('aria-labelledby','showTitle');
+ d.innerHTML=`<div class="modalhead"><h2 id="showTitle">演出ギャラリー</h2><button aria-label="ギャラリーを閉じる" id="exitShow">×</button></div>
+ <div id="sceneBoard" aria-hidden="true"></div>
+ <div id="caption" aria-live="polite"><span id="showCount"></span><b id="showSeal"></b></div>
+ <div class="showActions"><button id="runAll">▶ 全11種を再生</button><button id="showAudio"></button></div>
+ <div id="clips">${scenes.map(([n],i)=>'<button data-clip="'+i+'">'+n+'</button>').join('')}</div>`;
+ document.body.append(d);
+ $('demoStart').parentElement.insertAdjacentHTML('beforebegin','<button id="galleryLink">演出ギャラリー　全11種 ›</button>');
+ let timer,step,audible=false;
+ const clips=[...$('clips').children],board=$('sceneBoard');
+ function stop(){
+  clearTimeout(timer);clearTimeout(step);clearTimeout($('showSeal').hideTimer);
+  $('runAll').textContent='▶ 全11種を再生';
+  if(previewBus)previewBus.gain.setTargetAtTime(0,audioContext.currentTime,.008);
+ }
+ function play(i,all=false){
+  stop();
+  const [name,from,to,p,others,cue,cells=[]]=scenes[i];
+  const kind=from<0?'drop':others[to]?'take':'move';
+  const tile=n=>n?pieceHTML(n,true).replace('piece ',n<0?'piece enemy ':'piece '):'';
+  board.innerHTML=Array.from({length:15},(_,j)=>'<div>'+tile(j===from?p:others[j])+'</div>').join('');
+  clips.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  $('showCount').textContent=(i+1)+' / '+scenes.length;
+  $('showSeal').hidden=true;
+  if(audible)unlockAudio();
+  step=setTimeout(()=>{
+   const cell=j=>board.children[j];
+   if(from>=0)cell(from).replaceChildren();
+   cell(to).innerHTML=tile(p);
+   if(audible)playSound(kind,cue,true);
+   animateMove(cell,{from,to},kind,{name,cue,cells},name,$('showSeal'));
+  },400);
+  if(all){
+   $('runAll').textContent='■ 停止';
+   timer=setTimeout(()=>i+1<scenes.length?play(i+1,true):stop(),2300);
+  }
+ }
+ function audioLabel(){
+  $('showAudio').textContent=fx.volume?'音 '+(audible?'ON':'OFF'):'音量 0%';
+  $('showAudio').disabled=!fx.volume;
+  $('showAudio').setAttribute('aria-pressed',audible);
+ }
+ function open(){
+  stopDemo();audible=sound&&!!fx.volume;audioLabel();d.showModal();d.scrollTop=0;play(0);
+ }
+ $('showAudio').onclick=()=>{audible=!audible;audioLabel();if(audible)playSound('move','',true);else previewBus?.gain.setTargetAtTime(0,audioContext.currentTime,.008)};
+ clips.forEach((b,i)=>b.onclick=()=>play(i));
+ $('runAll').onclick=()=>{if($('runAll').textContent.includes('停止'))stop();else play(0,true)};
+ $('exitShow').onclick=()=>d.close();
+ d.onclose=stop;
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&d.open)stop()});
+ $('galleryLink').onclick=open;
+ if(location.hash==='#gallery')open();
 }
 
 function makeMove(m){if(coach&&!coachApplying&&game.state.turn===game.human)coach=null;analysisResult=null;analysisSource=null;stopAutoplay();if(!cachedLegal(display()).some(x=>JSON.stringify(x)===JSON.stringify(m)))return;if(lesson?.kind==='puzzle'){const n=E.apply(display(),m);if(E.check(n)&&!E.legal(n).length){lesson.states.push(n);lesson.moves.push(m);lesson.index++;lesson.solved=true;solvedProblems[lesson.title]=true;try{localStorage.setItem('nihon-shogi-learning',JSON.stringify(solvedProblems))}catch{}markMove(lesson.states.at(-2),n,m,true);toast('正解！玉の逃げ道がなくなりました。')}else toast('まだ詰んでいません。別の一手を考えてみましょう。');selected=null;render();return}

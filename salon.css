@@ -50,3 +50,24 @@
  .pageheading .headingactions button:not(#focusMode){font-size:12px;padding:0 3px}
 }
 @media(max-width:380px){#salon[open]{padding:9px}#salonBody button{font-size:12px}#salonTabs button{font-size:12px}}
+#galleryLink,#theater #runAll{background:#edcf92;color:#281d10;font-weight:bold}
+#fxPanel #galleryLink{width:100%;margin:8px 0}
+#theater{width:min(96vw,450px);max-height:94dvh;padding:12px 16px 18px;background:radial-gradient(ellipse at top,#30443c,#101916);color:#f8ead5;border:1px solid #9d8152;border-radius:16px;overflow:auto}
+#theater::backdrop{background:#070d0ddd}
+#theater .modalhead{background:transparent;position:static;margin:0 0 10px;padding:0}
+#theater h2{font:600 19px var(--serif)}
+#theater button{min-height:44px;min-width:0;padding:4px;border:1px solid #b19c764d;border-radius:8px;font-size:14px}
+#exitShow{width:44px}
+#sceneBoard{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);aspect-ratio:5/3;width:min(100%,42dvh);margin:auto;background:#deb06d url('assets/board-kaya.webp') center/cover;box-shadow:0 3px 0 #805625,0 8px 14px #0006;container-type:inline-size}
+#sceneBoard>div{display:grid;place-items:center;position:relative;border:.5px solid #56341499;min-height:0;min-width:0}
+#sceneBoard .piece{position:absolute;font-size:10cqw}
+#sceneBoard .piece.double{font-size:7cqw}
+#caption,.showActions,#clips{display:grid;gap:6px}
+#caption{height:55px;position:relative;place-items:center}
+#showCount{position:absolute;left:0;color:#d6c7ac;font:14px Georgia}
+#showSeal{font:600 19px var(--serif);color:#ffe3a0;letter-spacing:.1em}
+#showSeal[data-alert=yes]{background:#902e24;padding:4px 12px;color:#fff5dd;border-radius:5px}
+.showActions{grid-template-columns:2fr 1fr;margin-bottom:10px}
+#clips{grid-template-columns:repeat(3,1fr)}
+#clips button:last-child{grid-column:span 2}
+#theater button[aria-pressed=true]{color:#ffe4ac;border-color:#edcf92;background:#594328}
