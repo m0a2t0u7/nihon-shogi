@@ -1,0 +1,173 @@
+// Original vector portraits and scenery. No network requests or game-state writes.
+const Salon=(()=>{
+ const el=id=>document.getElementById(id);
+ const repeat=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+ const circle=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
+ const path=(d,color)=>`<path d="${d}" fill="${color}"/>`;
+ const url=(body,w,h)=>'url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${body}</svg>`)+'")';
+ const cast=[
+ ['ひよ丸','bird','ffd061','486b60','歩を一歩、前へ！'],
+ ['くるみ','bear','c08855','ffcf90','駒の取り合いなら任せて。'],
+ ['こまち','cat','ffe6c5','d37169','銀と一緒に攻めるよ。'],
+ ['もち','rabbit','fff6f2','bb86ad','大事な玉はしっかり守るね。'],
+ ['あおい','owl','82b6d1','23466c','斜めの道が見えました。'],
+ ['はやて','fox','f99341','653557','飛車先からいざ勝負！'],
+ ['ごま','panda','f8f6ed','6ca995','金と銀は名コンビ。'],
+ ['あかね','bird','ef6958','493555','成れる瞬間を待ってるよ。'],
+ ['こはく','tiger','ffb743','35605e','真ん中は譲らないよ。'],
+ ['ぎんじ','wolf','a5b5c8','304762','一瞬の隙を見逃さない。'],
+ ['つくよ','owl','b79bda','362659','次の王手まで読めますか。'],
+ ['りゅう','dragon','70cbb1','173c45','一手ずつ、深く参ろう。'],
+ ['ラテ','cat','b98460','f4c89b'],['あずき','rabbit','f6b6c6','804862'],
+ ['しらゆき','fox','fff7ec','5c9db3'],['そら','bird','75cdf0','43659d'],
+ ['よもぎ','frog','94d076','315546'],['あめ','bear','c7aff1','52548b'],
+ ['くろ','cat','515467','e6b369'],['もなか','dog','f2be7e','b86448']
+ ];
+ const ink='#272039',ivory='#fff6de',gold='#ffd466';
+ function portrait([name,k,fur,bg],i){
+  const c='#'+fur,mirror=art=>art+'<g transform="translate(100 0) scale(-1 1)">'+art+'</g>';
+  const round=['bear','panda','frog'].includes(k),bird=k==='bird',owl=k==='owl';
+  let art=circle(50,50,50,'#'+bg)+circle(50,95,35,c);
+  if(k==='rabbit')art+=mirror(path('M28 48Q6 3 26 3Q39 3 42 40',c)+path('M31 38Q17 7 26 10Q31 9 36 38','#f299a9'));
+  else if(round)art+=mirror(circle(24,31,16,k==='panda'?ink:c)+circle(24,31,9,k==='frog'?ivory:'#9a5352'));
+  else if(bird)art+=path('M45 30Q23 6 51 20Q51 1 61 13L58 29',c);
+  else if(k==='dog')art+=mirror(path('M36 25Q5 13 3 55Q11 73 25 50','#945238'));
+  else if(k==='dragon')art+=mirror(path('M32 38L11 7L27 16L32 2L40 33',gold)+path('M6 35L25 40L18 70L2 61L11 53',c));
+  else art+=mirror(path('M14 49L15 10Q16 5 44 28Z',c)+path('M20 36L21 19L34 30Z',owl?ink:'#e78e87'));
+  art+='<ellipse cx="50" cy="54" rx="39" ry="34" fill="'+c+'"/>';
+  if(['fox','wolf','dog'].includes(k))art+=mirror(path('M11 49Q23 44 50 64L50 88Q16 85 11 49',ivory));
+  if(owl)art+=mirror(circle(33,51,20,ivory)+circle(33,51,14,gold));
+  if(k==='panda')art+=mirror(circle(32,53,14,ink));
+  if(k==='tiger'||k==='cat')art+=mirror(path('M36 23L42 37L44 21M12 49L24 54L11 57',i===18?gold:'#814e34'))+path('M46 20L50 38L54 20','#814e34');
+  if(k==='dragon'||i===10)art+=path('M50 14L57 26L50 37L43 26',gold);
+  if(!owl&&!bird&&k!=='frog')art+='<ellipse cx="50" cy="66" rx="17" ry="12" fill="'+ivory+'"/>';
+  art+=mirror(circle(31,52,owl?9:5.8,i===18||k==='panda'?gold:ink)+circle(29,50,2,'white')+circle(23,64,4.5,'#ef8d7b'));
+  if(bird||owl)art+=path('M38 62L50 56L62 62L50 72Z','#ee8021');
+  else art+=circle(50,61,4,ink)+'<path d="M41 67Q45 73 50 66Q55 73 59 67" fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-width="3"/>';
+  art+=path('M25 88Q50 95 75 88L73 96Q50 104 27 96',i%2?'#b63740':'#365887')+circle(50,94,4,gold);
+  return url(art,100,100)
+ }
+ const portraits=cast.map(portrait);
+ const groups=['和の趣','自然','幻想','ポップ'];
+ const rooms=[
+ ['wood','木目',0,'452d1b','e3b678'],['stone','石畳',0,'333d40','b5d5ce'],['shrine','神殿',0,'17253d','abbfe9'],['sakura','夜桜',0,'44283e','f19cbd'],
+ ['wave','藍の青海波',0,'122943','7ebfc9'],['hemp','麻の葉',0,'573043','efbc99'],['check','翡翠市松',0,'123e38','79c09c'],['fan','金箔扇',0,'31241d','e2b458'],['plum','紅白梅',0,'74202e','ffddae'],
+ ['fuji','暁の富士',1,'354262','ffb178'],['bamboo','竹の庵',1,'154238','b2d87e'],['snow','雪の峰',1,'4c7893','e6faff'],['sea','夏の海',1,'07577c','77f5e0'],['maple','紅葉の庭',1,'682322','ff9440'],['woods','深い森',1,'173932','8cc6a1'],['dusk','夕凪',1,'6c3d65','ff987d'],
+ ['stars','星降る夜',2,'151840','adbcff'],['aurora','オーロラ',2,'13254d','4ff7c4'],['orbit','土星の環',2,'382261','e8aaf6'],['moon','月の都',2,'222f53','ffe5a2'],['coral','深海の光',2,'093054','54d9ec'],['neon','ネオン街',2,'32134c','ff54c8'],['crystal','水晶宮',2,'334477','adf5ff'],
+ ['candy','いちごミルク',3,'be4169','ffb7cf'],['soda','ラムネ',3,'1888ac','92f5fb'],['lemon','レモンソーダ',3,'348682','ffdf5f'],['retro','レトロゲーム',3,'3d2c79','8affb6'],['party','紙吹雪',3,'5436a0','ff9c51'],['paws','ねこの足あと',3,'ab6449','ffdb98'],['mint','チョコミント',3,'347f77','9af1cc']
+ ];
+ function surface([key,name,g,base,accent],index){
+  if(index<4)return 'url("assets/'+key+'.webp") center/cover';
+  const a='#'+accent,b='#'+base;
+  const tile=(art,size=96)=>url(art,100,100)+' center/'+size+'px '+size+'px';
+  const line=(d,w=2,color=a)=>'<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" fill="none"/>';
+  const stars=repeat(65,i=>circle(i*73%300,(i*i*7+i*23)%220,1+i%3*.45,ivory));
+  const flower=repeat(5,i=>'<ellipse cx="50" cy="31" rx="13" ry="18" fill="'+a+'" transform="rotate('+72*i+' 50 50)"/>')+circle(50,50,9,b);
+  const stripe=repeat(5,i=>line('M0 '+(10+i*20)+'Q25 '+(i*20-2)+' 50 '+(10+i*20)+'T100 '+(10+i*20),3));
+  const motifs={
+   wave:repeat(5,i=>line('M'+i*10+' 50A'+(50-i*10)+' '+(50-i*10)+' 0 0 1 '+(100-i*10)+' 50M0 '+(50+i*10)+'Q'+(50-i*10)+' '+(50+i*10)+' '+(50-i*10)+' 100M100 '+(50+i*10)+'Q'+(50+i*10)+' '+(50+i*10)+' '+(50+i*10)+' 100')),
+   hemp:line('M0 0L100 100M100 0L0 100M50 0V100M0 50H100M0 0L50 23L100 0L77 50L100 100L50 77L0 100L23 50Z',1.4),
+   check:path('M0 0H50V50H0ZM50 50H100V100H50Z',a),
+   fan:path('M50 90L0 28Q50 -8 100 28Z',a)+repeat(9,i=>line('M50 90L'+i*13+' 8',1,b)),
+   plum:flower+circle(0,0,9,ivory),
+   bamboo:line('M20 0V100M85 0V100',8)+path('M20 70Q70 60 71 24Q41 36 20 70M85 50Q66 48 48 0Q78 14 85 50',a),
+   maple:path('M50 94L46 72L18 78L27 67L3 44L27 46L22 17L42 34L50 3L58 34L78 17L73 46L97 44L73 67L82 78L54 72Z',a),
+   sea:stripe,woods:path('M50 0L25 40H35L12 78H45V100H55V78H88L65 40H75Z',a),
+   crystal:line('M5 34L25 10H75L95 34L50 92ZM5 34H95M25 10L33 34L50 92L67 34L75 10M33 34L50 10L67 34',3),
+   candy:path('M50 86C-40 22 30 -4 50 29C70 -4 140 22 50 86',a)+circle(0,0,7,ivory),
+   soda:circle(26,26,19,a)+circle(21,21,6,'white')+circle(68,61,25,a)+circle(60,55,8,'white'),
+   lemon:circle(50,50,43,ivory)+circle(50,50,38,a)+line('M50 10V90M10 50H90M22 22L78 78M22 78L78 22',4,ivory),
+   retro:path('M20 10H40V30H60V10H80V30H90V70H70V90H55V70H45V90H30V70H10V30H20Z',a)+circle(32,45,7,b)+circle(68,45,7,b),
+   party:circle(24,27,10,'#ffcd53')+path('M60 40L80 6L95 42Z','#79ecee')+line('M9 75L24 60L39 75L54 60',7,'#ff88ab')+circle(83,83,9,a),
+   paws:circle(50,64,22,a)+[18,39,61,82].map((x,i)=>circle(x,i===1||i===2?23:38,10,a)).join(''),
+   mint:stripe+circle(24,28,10,'#512f31')+circle(72,79,12,'#512f31')
+  };
+  if(motifs[key])return 'linear-gradient(135deg,'+b+'66,'+b+'c2),'+tile(motifs[key],g===3?68:96)+',linear-gradient('+b+','+a+')';
+  let art=stars;
+  if(g===1)art=(key==='snow'?stars:'')+circle(225,64,35,ivory)+path('M0 175L55 85L89 116L147 35L224 142L259 90L300 147V230H0',b)+path('M110 87L147 35L185 87L158 75L145 89L132 75Z',ivory)+path('M0 141Q70 186 155 145T300 130V220H0',b);
+  if(key==='orbit')art+=circle(155,104,69,a)+'<ellipse cx="155" cy="110" rx="139" ry="25" transform="rotate(-23 155 110)" stroke="'+ivory+'" stroke-width="9" fill="none"/>';
+  if(key==='moon')art+=circle(80,74,44,a)+circle(101,59,42,b);
+  if(key==='aurora')art+=repeat(17,i=>line('M-10 '+(20+i*5)+'C80 5 154 216 320 '+(12+i*4),4,a+'77'));
+  if(key==='neon')art+=repeat(14,i=>{const h=60+i*37%121;return path('M'+i*22+' 220v-'+h+'h20v'+h,b)+line('M'+(i*22+4)+' '+(222-h)+'h12',5,i%2?a:'#58faff')});
+  if(key==='coral')art=repeat(33,i=>circle(i*73%300,(i*31)%220,4+i%12,a+'88'));
+  return url(art,300,220)+' center/cover,linear-gradient(160deg,'+b+','+a+' 80%)'
+ }
+ const paints=rooms.map(surface);
+ let mine=12,other=0,current=0;
+ const read=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw!==null&&cast[+raw]?+raw:fallback}catch{return fallback}};
+ const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{toast('端末に保存できませんでした')}};
+ function apply(id){
+  current=Math.max(0,rooms.findIndex(r=>r[0]===id));
+  const [key,name,g,b,a]=rooms[current];
+  document.body.dataset.theme=key;
+  document.body.classList.toggle('illustrated',current>=4);
+  const room=document.querySelector('.room');
+  room.style.background=current>=4?paints[current]:'';
+  document.body.style.setProperty('--stage','#'+b);
+  document.body.style.setProperty('--trim','#'+a);
+  el('roomLabel').textContent=name;
+  el('stageSummary').textContent=name+'　·　全30室';
+  el('stagePreview').style.background=paints[current];
+  el('stageButton').title='対局室を変更 · '+name;
+  save('nihon-shogi-theme',key);
+ }
+ function faces(){
+  document.querySelectorAll('.table .player').forEach((box,j)=>{
+   const side=(j===0?-1:1)*(flipped?-1:1);
+   const ai=game.mode==='ai'&&side!==game.human;
+   const second=game.mode==='human'&&side<0;
+   const id=ai?game.level-1:second?other:mine;
+   const button=box.querySelector('.avatar');
+   button.style.backgroundImage=portraits[id];
+   button.title=ai?cast[id][0]+'の棋風':second?'後手アイコンを変更':'自分のアイコンを変更';
+   button.setAttribute('aria-label',button.title);
+   button.onclick=()=>ai?open('rivals',id):open(second?'other':'mine',id);
+   if(!lesson){
+    box.querySelector('strong').textContent=ai?cast[id][0]:game.mode==='human'?cast[id][0]:'あなた';
+    box.querySelector('span:not(.turnmark)').textContent=ai?'Lv.'+game.level+' '+rankName(game.level):side===1?'先手':'後手';
+   }
+  })
+ }
+ function open(tab,selected){
+  const d=el('salon'),body=el('salonBody');
+  const tabs=[['rooms','対局室'],['mine','自分'],...(game.mode==='human'?[['other','後手']]:[]),['rivals','対戦相手']];
+  el('salonTabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('');
+  el('salonTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>open(b.dataset.tab));
+  const sid=tab==='other'?other:mine;
+  if(tab==='rooms'){
+   body.innerHTML=groups.map((g,i)=>`<h3>${g}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
+   body.querySelectorAll('[data-stage]').forEach(b=>{
+    const i=+b.dataset.stage;b.firstChild.style.background=paints[i];
+    b.onclick=()=>{apply(rooms[i][0]);d.close()}
+   });
+  }else if(tab==='rivals'){
+   body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ladder.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${i===game.level-1}"><i></i><div><b>${cast[i][0]}</b>　Lv.${i+1} · ${p.rank}<br>${p.style}<br><small>「${cast[i][4]}」</small></div></article>`).join('');
+   body.querySelectorAll('article').forEach((b,i)=>b.firstChild.style.backgroundImage=portraits[i]);
+  }else{
+   body.innerHTML='<p>'+ (tab==='other'?'後手':game.mode==='human'?'先手':'あなた')+'のアイコンを選んでください。</p><div class="faces">'+cast.map(([name],i)=>`<button aria-pressed="${i===sid}"><i></i>${name}</button>`).join('')+'</div>';
+   body.querySelectorAll('button').forEach((b,i)=>{
+    b.firstChild.style.backgroundImage=portraits[i];
+    b.onclick=()=>{if(tab==='other')other=i;else mine=i;save('nihon-shogi-'+tab,i);faces();d.close()}
+   });
+  }
+  if(!d.open)d.showModal();
+  body.scrollTop=0;
+  if(tab==='rivals')body.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+ }
+ function init(){
+  mine=read('nihon-shogi-mine',12);other=read('nihon-shogi-other',0);
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn" aria-label="盤に戻る">×</button></div><nav id="salonTabs"></nav><div id="salonBody"></div></dialog>`);
+  el('salon').querySelector('.iconbtn').onclick=()=>el('salon').close();
+  document.querySelector('.themes').innerHTML='<button id="stagePreview"><b>対局室を選ぶ</b><span id="stageSummary"></span></button>';
+  el('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="stageButton">対局室</button>');
+  el('stagePreview').onclick=el('stageButton').onclick=()=>open('rooms');
+  document.querySelectorAll('.player .avatar').forEach(a=>a.outerHTML='<button class="avatar"></button>');
+ }
+ function opponent(level){
+  let card=el('rivalIntro');
+  if(!card){el('level').insertAdjacentHTML('afterend','<div class="rival" id="rivalIntro"><i></i><div></div></div>');card=el('rivalIntro')}
+  card.firstChild.style.backgroundImage=portraits[level-1];
+  card.lastChild.innerHTML='<b>'+cast[level-1][0]+'</b><br>「'+cast[level-1][4]+'」';
+ }
+ return {init,apply,faces,opponent}
+})();

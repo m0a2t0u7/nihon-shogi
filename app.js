@@ -65,7 +65,7 @@ $('recordTitle').textContent=lesson?lesson.kind==='castle'?'手順のお手本':
 $('record').innerHTML=moves?.length?moves.map((m,i)=>`<button class="recordrow ${idx===i+1?'current':''}" data-ply="${i+1}"><small>${i+1}</small><span>${states[i].turn===1?'▲':'△'} ${notation(states[i],m)}</span></button>`).join(''):`<p class="empty">${lesson?'持ち駒も使えます。<br>玉の逃げ道をよく見ましょう。':'最初の一手から、<br>対局の記録がここに残ります。'}</p>`;
 $('position').textContent=lesson?`${idx} / ${moves?.length||0}`:review===null?'現在の局面':`${review} / ${moves.length}`;$('first').disabled=idx===0||lesson?.kind==='puzzle';$('prev').disabled=$('first').disabled;$('next').disabled=idx===(moves?.length||0)||lesson?.kind==='puzzle';$('last').disabled=$('next').disabled;$('returnGame').hidden=!lesson&&review===null;
 $('hintPanel').hidden=!hintLine&&!engineError;if(engineError){$('hintPanel').innerHTML='<span>AIの思考を完了できませんでした。</span><button id="retryAI">もう一度考える</button>';$('retryAI').onclick=()=>{engineError=false;render();if(game.state.turn!==game.human)maybeAI();else $('hint').click()}} if(hintLine?.length){$('hintPanel').innerHTML=`<strong>最善手候補：${notation(game.state,hintLine[0])}</strong><small class="enginecredit">${hintEngine==='yaneuraou'?'やねうら王・水匠Petite':'内蔵AI'}の読み</small><span>${movePoint(game.state,hintLine[0])}</span><button id="showPV">読み筋を見る</button><button id="applyHint">この手を指す</button>`;$('showPV').onclick=showPV;$('applyHint').onclick=()=>{if(playable()&&hintOrigin===E.key(game.state)&&hintLine?.[0]){game.assisted=true;makeMove(hintLine[0])}}}
-$('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');$('playNav').classList.toggle('active',!lesson);$('learnNav').classList.toggle('active',!!lesson);renderStudio();renderTutor();
+$('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');$('playNav').classList.toggle('active',!lesson);$('learnNav').classList.toggle('active',!!lesson);renderStudio();renderTutor();Salon.faces();
  if(lesson){
    const leave=document.createElement('button');
    leave.id='lessonExit';leave.textContent='対局へ';leave.onclick=returnGame;
@@ -450,10 +450,9 @@ function navigate(i){coach=null;analysisResult=null;analysisSource=null;selected
 $('record').onclick=e=>{let b=e.target.closest('[data-ply]');if(b)navigate(+b.dataset.ply)};$('first').onclick=()=>navigate(0);$('prev').onclick=()=>navigate((lesson?lesson.index:review??game.moves.length)-1);$('next').onclick=()=>navigate((lesson?lesson.index:review??game.moves.length)+1);$('last').onclick=()=>navigate(lesson?lesson.states.length-1:game.moves.length);
 function returnGame(){coach=null;stopAI();stopAutoplay();if(lesson?.analysisOrigin){const origin=lesson.analysisOrigin;lesson=null;review=origin.review;analysisResult=origin.result;analysisSource=origin.state;render();return}analysisResult=null;if(pausedGame){game=pausedGame;pausedGame=null;flipped=game.mode==='ai'&&game.human===-1}if(lesson)flipped=game.mode==='ai'&&game.human===-1;lesson=null;review=null;selected=null;hintLine=null;hintMarks=[];render();maybeAI()}$('returnGame').onclick=returnGame;$('playNav').onclick=returnGame;$('flip').onclick=()=>{flipped=!flipped;render()};
 $('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('nihon-shogi-sound',sound?'1':'0')}catch{}playSound();render()};
-function applyTheme(t){theme=['wood','stone','shrine','sakura'].includes(t)?t:'wood';document.body.dataset.theme=theme;document.querySelectorAll('[data-room]').forEach(b=>b.classList.toggle('selected',b.dataset.room===theme));$('roomLabel').textContent={wood:'一 · 木目の間',stone:'二 · 石畳の間',shrine:'三 · 神殿の間',sakura:'四 · 夜桜の間'}[theme];try{localStorage.setItem('nihon-shogi-theme',theme)}catch{}}
-document.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>applyTheme(b.dataset.room));
+function applyTheme(t){Salon.apply(t)}
 function newGameDialog(){modal('新しい対局',`<label for="mode">対局モード</label><select id="mode"><option value="ai">AIと対局</option><option value="human">ふたりで対局（同じ端末）</option></select><div id="aiOptions"><label for="level">AIの強さ</label><select id="level">${E.ladder.map((p,i)=>`<option value="${i+1}" ${i+1===game.level?'selected':''}>Lv.${i+1}　${p.rank}相当 · ${p.style}</option>`).join('')}</select><p id="levelNote" class="muted" aria-live="polite"></p><label for="pace">AIの考える時間</label><select id="pace"><option value="fast">テンポよく</option><option value="standard" selected>バランス</option><option value="deep">じっくり読む</option></select><label for="side">あなたの手番</label><select id="side"><option value="1">先手（最初に指す）</option><option value="-1">後手</option><option value="0">振り駒で決める</option></select></div>${game.moves.length&&!game.result?'<p class="fulltext">現在の対局は「棋譜・戦績」に残ります（最近20局）。</p>':''}<button id="startGame" class="primary full">対局を始める</button>`);$('level').onchange=()=>{
- const p=E.ladder[+$('level').value-1];
+ const p=E.ladder[+$('level').value-1];Salon.opponent(+$('level').value);
  $('levelNote').textContent='通常探索は最大'+p.depth+'手＋駒の取り合い。段級位はゲーム内の目安です。最善手・待った・分析・お手本の使用局は推定対象外です。';
 };$('level').onchange();$('mode').value=game.mode;$('aiOptions').hidden=game.mode==='human';$('mode').onchange=()=>$('aiOptions').hidden=$('mode').value==='human';$('startGame').onclick=()=>{coach=null;stopAI();stopAutoplay();if(pausedGame){game=pausedGame;pausedGame=null}archiveCurrent();analysisResult=null;let human=+$('side').value|| (Math.random()<.5?1:-1);game={state:E.initial(),moves:[],states:[E.initial()],mode:$('mode').value,level:+$('level').value,rated:true,human,result:null,started:new Date().toISOString(),counted:false,pace:$('pace').value};lesson=null;review=null;hintLine=null;hintMarks=[];selected=null;flipped=game.mode==='ai'&&human===-1;save();$('modal').close();render();maybeAI()}}
 $('newGame').onclick=newGameDialog;
@@ -513,8 +512,10 @@ for(const id of ['first','prev','next','last']){const handler=$(id).onclick;$(id
 const recordClick=$('record').onclick;$('record').onclick=e=>{stopAutoplay();recordClick(e)};
 initializeTutor();
 setupEffects();
+Salon.init();
 setupControls();
 applyTheme(theme);flipped=game.mode==='ai'&&game.human===-1;applyPieceStyle(pieceStyle);render();maybeAI();
+
 
 
 

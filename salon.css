@@ -1,0 +1,52 @@
+#stageButton{min-height:44px;border-color:var(--trim);color:var(--trim);white-space:nowrap}
+#stagePreview{display:grid;gap:4px;place-content:center;position:relative;isolation:isolate;overflow:hidden;width:100%;height:108px;border-radius:8px;border:1px solid var(--trim);color:#fff}
+#stagePreview:before{content:'';position:absolute;inset:0;background:#12121c80;z-index:-1}
+#stagePreview span{font-size:13px}
+.illustrated .room-overlay{background:linear-gradient(#09111cb8,transparent 22%,transparent 76%,#09111cd9)}
+.illustrated .room{border-color:var(--trim)}
+.illustrated .table .boardframe{outline:2px solid var(--trim);box-shadow:0 6px var(--stage),0 9px 18px #1118}
+.illustrated .table .player,.illustrated .table .hand,.illustrated .boardstatus,.illustrated #boardHelp,.illustrated #thinking,.illustrated #hintPanel{background:#14141fdf;border-radius:6px;color:#fff}
+.illustrated .room .table .current-player{box-shadow:inset 3px 0 var(--trim)}
+.illustrated #playDock .tools #undo{background:var(--stage);color:white;border-color:var(--trim);text-shadow:0 1px 3px #201520}
+.illustrated .room .roomfoot{background:#111620d9;padding-inline:6px}
+.illustrated .room .table .board{background-image:linear-gradient(color-mix(in srgb,var(--trim) 16%,transparent),color-mix(in srgb,var(--trim) 9%,transparent)),url('assets/board-kaya.webp')}
+.room .table .player{height:auto;min-height:42px;gap:6px;align-items:center}
+.room .table .player .avatar,.faces i,.rival i{display:block;border-radius:50%;background-size:cover;aspect-ratio:1;padding:0}
+.room .table .player .avatar{width:40px;height:40px;flex:none;border:1px solid var(--trim);box-shadow:0 2px 5px #0006;touch-action:manipulation}
+.room .table .player strong{line-height:1.25}
+#salon[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:min(780px,90dvh);width:min(540px,96vw);padding:14px;overflow:hidden;background:#19221f}
+#salon .modalhead{margin:0;background:none;position:static}
+#salon .modalhead h2{font-size:18px;letter-spacing:.03em}
+#salon .iconbtn{height:44px;width:44px}
+#salonTabs{display:flex;align-items:stretch;gap:3px;margin:8px 0;background:#101714;border-radius:10px;padding:3px;height:auto}
+#salonTabs button{flex:1;min-height:44px;font-size:14px;white-space:nowrap;border-radius:7px;padding:0 2px}
+#salonTabs button[aria-pressed=true]{background:#f2d5a0;color:#20190f}
+#salonBody{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:0 4px 10px;font-size:14px}
+#salonBody h3{margin:16px 0 8px;color:#f2d5a0;font:600 17px var(--serif)}
+#salonBody p{font-size:13px;line-height:1.6;color:#ddd2bd;margin:9px 0 14px}
+.landscapes,.faces{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.faces{grid-template-columns:repeat(4,minmax(0,1fr))}
+#salonBody button{font-size:13px;background:#27312d;position:relative;border-radius:9px;border:2px solid transparent;padding:0 0 7px;overflow:hidden}
+#salonBody button[aria-pressed=true],.rival[aria-current=true]{border-color:#f6cf80;background:#483d2b}
+#salonBody button[aria-pressed=true]:after{content:'✓';position:absolute;right:2px;top:2px;width:20px;line-height:20px;background:#f6cf80;color:#36220a;border-radius:50%}
+.landscapes i{display:block;aspect-ratio:1.55;margin-bottom:7px}
+.faces i{width:78%;margin:6px auto}
+.rival{display:flex;align-items:center;gap:12px;border:1px solid #ffffff1c;background:#ffffff06;padding:10px;margin:8px 0;border-radius:12px;font-size:13px;line-height:1.6}
+.rival i{width:58px;flex:none}
+.rival b{font-size:16px;color:#f4d6a0}
+.rival small{font-size:13px;color:#e2dbc9}
+@media(max-width:760px) and (orientation:portrait){
+ .room .table .player{height:42px;min-height:0;padding:0 0 0 3px;gap:3px}
+ .room .table .player .avatar{width:36px;height:36px}
+ .room .table .player strong{font-size:12px;white-space:nowrap;max-width:62px;overflow:hidden;text-overflow:ellipsis}
+ .room .table .player span:not(.turnmark){font-size:10px;letter-spacing:-.4px}
+ .room .table,body.focus-mode .room .table{grid-template-columns:104px minmax(0,1fr)}
+ .headingactions #stageButton{padding:0 7px;font-size:13px}
+ .headingactions #openDetails{margin-right:0}
+ .pageheading .headingactions{justify-content:space-between;gap:3px}
+ .pageheading .headingactions button{flex:auto}
+}
+@media(max-height:619px) and (max-width:400px) and (orientation:portrait){
+ .pageheading .headingactions button:not(#focusMode){font-size:12px;padding:0 3px}
+}
+@media(max-width:380px){#salon[open]{padding:9px}#salonBody button{font-size:12px}#salonTabs button{font-size:12px}}
