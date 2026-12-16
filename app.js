@@ -18,7 +18,27 @@ function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clea
 function modal(title,html){stopAutoplay();$('modalTitle').textContent=title;$('modalBody').innerHTML=html;if(!$('modal').open)$('modal').showModal()}
 $('closeModal').onclick=()=>$('modal').close();$('modal').addEventListener('click',e=>{if(e.target===$('modal')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}});
 function pieceHTML(p,faceUp=false){const t=E.type(p),enemy=!faceUp&&((p<0)!==flipped);let name=pieceStyle==='simple'?(t===8?(p>0?'王':'玉'):E.names[t]):t===8?(p>0?'王将':'玉将'):fullNames[t];return `<span data-kind="${E.base(t)}" aria-hidden="true" class="piece ${enemy?'enemy':''} ${t>8?'promoted':''} ${name.length>1?'double':''}">${[...name].map(x=>`<span>${x}</span>`).join('')}</span>`}
-function render(){let s=display(),o=s.turn,top=flipped?1:-1;const boardFocus=document.activeElement?.closest?.('#board [data-i]');if(boardFocus)lastFocus=+boardFocus.dataset.i;const stamp=E.key(s),changed=stamp!==renderStamp;if(changed && $('moveSeal'))$('moveSeal').hidden=true;renderStamp=stamp;const checkedKing=E.check(s)?s.b.indexOf(o*8):-1;legal=(playable()||lesson?.kind==='puzzle'&&!lesson.solved)?cachedLegal(s):[];
+function clearChoice(){
+ const row=$('moveChoice');
+ if(row){row.hidden=true;row.replaceChildren()}
+}
+function mobileChoice(label,choices){
+ if(!matchMedia('(max-width:760px) and (orientation:portrait)').matches)return false;
+ const row=$('moveChoice');
+ clearChoice();
+ const title=document.createElement('strong');
+ title.textContent=label;row.append(title);
+ choices.forEach(([text,run],i)=>{
+   const button=document.createElement('button');
+   button.className=i===choices.length-1?'primary':'outline';
+   button.textContent=text;
+   button.onclick=()=>{clearChoice();run()};
+   row.append(button);
+ });
+ row.hidden=false;
+ return true;
+}
+function render(){clearChoice();let s=display(),o=s.turn,top=flipped?1:-1;const boardFocus=document.activeElement?.closest?.('#board [data-i]');if(boardFocus)lastFocus=+boardFocus.dataset.i;const stamp=E.key(s),changed=stamp!==renderStamp;if(changed && $('moveSeal'))$('moveSeal').hidden=true;renderStamp=stamp;const checkedKing=E.check(s)?s.b.indexOf(o*8):-1;legal=(playable()||lesson?.kind==='puzzle'&&!lesson.solved)?cachedLegal(s):[];
 $('files').innerHTML=Array.from({length:9},(_,c)=>`<span>${flipped?c+1:9-c}</span>`).join('');$('ranks').innerHTML=Array.from({length:9},(_,r)=>`<span>${JP[flipped?8-r:r]}</span>`).join('');
 const last=lesson?lesson.moves?.[lesson.index-1]:game.moves[(review??game.moves.length)-1];
 $('board').innerHTML=Array.from({length:81},(_,n)=>{let i=flipped?80-n:n,p=s.b[i],poss=selected&&legal.some(m=>m.to===i&&(selected.from<0?m.from<0&&m.drop===selected.drop:m.from===selected.from));return `<button class="cell ${last?.to===i?'lastmove':''} ${last?.from===i?'lastfrom':''} ${last?.to===i&&changed?'justmoved':''} ${checkedKing===i?'incheck':''} ${selected?.from===i?'selected':''} ${poss?'legal':''} ${hintMarks.includes(i)?'hinted':''}" role="gridcell" data-i="${i}" tabindex="${i===lastFocus?0:-1}" aria-label="${coord(i)} ${p?(p>0?'先手':'後手')+fullNames[E.type(p)]:'空き'}${poss?' 移動できます':''}" ${selected?.from===i?'aria-selected="true"':''}>${p?pieceHTML(p):''}</button>`}).join('');
@@ -88,6 +108,10 @@ function countRank(winner){
 function requestMove(m){
  if(!confirmMove||lesson)return makeMove(m);
  const s=game.state;
+ if(mobileChoice((m.from<0?'持ち駒':coord(m.from))+' → '+notation(s,m),[
+   ['選び直す',()=>{selected=null;render()}],
+   ['指す',()=>{if(playable()&&game.state===s)makeMove(m)}]
+ ]))return;
  modal('この手を指しますか？',`<div class="rankCard"><small>${(s.turn===1?'先手':'後手')}　${m.from<0?'持ち駒から':coord(m.from)+'から'}</small><strong>${notation(s,m)}</strong><span>${s.b[m.to]?fullNames[E.type(s.b[m.to])]+'を取ります':''}</span></div><div class="choicegrid"><button class="outline" id="reselect">選び直す</button><button class="primary" id="commitMove">指す</button></div>`);
  $('reselect').onclick=()=>{$('modal').close();selected=null;render()};
  $('commitMove').onclick=()=>{$('modal').close();if(playable()&&game.state===s)makeMove(m)};
@@ -105,13 +129,19 @@ function setupControls(){
    button.title='着手前に指し手を確認';
  }
  button.onclick=()=>{
-   confirmMove=!confirmMove;refresh();
+   clearChoice();confirmMove=!confirmMove;refresh();
    try{localStorage.setItem('nihon-shogi-confirm',confirmMove?'1':'0')}catch{}
    toast(confirmMove?'指す前に確認します':'移動先を押すとすぐ指します');
  };
  refresh();
 }
-function clickCell(i){if(!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))return;const s=display();if(selected){let ms=legal.filter(m=>m.to===i&&(selected.from<0?m.from<0&&m.drop===selected.drop:m.from===selected.from));if(ms.length){if(ms.length===2){modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
+function clickCell(i){if(!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))return;const s=display();if(selected){let ms=legal.filter(m=>m.to===i&&(selected.from<0?m.from<0&&m.drop===selected.drop:m.from===selected.from));if(ms.length){if(ms.length===2){
+ if(mobileChoice(coord(i)+' '+E.names[E.type(s.b[selected.from])],[
+   ['戻る',()=>{selected=null;render()}],
+   ['成らない',()=>requestMove(ms.find(m=>!m.promote))],
+   ['成る',()=>requestMove(ms.find(m=>m.promote))]
+ ]))return;
+ modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
 // Presentation is independent of the saved position and engine timing.
 const fx = {enabled:true, level:1, volume:55};
 try {
@@ -459,6 +489,7 @@ initializeTutor();
 setupEffects();
 setupControls();
 applyTheme(theme);flipped=game.mode==='ai'&&game.human===-1;applyPieceStyle(pieceStyle);render();maybeAI();
+
 
 
 

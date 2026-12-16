@@ -44,5 +44,15 @@
     if (e.target.closest('.recordrow, [data-line], #returnGame')) drawer.close();
   });
   compact.addEventListener('change', arrange);
+  const portrait=matchMedia('(max-width:760px) and (orientation:portrait)');
+  const foot=document.querySelector('.roomfoot');
+  function placeFooter(){
+    clearChoice();
+    if(portrait.matches) sidebar.insertBefore(foot,document.querySelector('.statuspanel'));
+    else dock.after(foot);
+  }
+  portrait.addEventListener('change',placeFooter);
   arrange();
+  placeFooter();
 })();
+

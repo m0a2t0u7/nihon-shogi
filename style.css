@@ -91,3 +91,86 @@ html{height:auto;scroll-padding-top:58px}body{height:auto;min-height:100dvh;disp
 .rankHistory{background:#161e19;border-radius:9px;margin:10px 0;padding:0 12px}
 .rankHistory summary{cursor:pointer;line-height:48px;color:#efcf91}
 .rankHistory div{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-top:1px solid #ffffff20;min-height:36px}
+
+/* The board and the action row occupy separate tracks. Changes to hint / thinking
+   content never alter the available board height. */
+@media (max-width:760px) and (orientation:portrait) {
+  body{height:100vh;height:100dvh;min-height:0;display:grid;grid-template-rows:46px minmax(0,1fr);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
+  header{position:static;height:46px}
+  main{width:100%;height:100%;margin:0 auto;padding:0 5px 3px;display:grid;grid-template-rows:46px minmax(0,1fr)}
+  .pageheading{margin:0;min-height:0}
+  .pageheading .headingactions{flex-wrap:nowrap}
+  .workspace{height:100%;min-height:0}
+  .workspace .room,body.focus-mode .workspace .room{
+    height:100%;padding:2px 4px;display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:28px minmax(0,1fr) 46px 50px;overflow:visible
+  }
+  .room .boardstatus{grid-area:1/1;margin:0;max-width:none;min-height:0;padding:2px 6px;align-self:stretch}
+  #boardState{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  .room .table,body.focus-mode .room .table{
+    grid-area:2/1;display:grid;grid-template-columns:84px minmax(0,1fr);
+    grid-template-rows:46px minmax(0,1fr) 46px;gap:0 4px;
+    container-type:size;height:100%;width:100%;margin:0;align-items:center
+  }
+  .room .table .player:not(.bottom){grid-area:1/1}
+  .room .table .player.bottom{grid-area:3/1}
+  .room .table .player{width:100%;height:42px;padding:1px 3px;line-height:1.25;gap:0}
+  .table .player .turnmark,.table .player .avatar{display:none}
+  .table .player strong{font-size:13px}
+  .table .player span:not(.turnmark){font-size:11px;margin:0}
+  .room .table #handTop{grid-area:1/2}
+  .room .table #handBottom{grid-area:3/2}
+  .room .table .hand{height:46px;min-height:0;padding:0 2px;margin:0;gap:1px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden}
+  .room .table .hand button{height:44px;min-height:44px;min-width:34px;flex:0 1 46px;padding:1px}
+  .table .hand .none{font-size:12px}
+  .room .table .boardframe{
+    grid-area:2/1/3/3;justify-self:center;align-self:center;display:block;
+    width:min(100%,calc((100cqh - 106px) / 1.06))!important;
+    margin:0 0 6px;padding:16px 16px 7px 7px
+  }
+  .boardframe .files{left:7px;right:16px;top:0;font-size:11px}
+  .boardframe .ranks{top:16px;bottom:7px;right:2px;font-size:11px}
+  .room .board .piece.double{font-size:clamp(9px,3.9cqw,23px)}
+  .room .board .piece:not(.double){font-size:clamp(12px,5.6cqw,31px)}
+  .room #playDock{display:contents;position:static;box-shadow:none;backdrop-filter:none}
+  #playDock .tools{grid-area:4/1;width:100%;align-self:stretch;padding:0;margin:0}
+  #playDock .tools button{height:100%;min-height:44px}
+  #boardHelp,#boardContext,#playDock>.thinking,#playDock>.hintpanel,#playDock>.coachpanel,#moveChoice{
+    grid-area:3/1;align-self:center;width:100%;max-width:none;min-width:0;min-height:0;
+    height:44px;max-height:44px;margin:0;padding:0 4px;overflow:auto;line-height:1.35
+  }
+  #boardHelp{height:auto;text-align:center;white-space:normal;text-wrap:balance}
+  .room:has(#boardContext:not([hidden]),#playDock>div:not(.tools,[hidden]),#moveChoice:not([hidden])) #boardHelp,
+  .room:has(#thinking:not([hidden])) :is(#coachPanel,#boardContext,#hintPanel),
+  .room:has(#boardContext:not([hidden])) #hintPanel,
+  .room:has(#moveChoice:not([hidden])) :is(#boardContext,#hintPanel,#coachPanel){display:none}
+  #playDock #thinking{gap:4px;justify-content:space-between}
+  #stopThinking,#boardContext button,#moveChoice button{padding:0 10px;min-height:42px;white-space:nowrap}
+  #stopThinking{border:1px solid #9f8655;border-radius:8px}
+  #boardContext{flex-wrap:nowrap;gap:3px}
+  #moveChoice:not([hidden]){display:flex;align-items:center;gap:5px;background:#213126;border-radius:6px}
+  #moveChoice strong{flex:1;font-size:14px;color:#ffda90}
+  #moveChoice button{font-size:14px;min-width:66px}
+  #playDock #hintPanel:not([hidden]){display:flex;align-items:center;gap:4px}
+  #playDock #hintPanel strong{font-size:13px;flex:1}
+  #playDock #hintPanel button{margin:0;padding:0 5px;font-size:12px;min-height:42px;white-space:nowrap}
+  #playDock #hintPanel>span,#playDock #hintPanel small{display:none}
+  #playDock #coachPanel:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:4px}
+  #coachPanel>div{gap:3px;align-items:center}
+  #coachPanel p{display:none}
+  #coachPanel button{margin:0;padding:0 4px;font-size:12px;min-height:40px}
+  #toast{top:env(safe-area-inset-top);bottom:auto;padding:8px 10px;max-height:84px;width:max-content;max-width:95vw}
+  #detailsDrawer .roomfoot{margin:0 0 9px;padding:0;border:0}
+  #detailsDrawer .roomfoot button{min-height:44px}
+  #detailsDrawer .roomfoot>span{display:none}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:680px){
+  .workspace .room,body.focus-mode .workspace .room{grid-template-rows:0 minmax(0,1fr) 44px 46px}
+  .room .boardstatus{grid-area:3/1;height:40px;align-self:center}
+  .room:has(#boardContext:not([hidden]),#playDock>div:not(.tools,[hidden]),#moveChoice:not([hidden]),.cell.selected) .boardstatus,
+  .room:not(:has(.cell.selected)) #boardHelp{display:none}
+  .room .table,body.focus-mode .room .table{grid-template-rows:42px minmax(0,1fr) 42px}
+  .room .table .hand{height:42px}
+  .room .table .hand button{height:40px;min-height:40px}
+  .room .table .boardframe{width:min(100%,calc((100cqh - 96px) / 1.06))!important}
+}
