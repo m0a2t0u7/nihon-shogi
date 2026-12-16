@@ -14,7 +14,7 @@
  * - Shogi.search returns { move, pv, depth, nodes, elapsed,
  *   score, candidates }; app.js uses r.move and r.pv. */
 
-importScripts('engine.js?v=r6a');
+importScripts('engine.js?v=r7');
 
 self.onmessage = function (e) {
   var data = e.data || {};

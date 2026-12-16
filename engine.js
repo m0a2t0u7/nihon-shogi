@@ -83,7 +83,7 @@ function chooseMove(s,scored,level,random){
  return ranked.sort((a,b)=>b.value-a.value)[0].m;
 }
 function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=false,random=Math.random}={}){
- const qLimit=ladderGame?ladder[level-1].qLimit:4;
+ let qLimit=ladderGame?ladder[level-1].qLimit:4;
  const start=Date.now(),end=start+ms,timeout=Symbol('timeout'),tt=new Map(),killers=[],path=new Set();let nodes=0,completed=0,scored=[],rootMoves=legal(s);if(!rootMoves.length)return{move:null,pv:[],depth:0,nodes,score:-90000,candidates:[]};
  const moveKey=m=>(m.from+1)*512+m.to*4+(m.promote?1:0)+(m.drop||0)*65536;
  function order(s,moves,ply,preferred){return moves.map(m=>({m,v:(preferred&&moveKey(m)===moveKey(preferred)?1e7:0)+(s.b[m.to]?values[type(s.b[m.to])]*16-values[type(s.b[m.from])||1]:0)+(m.promote?500:0)+(killers[ply]===moveKey(m)?300:0)})).sort((a,b)=>b.v-a.v).map(x=>x.m)}
@@ -99,8 +99,22 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
   if(d>0&&tt.size<14000)tt.set(hash,{depth:d,v:best,flag:best<=origAlpha?'upper':best>=origBeta?'lower':'exact',pv:bestPV.slice(0,8)});return{v:best,pv:bestPV}
  }
  rootMoves=order(s,rootMoves,0,null);let fallback=rootMoves[0];
- for(let d=1;d<=depth;d++){let round=[];try{for(let m of rootMoves){if(Date.now()>=end)throw timeout;let n=apply(s,m),child=neg(n,d-1,-Infinity,Infinity,1),penalty=history.filter(h=>h===key(n)).length*12;round.push({m,v:-child.v-penalty,pv:[m,...child.pv].slice(0,8)})}}catch(err){if(err!==timeout)throw err;break}
+ for(let d=1;d<=depth;d++){
+ // Establish a complete first pass before extending exchanges in complex positions.
+ if(ladderGame)qLimit=d===1&&depth>1?Math.min(2,ladder[level-1].qLimit):ladder[level-1].qLimit;
+ let round=[],leader=-Infinity;
+ // Bounds outside the style and slip windows cannot enter the lottery.
+ const margin=ladderGame?Math.max(2*ladder[level-1].bias,ladder[level-1].loss)+1:Infinity;
+ try{for(let m of rootMoves){if(Date.now()>=end)throw timeout;let n=apply(s,m),penalty=history.filter(h=>h===key(n)).length*12,child=neg(n,d-1,-Infinity,margin-leader-penalty,1);leader=Math.max(leader,-child.v-penalty);round.push({m,v:-child.v-penalty,pv:[m,...child.pv].slice(0,8)})}}catch(err){if(err!==timeout)throw err;break}
  scored=round.sort((a,b)=>b.v-a.v);completed=d;rootMoves=scored.map(x=>x.m);fallback=scored[0].m;if(progress)progress({depth:d,nodes,elapsed:Date.now()-start,score:scored[0].v});if(scored[0].v>80000)break;
+ }
+ if(!scored.length&&ladderGame){
+   // On a very slow device, never fall back to the first generated capture.
+   scored=rootMoves.map(m=>{
+     const n=apply(s,m),mate=check(n)&&!legal(n).length;
+     const exposed=!mate&&n.b.some((p,i)=>p*n.turn>0&&attacks(n.b,i,m.to));
+     return {m,v:mate?89999:-evaluate(n)-(exposed?values[type(n.b[m.to])]:0),pv:[m]};
+   }).sort((a,b)=>b.v-a.v);
  }
  if(scored.length&&ladderGame)fallback=chooseMove(s,scored,level,random);
  else if(scored.length){const tolerance=[350,250,165,100,65,35,15,5,0][level-1]??0,candidates=scored.filter(x=>scored[0].v-x.v<=tolerance),weights=candidates.map(x=>Math.exp((x.v-scored[0].v)/Math.max(12,tolerance/2)));let pick=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<candidates.length;i++){pick-=weights[i];if(pick<=0){fallback=candidates[i].m;break}}}
