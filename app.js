@@ -43,10 +43,162 @@ $('sound').textContent=sound?'音 ON':'音 OFF';$('sound').setAttribute('aria-la
 $('board').onclick=e=>{let b=e.target.closest('[data-i]');if(b)clickCell(Number(b.dataset.i))};$('board').onkeydown=e=>{if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;let a=[...$('board').children],idx=a.indexOf(document.activeElement);if(idx<0)return;e.preventDefault();let r=Math.floor(idx/9),c=idx%9;if(e.key==='ArrowUp')r--;if(e.key==='ArrowDown')r++;if(e.key==='ArrowLeft')c--;if(e.key==='ArrowRight')c++;const next=Math.max(0,Math.min(8,r))*9+Math.max(0,Math.min(8,c));a[idx].tabIndex=-1;a[next].tabIndex=0;a[next].focus();lastFocus=+a[next].dataset.i};
 for(const id of ['handTop','handBottom'])$(id).onclick=e=>{const b=e.target.closest('[data-drop]');if(!b||!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))return;if(+b.dataset.owner!==display().turn)return;selected=selected?.drop===+b.dataset.drop?null:{from:-1,drop:+b.dataset.drop};hintLine=null;hintMarks=[];render()};
 function clickCell(i){if(!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))return;const s=display();if(selected){let ms=legal.filter(m=>m.to===i&&(selected.from<0?m.from<0&&m.drop===selected.drop:m.from===selected.from));if(ms.length){if(ms.length===2){modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div>`);$('promoteYes').onclick=()=>{$('modal').close();makeMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();makeMove(ms.find(m=>!m.promote))}}else makeMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
-let audioContext;function playSound(){if(!sound)return;try{audioContext??=new(window.AudioContext||window.webkitAudioContext)();audioContext.resume();const osc=audioContext.createOscillator(),gain=audioContext.createGain();osc.type='triangle';osc.frequency.setValueAtTime(850,audioContext.currentTime);osc.frequency.exponentialRampToValueAtTime(180,audioContext.currentTime+.07);gain.gain.setValueAtTime(.16,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.1);osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.1)}catch{}}
-function makeMove(m){if(coach&&!coachApplying&&game.state.turn===game.human)coach=null;analysisResult=null;analysisSource=null;stopAutoplay();if(!cachedLegal(display()).some(x=>JSON.stringify(x)===JSON.stringify(m)))return;if(lesson?.kind==='puzzle'){const n=E.apply(display(),m);if(E.check(n)&&!E.legal(n).length){lesson.states.push(n);lesson.moves.push(m);lesson.index++;lesson.solved=true;solvedProblems[lesson.title]=true;try{localStorage.setItem('nihon-shogi-learning',JSON.stringify(solvedProblems))}catch{}playSound();toast('正解！玉の逃げ道がなくなりました。')}else toast('まだ詰んでいません。別の一手を考えてみましょう。');selected=null;render();return}
- game.state=E.apply(game.state,m);game.moves.push(m);game.states.push(E.clone(game.state));selected=null;review=null;hintLine=null;hintMarks=[];playSound();finishCheck();save();render();$('record').scrollTop=$('record').scrollHeight;if(!game.result)maybeAI()}
-function result(text,winner,reason){coach=null;game.result={text,winner,reason};stopAI();if(!game.counted&&game.mode==='ai'&&!game.practice&&!game.assisted){let v=stats[game.level]??{win:0,lose:0,draw:0};v[winner===0?'draw':winner===game.human?'win':'lose']++;stats[game.level]=v;game.counted=true}save();archiveCurrent();setTimeout(()=>{if(!game.result)return;modal(text,`<p class="eyebrow">終 局 · ${game.moves.length} 手</p><p class="fulltext">${esc(reason)}</p><div class="choicegrid"><button class="outline" id="reviewEnd">棋譜を振り返る</button><button class="primary" id="newEnd">もう一局</button></div>`);$('reviewEnd').onclick=()=>{$('modal').close();review=game.moves.length;render()};$('newEnd').onclick=()=>{$('modal').close();newGameDialog()};},200)}
+// Presentation is independent of the saved position and engine timing.
+const fx = {enabled:true, level:1, volume:55};
+try {
+  const saved = JSON.parse(localStorage.getItem('nihon-shogi-fx') || '{}');
+  if (typeof saved.enabled === 'boolean') fx.enabled=saved.enabled;
+  if ([0,1,2].includes(saved.level)) fx.level=saved.level;
+  if (Number.isInteger(saved.volume)) fx.volume=Math.min(100,Math.max(0,saved.volume));
+} catch {}
+let audioContext, master;
+function playSound(kind='move', cue='') {
+  if (!sound || !fx.volume) return;
+  try {
+    if (!audioContext) {
+      audioContext=new (window.AudioContext||window.webkitAudioContext)();
+      master=audioContext.createGain();
+      master.connect(audioContext.destination);
+    }
+    const ctx=audioContext, now=ctx.currentTime;
+    ctx.resume().catch(()=>{});
+    master.gain.value=fx.volume/100;
+    function strike(hz,amp,length,delay=0,end=hz) {
+      const osc=ctx.createOscillator(), env=ctx.createGain(), at=now+delay;
+      osc.frequency.setValueAtTime(hz,at);
+      osc.frequency.exponentialRampToValueAtTime(end,at+length);
+      env.gain.setValueAtTime(0,at);
+      env.gain.linearRampToValueAtTime(amp,at+.0015);
+      env.gain.exponentialRampToValueAtTime(.0001,at+length);
+      osc.connect(env).connect(master);
+      osc.start(at); osc.stop(at+length+.005);
+    }
+    const hit=kind==='take'?.048:0;
+    if(hit) strike(1210,.2,.049,0,690);
+    const base=kind==='drop'?465:hit?580:660;
+    strike(base,.31,.112,hit,base*.72);
+    strike(base*2.38,.19,.059,hit,base*2);
+    strike(3360,.13,.026,hit,2170);
+    const notes={check:[880,1174.66],mate:[587.33,880,1174.66,1760],castle:[659.25,987.77]};
+    notes[cue]?.forEach((hz,i)=>strike(hz,.115,cue==='mate'?.84:.44,.11+i*.112));
+  } catch {} // Audio support must never be required to play.
+}
+
+// Squares use Japanese file/rank coordinates from the mover's perspective.
+const formations=[
+  ['穴熊',[[99,8],[98,2],[88,4],[78,5]]],
+  ['金矢倉',[[88,8],[78,5],[67,5],[77,4]]],
+  ['美濃囲い',[[28,8],[38,4],[49,5],[58,5]]],
+  ['船囲い',[[78,8],[79,4],[69,5],[58,5]]]
+];
+function castle(b,side) {
+  for(const [name,shape] of formations) for(const mirror of [false,true]) {
+    const cells=shape.map(([sq])=>{
+      const file=Math.floor(sq/10), i=(sq%10-1)*9+(mirror?file-1:9-file);
+      return side===1?i:80-i;
+    });
+    if(cells.every((i,k)=>b[i]===side*shape[k][1])) return {name,cells};
+  }
+}
+function occasion(before,s,m,mate) {
+  const side=-s.turn, check=E.check(s), king=s.b.indexOf(8*s.turn);
+  if(mate) return {name:'詰み',cue:'mate',cells:[king]};
+  const targets=E.targets(s.b,m.to).filter(i=>s.b[i]*side<0 && E.type(s.b[i])>=4);
+  if(check) return {name:targets.includes(king)&&targets.some(i=>E.base(E.type(s.b[i]))===7)?'王手飛車取り':'王手',cue:'check',cells:[king]};
+  const built=castle(s.b,side);
+  if(built && !castle(before.b,side)) return {...built,cue:'castle'};
+  if(targets.length>=2) return {name:'両取り',cells:targets};
+  return {cells:[]};
+}
+function markMove(before,s,m,mate=false) {
+  const kind=m.from<0?'drop':before.b[m.to]?'take':'move';
+  const event=occasion(before,s,m,mate);
+  playSound(kind,event.cue);
+  if(!fx.enabled) return;
+  queueMicrotask(()=>{
+    if(display()!==s || !fx.enabled) return;
+    const cell=i=>$('board').querySelector('[data-i="'+i+'"]');
+    const dest=cell(m.to), piece=dest?.querySelector('.piece');
+    if(!piece) return;
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const level=fx.level, duration=[110,170,224][level];
+    if(!reduced && piece.animate) {
+      const rect=dest.getBoundingClientRect(), from=cell(m.from)?.getBoundingClientRect();
+      const x=from?from.left-rect.left:0, y=from?from.top-rect.top:-rect.height*.58;
+      piece.animate([{translate:x+'px '+y+'px',scale:from?'1':'1.27'},{translate:'0 0',scale:'.95',offset:.84},{scale:'1'}],{duration,easing:'ease-out'});
+      function glow(el,color,delay,ms) {
+        el?.animate([{boxShadow:'inset 0 0 0 0 transparent'},{boxShadow:'inset 0 0 '+[8,16,26][level]+'px 3px '+color,offset:.22},{boxShadow:'inset 0 0 0 0 transparent'}],{duration:ms,delay});
+      }
+      glow(dest,kind==='take'?'#ff8531':'#ffdf79',duration*.55,duration*2.3);
+      event.cells.forEach((i,k)=>glow(cell(i),event.cue==='castle'?'#ffda79':'#ff5031',duration+k*65,820));
+    }
+    if(event.name) showSeal((s.turn===-1?'先手':'後手')+'　'+event.name,event.cue,reduced);
+  });
+}
+function showSeal(label,cue,reduced) {
+  const seal=$('moveSeal');
+  seal.textContent=label;
+  seal.hidden=false;
+  seal.dataset.alert=cue==='check'||cue==='mate'?'yes':'no';
+  clearTimeout(showSeal.timer);
+  if(!reduced && seal.animate) seal.animate([{opacity:0,scale:['1','1.09','1.24'][fx.level]},{opacity:1,scale:'1'}],{duration:210});
+  showSeal.timer=setTimeout(()=>seal.hidden=true,1650);
+}
+function setupEffects(){
+  const style=document.createElement('style');
+  style.textContent=`
+  #board .cell.justmoved .piece{animation:none!important}
+  #fxPanel{display:grid;gap:8px;min-width:0}
+  #fxPanel summary{cursor:pointer;line-height:44px;font-weight:600}
+  #fxPanel label,#fxPanel .fxRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px}
+  #fxPanel input{accent-color:#af7025;min-width:0}
+  #fxPanel input[type=checkbox]{width:22px;height:22px}
+  #fxPanel input[type=range]{flex:1;height:40px;width:70px}
+  #fxPanel button{flex:1;min-height:44px;padding:4px;border-radius:8px;font-size:14px}
+  #fxPanel button[aria-pressed=true]{background:#70401f;color:#fff4cf}
+  #fxPanel output{min-width:42px;text-align:right}
+  #moveSeal{position:fixed;pointer-events:none;z-index:99;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));background:#261a13f5;color:#ffe3a0;border:1px solid #e4b870;padding:10px 22px;font:bold 18px serif;letter-spacing:.12em;border-radius:5px;box-shadow:0 4px 18px #29140044;white-space:nowrap}
+  #moveSeal[data-alert=yes]{background:#842b1c;color:#fff5d9}
+  `;
+  document.head.append(style);
+  document.body.insertAdjacentHTML('beforeend','<div hidden role="status" id="moveSeal"></div>');
+  $('studySidebar').prepend(Object.assign(document.createElement('details'),{
+    id:'fxPanel',className:'panel',innerHTML:`
+    <summary>演出と効果音</summary>
+    <label>エフェクト<input type="checkbox" id="fxEnabled"></label>
+    <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
+    <label>効果音<input type="checkbox" id="fxSound"></label>
+    <label>音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
+    <div class="fxRow"><button class="outline" id="fxTest">王手の音を試す</button></div>`
+  }));
+  const levels=[...document.querySelectorAll('#fxPanel .fxRow:first-of-type button')];
+  function sync(){
+    $('fxEnabled').checked=fx.enabled;
+    $('fxSound').checked=sound;
+    $('fxVolume').value=fx.volume;
+    $('fxValue').textContent=fx.volume+'%';
+    $('fxTest').disabled=!sound||!fx.volume;
+    if(master)master.gain.value=sound?fx.volume/100:0;
+    levels.forEach((btn,i)=>{btn.disabled=!fx.enabled;btn.setAttribute('aria-pressed',String(i===fx.level))});
+    if(!fx.enabled)$('moveSeal').hidden=true;
+  }
+  function persist(){
+    sync();
+    try{localStorage.setItem('nihon-shogi-fx',JSON.stringify(fx))}catch{toast('演出設定を保存できませんでした')}
+  }
+  $('fxEnabled').onchange=e=>{fx.enabled=e.target.checked;persist()};
+  levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist()});
+  $('sound').addEventListener('click',sync);
+  $('fxSound').onchange=()=>$('sound').click();
+  $('fxVolume').oninput=e=>{fx.volume=+e.target.value;persist()};
+  $('fxVolume').onchange=()=>playSound();
+  $('fxTest').onclick=()=>playSound('move','check');
+  sync();
+}
+
+function makeMove(m){if(coach&&!coachApplying&&game.state.turn===game.human)coach=null;analysisResult=null;analysisSource=null;stopAutoplay();if(!cachedLegal(display()).some(x=>JSON.stringify(x)===JSON.stringify(m)))return;if(lesson?.kind==='puzzle'){const n=E.apply(display(),m);if(E.check(n)&&!E.legal(n).length){lesson.states.push(n);lesson.moves.push(m);lesson.index++;lesson.solved=true;solvedProblems[lesson.title]=true;try{localStorage.setItem('nihon-shogi-learning',JSON.stringify(solvedProblems))}catch{}markMove(lesson.states.at(-2),n,m,true);toast('正解！玉の逃げ道がなくなりました。')}else toast('まだ詰んでいません。別の一手を考えてみましょう。');selected=null;render();return}
+ game.state=E.apply(game.state,m);game.moves.push(m);game.states.push(E.clone(game.state));selected=null;review=null;hintLine=null;hintMarks=[];finishCheck();save();render();markMove(game.states.at(-2),game.state,m,!!game.result&&E.check(game.state)&&!E.legal(game.state).length);$('record').scrollTop=$('record').scrollHeight;if(!game.result)maybeAI()}
+function result(text,winner,reason){coach=null;game.result={text,winner,reason};stopAI();if(!game.counted&&game.mode==='ai'&&!game.practice&&!game.assisted){let v=stats[game.level]??{win:0,lose:0,draw:0};v[winner===0?'draw':winner===game.human?'win':'lose']++;stats[game.level]=v;game.counted=true}save();archiveCurrent();setTimeout(()=>{if(!game.result)return;modal(text,`<p class="eyebrow">終 局 · ${game.moves.length} 手</p><p class="fulltext">${esc(reason)}</p><div class="choicegrid"><button class="outline" id="reviewEnd">棋譜を振り返る</button><button class="primary" id="newEnd">もう一局</button></div>`);$('reviewEnd').onclick=()=>{$('modal').close();review=game.moves.length;render()};$('newEnd').onclick=()=>{$('modal').close();newGameDialog()};},fx.enabled&&reason.startsWith("詰み")?1050:200)}
 function finishCheck(){const s=game.state;if(!E.legal(s).length){const w=-s.turn;result(`${w===1?'先手':'後手'}の勝ち`,w,E.check(s)?'詰みです。王手を解除できる手がありません。':'合法手がなくなりました。');return}const k=E.key(s),hits=[];game.states.forEach((p,i)=>{if(E.key(p)===k)hits.push(i)});if(hits.length>=4){let start=hits[hits.length-4],loser=0;for(let o of [1,-1]){let positions=[];for(let i=start+1;i<game.states.length;i++)if(game.states[i-1].turn===o)positions.push(game.states[i]);if(positions.length&&positions.every(p=>E.check(p,-o)))loser=o}result(loser?`${loser===1?'後手':'先手'}の勝ち`:'千日手・引き分け',loser?-loser:0,loser?'連続王手の千日手により、王手を続けた側の負けです。':'同じ盤面・持ち駒・手番が4回現れました。')}}
 function stopAI(){thinkingProgress=null;requestId++;worker?.terminate();worker=null;busy=false;thinkingKind=null;engineError=false}
 function askInternal(state,options,pv,callback){stopAutoplay();stopAI();busy=true;thinkingKind=pv?'hint':'move';const id=++requestId;render();try{worker=new Worker('worker.js');worker.onmessage=e=>{if(e.data.id!==requestId)return;if(e.data.progress){thinkingProgress=e.data.progress;updateThinking();return}busy=false;worker?.terminate();worker=null;if(e.data.error){engineError=true;toast('思考中に問題が起きました。もう一度お試しください。');render();return}callback(e.data);render()};worker.onerror=()=>{if(id!==requestId)return;busy=false;engineError=true;worker?.terminate();worker=null;toast('AIを起動できませんでした。「もう一度考える」で再試行できます。');render()};worker.postMessage({id,state,options,pv,history:game.states.slice(-16).map(E.key)})}catch{busy=false;engineError=true;toast('このブラウザではAIを起動できません。ふたり対局は利用できます。');render()}}
@@ -118,4 +270,6 @@ $('stopThinking').onclick=()=>{const wasMove=thinkingKind==='move';stopAI();if(w
 for(const id of ['first','prev','next','last']){const handler=$(id).onclick;$(id).onclick=()=>{stopAutoplay();handler()}}
 const recordClick=$('record').onclick;$('record').onclick=e=>{stopAutoplay();recordClick(e)};
 initializeTutor();
+setupEffects();
 applyTheme(theme);flipped=game.mode==='ai'&&game.human===-1;applyPieceStyle(pieceStyle);render();maybeAI();
+
