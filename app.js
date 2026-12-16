@@ -51,36 +51,45 @@ try {
   if ([0,1,2].includes(saved.level)) fx.level=saved.level;
   if (Number.isInteger(saved.volume)) fx.volume=Math.min(100,Math.max(0,saved.volume));
 } catch {}
-let audioContext, master;
-function playSound(kind='move', cue='') {
-  if (!sound || !fx.volume) return;
+let audioContext, master, previewBus;
+function unlockAudio(){
   try {
-    if (!audioContext) {
+    if(!audioContext || audioContext.state==='closed'){
       audioContext=new (window.AudioContext||window.webkitAudioContext)();
       master=audioContext.createGain();
-      master.connect(audioContext.destination);
+      previewBus=audioContext.createGain();
+      for(const bus of [master,previewBus]){bus.gain.value=0;bus.connect(audioContext.destination)}
     }
-    const ctx=audioContext, now=ctx.currentTime;
-    ctx.resume().catch(()=>{});
-    master.gain.value=fx.volume/100;
+    if(audioContext.state!=='running') audioContext.resume().catch(()=>{});
+    return audioContext;
+  } catch { return null }
+}
+function playSound(kind='move',cue='',preview=false) {
+  if ((!sound && !preview) || !fx.volume) return;
+  try {
+    const ctx=unlockAudio();
+    if(!ctx)return;
+    const now=ctx.currentTime, bus=preview?previewBus:master;
+    bus.gain.cancelScheduledValues(now);
+    bus.gain.setTargetAtTime(fx.volume/100,now,.005);
     function strike(hz,amp,length,delay=0,end=hz) {
       const osc=ctx.createOscillator(), env=ctx.createGain(), at=now+delay;
       osc.frequency.setValueAtTime(hz,at);
       osc.frequency.exponentialRampToValueAtTime(end,at+length);
       env.gain.setValueAtTime(0,at);
-      env.gain.linearRampToValueAtTime(amp,at+.0015);
+      env.gain.linearRampToValueAtTime(amp,at+.003);
       env.gain.exponentialRampToValueAtTime(.0001,at+length);
-      osc.connect(env).connect(master);
+      osc.connect(env).connect(bus);
       osc.start(at); osc.stop(at+length+.005);
     }
     const hit=kind==='take'?.048:0;
-    if(hit) strike(1210,.2,.049,0,690);
+    if(hit) strike(1050,.145,.049,0,690);
     const base=kind==='drop'?465:hit?580:660;
-    strike(base,.31,.112,hit,base*.72);
-    strike(base*2.38,.19,.059,hit,base*2);
-    strike(3360,.13,.026,hit,2170);
-    const notes={check:[880,1174.66],mate:[587.33,880,1174.66,1760],castle:[659.25,987.77]};
-    notes[cue]?.forEach((hz,i)=>strike(hz,.115,cue==='mate'?.84:.44,.11+i*.112));
+    strike(base,.245,.112,hit,base*.72);
+    strike(base*2.18,.115,.059,hit,base*2);
+    strike(2460,.052,.03,hit,1680);
+    const notes={check:[587.33,783.99],mate:[392,587.33,783.99,987.77],castle:[493.88,739.99]};
+    notes[cue]?.forEach((hz,i)=>strike(hz,.082,cue==='mate'?.84:.44,.11+i*.112));
   } catch {} // Audio support must never be required to play.
 }
 
@@ -124,7 +133,7 @@ function burst(dest,kind,level,delay){
   }
 }
 function markMove(before,s,m,mate=false) {
-  clearTimeout(showSeal.timer);
+  clearTimeout($('moveSeal').hideTimer);
   $("moveSeal").hidden=true;
   const kind=m.from<0?'drop':before.b[m.to]?'take':'move';
   const event=occasion(before,s,m,mate);
@@ -153,14 +162,14 @@ function markMove(before,s,m,mate=false) {
     if(event.name) showSeal((s.turn===-1?'先手':'後手')+'　'+event.name,event.cue,reduced);
   });
 }
-function showSeal(label,cue,reduced) {
-  const seal=$('moveSeal');
+function showSeal(label,cue,reduced,seal=$('moveSeal')) {
+
   seal.textContent=label;
   seal.hidden=false;
   seal.dataset.alert=cue==='check'||cue==='mate'?'yes':'no';
-  clearTimeout(showSeal.timer);
+  clearTimeout(seal.hideTimer);
   if(!reduced && seal.animate) seal.animate([{opacity:0,scale:['1','1.09','1.24'][fx.level]},{opacity:1,scale:'1'}],{duration:210});
-  showSeal.timer=setTimeout(()=>seal.hidden=true,1650);
+  seal.hideTimer=setTimeout(()=>seal.hidden=true,1650);
 }
 function setupEffects(){
   const style=document.createElement('style');
@@ -180,7 +189,18 @@ function setupEffects(){
   #fxPanel label,#fxPanel .fxRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px}
   #fxPanel input{accent-color:#af7025;min-width:0}
   #fxPanel input[type=checkbox]{width:22px;height:22px}
-  #fxPanel input[type=range]{flex:1;height:40px;width:70px}
+  #fxPanel input[type=range]{flex:1;height:46px;width:70px;touch-action:pan-y;cursor:pointer;margin:0}
+  #fxShortcut{min-height:44px;padding:5px 10px;color:#ffdfa1;border-color:#997c49;white-space:nowrap}
+  @media(max-width:760px){.headingactions{flex-wrap:wrap}.headingactions #focusMode{display:none}.headingactions #openDetails,.headingactions #newGame{min-height:44px}}
+  @media(max-width:390px){.headingactions #openDetails,.headingactions #newGame,#fxShortcut{padding:4px 6px;font-size:13px}}
+  #fxPanel .fxNote{font-size:13px;line-height:1.6;color:#d7ceba;margin:6px 0}
+  #fxPanel #demoStart{background:#e9ca8c;color:#251c12;font-weight:600}
+  #fxPanel #fxAsk{width:100%;color:#ffdfa1}
+  #fxStage{display:flex;align-items:center;justify-content:center;gap:12px;background:#151e18;min-height:78px;border-radius:8px;overflow:hidden;margin:6px 0}
+  #fxTile{position:relative;display:grid;place-items:center;background:#dbaf6d;width:52px;height:55px;border:1px solid #9c713f}
+  #fxTile .piece{width:88%;height:92%;font-size:18px;color:#25160e}
+  #demoSeal{font:bold 17px serif;letter-spacing:.06em;padding:8px 10px;background:#261a13;color:#ffe3a0;border:1px solid #e4b870;border-radius:5px}
+  #demoSeal[data-alert=yes]{background:#842b1c;color:#fff5d9}
   #fxPanel button{flex:1;min-height:44px;padding:4px;border-radius:8px;font-size:14px}
   #fxPanel button[aria-pressed=true]{background:#70401f;color:#fff4cf}
   #fxPanel output{min-width:42px;text-align:right}
@@ -189,6 +209,19 @@ function setupEffects(){
   `;
   document.head.append(style);
   document.body.insertAdjacentHTML('beforeend','<div hidden role="status" id="moveSeal"></div>');
+  $('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="fxShortcut" aria-controls="fxPanel">演出・音</button>');
+  $('fxShortcut').onclick=()=>{
+    $('fxPanel').open=true;
+    if(matchMedia('(max-width:760px)').matches){
+      $('openDetails').click();
+      $('detailsDrawer').scrollTop=0;
+    }else{
+      if(focusMode)setFocus(false);
+      $('studySidebar').scrollTop=0;
+      $('fxPanel').scrollIntoView({block:'nearest'});
+    }
+    $('fxPanel').querySelector('summary').focus({preventScroll:true});
+  };
   $('studySidebar').prepend(Object.assign(document.createElement('details'),{
     id:'fxPanel',className:'panel',innerHTML:`
     <summary>演出と効果音</summary>
@@ -196,7 +229,10 @@ function setupEffects(){
     <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
     <label>効果音<input type="checkbox" id="fxSound"></label>
     <label>音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
-    <div class="fxRow"><button class="outline" id="fxTest">王手の音を試す</button></div>`
+    <div class="fxRow"><button id="fxTest">王手を試聴</button><button id="demoStart">演出デモ</button></div>
+    <p class="fxNote" id="fxNotice"></p>
+    <div id="fxStage" hidden><span id="fxTile" aria-hidden="true"></span><span id="demoSeal" role="status"></span></div>
+    <button id="fxAsk" hidden>対局の効果音もONにする</button>`
   }));
   const levels=[...document.querySelectorAll('#fxPanel .fxRow:first-of-type button')];
   function sync(){
@@ -204,8 +240,13 @@ function setupEffects(){
     $('fxSound').checked=sound;
     $('fxVolume').value=fx.volume;
     $('fxValue').textContent=fx.volume+'%';
-    $('fxTest').disabled=!sound||!fx.volume;
-    if(master)master.gain.value=sound?fx.volume/100:0;
+    $('fxNotice').textContent=!fx.volume?'音量は0%です。音を出すには音量を上げてください。':sound?'デモは約6秒。対局や棋譜は変わりません。':'音OFFでも試聴・デモでは音が出ます。';
+    if(sound||!fx.volume)$('fxAsk').hidden=true;
+    if(master){
+      const now=audioContext.currentTime;
+      master.gain.setTargetAtTime(sound?fx.volume/100:0,now,.008);
+      previewBus.gain.setTargetAtTime(fx.volume/100,now,.008);
+    }
     levels.forEach((btn,i)=>{btn.disabled=!fx.enabled;btn.setAttribute('aria-pressed',String(i===fx.level))});
     if(!fx.enabled)$('moveSeal').hidden=true;
   }
@@ -217,9 +258,55 @@ function setupEffects(){
   levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist();if(btn.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){btn.style.position='relative';burst(btn,'drop',i,0);btn.animate([{boxShadow:'inset 0 0 '+[8,16,26][i]+'px #ffda79'},{boxShadow:'none'}],{duration:450})}});
   $('sound').addEventListener('click',sync);
   $('fxSound').onchange=()=>$('sound').click();
-  $('fxVolume').oninput=e=>{fx.volume=+e.target.value;persist()};
-  $('fxVolume').onchange=()=>playSound();
-  $('fxTest').onclick=()=>playSound('move','check');
+  // Retry on user activation if a mobile browser suspended audio.
+  for(const type of ['pointerdown','touchend','keydown','click']){
+    document.addEventListener(type,()=>{
+      if(sound && audioContext?.state!=='running')unlockAudio();
+    },{capture:true,passive:true});
+  }
+  $('fxVolume').oninput=e=>{fx.volume=+e.target.value;sync()};
+  $('fxVolume').onchange=()=>{persist();if(!timer)playSound()};
+  $('fxAsk').onclick=()=>{if(!sound)$('sound').click()};
+  const steps=[
+    ['美濃囲い',8,'move','castle'],['駒取り',7,'take',''],
+    ['王手',8,'move','check'],['詰み',5,'drop','mate']
+  ];
+  let timer=null;
+  function stopDemo(){
+    clearTimeout(timer);
+    timer=null;
+    clearTimeout($('demoSeal').hideTimer);
+    $('fxStage').hidden=true;
+    $('demoStart').textContent='演出デモ';
+    if(previewBus)previewBus.gain.setTargetAtTime(0,audioContext.currentTime,.008);
+  }
+  function audition(kind,cue){
+    playSound(kind,cue,true);
+    $('fxAsk').hidden=sound||!fx.volume;
+    if(fx.volume&&!audioContext)$('fxNotice').textContent='このブラウザで音声を開始できませんでした。';
+  }
+  function demo(i=0){
+    if(i===steps.length)return stopDemo();
+    const [name,p,kind,cue]=steps[i],tile=$('fxTile');
+    $('demoStart').textContent='停止 '+(i+1)+'/4';
+    $('fxStage').hidden=false;
+    tile.innerHTML=pieceHTML(p,true);
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    showSeal(name,cue,reduced,$('demoSeal'));
+    if(!reduced && tile.animate){
+      const color=i>=2?'#ff5031':'#ffe691';
+      tile.animate([{boxShadow:'inset 0 0 28px 6px '+color},{boxShadow:'none'}],{duration:900});
+      tile.firstElementChild.animate([{translate:kind==='drop'?'0 -24px':'-16px 0',scale:'1.15'},{translate:'0 0',scale:'1'}],{duration:[110,170,224][fx.level]});
+      burst(tile,kind,fx.level,120);
+    }
+    audition(kind,cue);
+    timer=setTimeout(()=>demo(i+1),1500);
+  }
+  $('fxTest').onclick=()=>{stopDemo();audition('move','check')};
+  $('demoStart').onclick=()=>{if(timer)stopDemo();else demo()};
+  $('fxPanel').ontoggle=()=>{if(!$('fxPanel').open)stopDemo()};
+  $('detailsDrawer').addEventListener('close',stopDemo);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopDemo()});
   sync();
 }
 
@@ -299,4 +386,5 @@ const recordClick=$('record').onclick;$('record').onclick=e=>{stopAutoplay();rec
 initializeTutor();
 setupEffects();
 applyTheme(theme);flipped=game.mode==='ai'&&game.human===-1;applyPieceStyle(pieceStyle);render();maybeAI();
+
 
