@@ -169,9 +169,11 @@ function clickCell(i){if(!(playable()||lesson?.kind==='puzzle'&&!lesson.solved))
  ]))return;
  modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
 // Presentation is independent of the saved position and engine timing.
-const fx = {cutin:true,enabled:true, level:1, volume:55};
+const fx = {voice:true,voiceVolume:65,cutin:true,enabled:true, level:1, volume:55};
 try {
   const saved = JSON.parse(localStorage.getItem('nihon-shogi-fx') || '{}');
+  if(typeof saved.voice==='boolean')fx.voice=saved.voice;
+  if(Number.isInteger(saved.voiceVolume))fx.voiceVolume=Math.max(0,Math.min(saved.voiceVolume,100));
   if(typeof saved.cutin==="boolean")fx.cutin=saved.cutin;
   if (typeof saved.enabled === 'boolean') fx.enabled=saved.enabled;
   if ([0,1,2].includes(saved.level)) fx.level=saved.level;
@@ -299,6 +301,7 @@ function markMove(before,s,m,mate=false) {
   const event=Scroll.collect(before,s,m,occasion(before,s,m,mate));
   Scroll.threat(s,m);
   playSound(kind,event.cue);
+  Voices.say(event.name);
   if(!fx.enabled) return;
   queueMicrotask(()=>{
     if(display()!==s || !fx.enabled) return;
@@ -392,9 +395,12 @@ function setupEffects(){
     <label>エフェクト<input type="checkbox" id="fxEnabled"></label>
     <label>対局中の和風カットイン<input type="checkbox" id="fxCut"></label>
     <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
-    <label>効果音<input type="checkbox" id="fxSound"></label>
-    <label>音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
-    <div class="fxRow"><button id="fxTest">王手を試聴</button><button id="demoStart">演出デモ</button></div>
+    <label>音声・効果音の一括切替<input type="checkbox" id="fxSound"></label>
+    <label>効果音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
+    <label>男性ボイス（技名）<input type="checkbox" id="maleOn"></label>
+    <label>声の音量<input type="range" id="maleVolume" min="0" max="100"><output id="maleValue"></output></label>
+    <button id="maleTest" style="width:100%;min-height:44px">男性ボイスを試聴 · 王手</button>
+    <div class="fxRow"><button id="fxTest" >王手を試聴</button><button id="demoStart">演出デモ</button></div>
     <p class="fxNote" id="fxNotice"></p>
     <div id="fxStage" hidden><span id="fxTile" aria-hidden="true"></span><span id="demoSeal" role="status"></span></div>
     <button id="fxAsk" hidden>対局の効果音もONにする</button>`
@@ -408,8 +414,13 @@ function setupEffects(){
     $('fxSound').checked=sound;
     $('fxVolume').value=fx.volume;
     $('fxValue').textContent=fx.volume+'%';
-    $('fxNotice').textContent=!fx.volume?'音量は0%です。音を出すには音量を上げてください。':sound?'デモは約6秒。対局や棋譜は変わりません。':'音OFFでも試聴・デモでは音が出ます。';
-    if(sound||!fx.volume)$('fxAsk').hidden=true;
+    $('maleOn').checked=fx.voice;
+    $('maleVolume').value=fx.voiceVolume;
+    $('maleValue').textContent=fx.voiceVolume+'%';
+    $('maleTest').disabled=!fx.voiceVolume;
+    $('fxNotice').textContent=sound?'声だけにするには効果音量を0%にします。':'対局音はOFFです。試聴・デモでは音が出ます。';
+    $('fxAsk').textContent='対局の音をONにする';
+    if(sound)$('fxAsk').hidden=true;
     if(master){
       const now=audioContext.currentTime;
       master.gain.setTargetAtTime(sound?fx.volume/100:0,now,.008);
@@ -425,7 +436,11 @@ function setupEffects(){
   $('fxCut').onchange=e=>{fx.cutin=e.target.checked;persist()};
   $('fxEnabled').onchange=e=>{fx.enabled=e.target.checked;persist()};
   levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist();if(btn.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){btn.style.position='relative';burst(btn,'drop',i,0);btn.animate([{boxShadow:'inset 0 0 '+[8,16,26][i]+'px #ffda79'},{boxShadow:'none'}],{duration:450})}});
-  $('sound').addEventListener('click',sync);
+  $('sound').addEventListener('click',()=>{if(!sound)Voices.stop();sync()});
+  $('maleOn').onchange=e=>{fx.voice=e.target.checked;if(!fx.voice)Voices.stop();persist()};
+  $('maleVolume').oninput=e=>{fx.voiceVolume=+e.target.value;$('maleValue').textContent=fx.voiceVolume+'%';Voices.volume()};
+  $('maleVolume').onchange=persist;
+  $('maleTest').onclick=()=>{stopDemo();Voices.say('王手',true,true);$('fxAsk').hidden=sound};
   $('fxSound').onchange=()=>$('sound').click();
   // Retry on user activation if a mobile browser suspended audio.
   for(const type of ['pointerdown','touchend','keydown','click']){
@@ -442,6 +457,7 @@ function setupEffects(){
   ];
   let timer=null;
   function stopDemo(){
+    Voices.stop();
     clearTimeout(timer);
     timer=null;
     clearTimeout($('demoSeal').hideTimer);
@@ -468,7 +484,7 @@ function setupEffects(){
       tile.firstElementChild.animate([{translate:kind==='drop'?'0 -24px':'-16px 0',scale:'1.15'},{translate:'0 0',scale:'1'}],{duration:[110,170,224][fx.level]});
       burst(tile,kind,fx.level,120);
     }
-    audition(kind,cue);
+    audition(kind,cue);Voices.say(name,true);
     timer=setTimeout(()=>demo(i+1),1500);
   }
   $('fxTest').onclick=()=>{stopDemo();audition('move','check')};
@@ -505,6 +521,7 @@ function setupGallery(stopDemo){
  let timer,step,audible=false;
  const clips=[...$('clips').children],board=$('sceneBoard');
  function stop(){
+  Voices.stop();
   board.querySelector('.cutin')?.remove();
   clearTimeout(timer);clearTimeout(step);clearTimeout($('showSeal').hideTimer);
   $('runAll').textContent='▶ 全11種を再生';
@@ -524,7 +541,7 @@ function setupGallery(stopDemo){
    const cell=j=>board.children[j];
    if(from>=0)cell(from).replaceChildren();
    cell(to).innerHTML=tile(p);
-   if(audible)playSound(kind,cue,true);
+   if(audible){playSound(kind,cue,true);Voices.say(name,true)}
    animateMove(cell,{from,to},kind,{name,cue,cells},name,$('showSeal'));
   },400);
   if(all){
@@ -533,14 +550,15 @@ function setupGallery(stopDemo){
   }
  }
  function audioLabel(){
-  $('showAudio').textContent=fx.volume?'音 '+(audible?'ON':'OFF'):'音量 0%';
-  $('showAudio').disabled=!fx.volume;
+  const ready=fx.volume||(fx.voice&&fx.voiceVolume);
+  $('showAudio').textContent=ready?'音 '+(audible?'ON':'OFF'):'音量 0%';
+  $('showAudio').disabled=!ready;
   $('showAudio').setAttribute('aria-pressed',audible);
  }
  function open(){
-  stopDemo();audible=sound&&!!fx.volume;audioLabel();d.showModal();d.scrollTop=0;play(scenes.findIndex(s=>s[0]==='王手'));
+  stopDemo();audible=sound&&(!!fx.volume||(fx.voice&&!!fx.voiceVolume));audioLabel();d.showModal();d.scrollTop=0;play(scenes.findIndex(s=>s[0]==='王手'));
  }
- $('showAudio').onclick=()=>{audible=!audible;audioLabel();if(audible)playSound('move','',true);else previewBus?.gain.setTargetAtTime(0,audioContext.currentTime,.008)};
+ $('showAudio').onclick=()=>{audible=!audible;if(!audible)Voices.stop();audioLabel();if(audible){playSound('move','',true);Voices.say(scenes[clips.findIndex(b=>b.getAttribute('aria-pressed')==='true')]?.[0],true)}else if(previewBus)previewBus.gain.setTargetAtTime(0,audioContext.currentTime,.008)};
  clips.forEach((b,i)=>b.onclick=()=>play(i));
  $('runAll').onclick=()=>{if($('runAll').textContent.includes('停止'))stop();else play(0,true)};
  $('exitShow').onclick=()=>d.close();

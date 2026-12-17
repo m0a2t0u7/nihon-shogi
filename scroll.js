@@ -341,7 +341,7 @@ function threat(s,m){
   w.onmessage=e=>{
    w.terminate();
    if(e.data&&game.state===s&&!game.result&&review===null&&!lesson&&!game.practice){
-    earn(['必至']);
+    earn(['必至']);if(display()===s)Voices.say('必至');
     if(fx.enabled&&fx.cutin&&display()===s)play(lookup.get('必至'),$('board').parentElement);
    }
   };
@@ -351,7 +351,7 @@ function threat(s,m){
 function finish(reason){
  const name=reason.includes('投了')?'投了':reason.includes('宣言')?'宣言勝ち':'';
  if(!name||game.practice||lesson)return;
- earn([name]);
+ earn([name]);Voices.say(name);
  if(fx.enabled&&fx.cutin)play(lookup.get(name),$('board').parentElement);
 }
 function init(){
@@ -369,6 +369,7 @@ function init(){
   if(cutArt[item.name]){
    const img=new Image();img.alt=item.name;img.src='assets/cuts/'+cutArt[item.name]+'.webp';img.className='unroll';stage.append(img);
   }else play(item,stage,true);
+  if(audio&&sound)Voices.say(item.name);
   if(audio&&sound)playSound('move',item.group===0?'castle':item.name==='詰み'?'mate':item.r>1?'check':'');
   const info=data[item.name];
   q('.entryNote').innerHTML='<b>'+item.name+' · '+ranks[item.r]+'</b>　'+item.tip+'<br><small></small>';
@@ -380,12 +381,17 @@ function init(){
   list.innerHTML=a.map(x=>'<button value="'+x.id+'" data-r="'+x.r+'"><small>'+groups[x.group]+' · '+ranks[x.r]+'</small><br>'+(data[x.name]?'✓ ':'')+x.name+'</button>').join('')||'<p>該当する技はありません</p>';
   list.scrollTop=0;
   if(a.length)preview(a.includes(active)?active:a[0],false);
-  else{stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
+  else{active=null;stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
  }
  function open(){
   data=history();q('header span').textContent=rows.filter(x=>data[x.name]).length+' / '+rows.length;
   group.value='';filter.selectedIndex=0;search.value='';active=lookup.get('銀冠');d.showModal();draw();
  }
+ const listen=document.createElement('button');
+ listen.textContent='声を試聴';listen.setAttribute('aria-label','男性ボイスを試聴（音OFFでも再生）');
+ listen.onclick=()=>{if(!fx.voiceVolume)return toast('声の音量が0%です');if(active)Voices.say(active.name,true,true)};
+ q('header button').before(listen);
+ d.addEventListener('close',Voices.stop);
  q('header button').onclick=()=>d.close();
  list.onclick=e=>{const b=e.target.closest('button');if(b)preview(rows[+b.value])};
  search.oninput=group.onchange=filter.onchange=draw;
