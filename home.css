@@ -6,6 +6,7 @@ body.inLobby{overflow:hidden}
 #lobby small{display:block;color:#c4c8ae;font:12px/1.6 sans-serif;letter-spacing:.04em}
 .lobbyTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:6px}
 #personal{padding:0;min-width:0}
+#personal span{min-width:0;overflow-wrap:anywhere}
 #personal i{flex:none;width:46px;height:46px;border:1px solid #d5b977;border-radius:50%;background-size:cover}
 #lobby #navSide{color:#efcd91;white-space:nowrap;padding:0 10px}
 #lobby h1{font:500 29px var(--serif);letter-spacing:.11em}

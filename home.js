@@ -48,7 +48,7 @@
   const stages=esc($('stageSummary').textContent);
   const label=g.practice?'局面練習':g.mode==='ai'?'AI Lv.'+g.level:'ふたり対局';
   const summary=g.moves.length?g.moves.length+'手目まで':'開始局面';
-  home.innerHTML='<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?'アイコン変更':'マイページ')+'<small>'+standing(ranked)+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
+  home.innerHTML='<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
    (mine?'<h1>マイページ</h1>'+rankCard()+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'一文字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元'):
    '<div class="hero"><small>NIHON SHOGI</small><h1>日本将棋</h1><span>一手を、愉しむ。</span></div>'+
    (resume?row('resumeMe','対局を続ける',summary+' ・ '+label,'resume'):'')+
@@ -61,6 +61,7 @@
    for(const [id,t] of Object.entries(words))if($(id))$(id).querySelector('span').firstChild.textContent=t;
   }
   Salon.portrait($('personal').firstChild);
+  if(mine)$('personal').setAttribute('aria-label',Plus.name()+'、'+standing(ranked)+'、アイコンを変更');
   home.scrollTop=scroll;
   const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
   const click=id=>()=>$(id).click();
