@@ -324,7 +324,7 @@ function animateMove(cell,m,kind,event,label,seal){
       glow(dest,kind==='take'?'#ff8531':'#ffdf79',duration*.55,duration*2.3);
       event.cells.forEach((i,k)=>glow(cell(i),event.cue==='castle'?'#ffda79':'#ff5031',duration+k*65,820));
     }
-    if(event.name){showSeal(label,event.cue,reduced,seal);cutin(event.name,!!seal,reduced)}
+    if(event.name&&(seal||fx.cutin)){showSeal(label,event.cue,reduced,seal);cutin(event.name,!!seal,reduced)}
 }
 function showSeal(label,cue,reduced,seal=$('moveSeal')) {
 
@@ -416,7 +416,7 @@ function setupEffects(){
       previewBus.gain.setTargetAtTime(fx.volume/100,now,.008);
     }
     levels.forEach((btn,i)=>{btn.disabled=!fx.enabled;btn.setAttribute('aria-pressed',String(i===fx.level))});
-    if(!fx.enabled)$('moveSeal').hidden=true;
+    if(!fx.enabled||!fx.cutin)$('moveSeal').hidden=true;
   }
   function persist(){
     sync();

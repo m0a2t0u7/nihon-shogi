@@ -108,3 +108,17 @@
 @media(max-height:650px){#codexBook[open]{gap:4px;padding:8px}#codexBook .folio{width:46dvh;max-width:100%}}
 .scrollArt{background:radial-gradient(ellipse at 95% 125%,var(--accent),transparent 55%),radial-gradient(ellipse at 65% 110%,var(--tint,#41433f),#090e13 78%)}
 #codexBook .entryNote{flex:none}
+
+.prize,.awardPick{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prize strong{font:700 20px var(--serif);color:#ffdd9b}
+.awardPick{margin:4px 0 12px;position:sticky;top:0;z-index:2;background:#19221f;padding:4px 0}
+.awardPick select{font-size:14px;color:#fff1ce;flex:1;min-width:0;min-height:44px;background:#25352d;border:1px solid #918569;border-radius:8px;padding:6px}
+#salonBody .rewards button i{width:89%;border-radius:20%;box-shadow:0 0 0 1px #e8cc8833}
+.rewards small{font-size:12px;line-height:1.6;color:#ffe3a5}
+#salon .rewards button:disabled{opacity:1;background:#202622}
+.rewards button:disabled i{filter:saturate(.42) brightness(.72)}
+.rewards b{font:500 12px system-ui;letter-spacing:.08em}
+#salonBody .rewards button:disabled small{color:#e2dbcb}
+#salonBody .rewards button[aria-pressed=true]:after{border-radius:6px}
+#salonBody .rewards button:focus-visible{outline:2px solid #ffd282;outline-offset:-2px}
+@media(max-width:350px){.rewards{grid-template-columns:repeat(3,minmax(0,1fr))}}

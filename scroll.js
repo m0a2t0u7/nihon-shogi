@@ -219,7 +219,7 @@ function detect(E,before,s,m,moves){
   if(n==='角頭歩戦法'&&ply>6)continue;
   if(n==='ひねり飛車'&&!moves.some((v,i)=>i%2===(ply-1)%2&&v.from===loc(28,false)))continue;
   if(n==='筋違い角'&&(!drop||t!==6))continue;
-  if(n==='パックマン'&&(side!==-1||ply!==2||a[loc(34,false)]!==-1))continue;
+  if(n==='パックマン'&&(side!==-1||ply!==2||a[loc(34,false)]!==1))continue;
   if(n==='嬉野流'&&!moves.some((m,i)=>i<3&&m.from===loc(79,false)&&m.to===loc(68,false)))continue;
   if(n==='相振り飛車'){
    const us=b.indexOf(side*7),them=b.indexOf(-side*7);
@@ -322,6 +322,7 @@ function banner(item){
  return el;
 }
 function play(item,host,stay=false){
+ host.querySelector('.cutin')?.remove();
  host.querySelector('.scrollArt')?.remove();
  const el=banner(item);
  host.append(el);
@@ -334,12 +335,12 @@ function play(item,host,stay=false){
 let worker;
 function threat(s,m){
  if(worker){worker.terminate();worker=null}
- if(game.practice||lesson||game.result||game.moves.length<24||E.check(s)||distance(m.to,s.b.indexOf(8*s.turn))>3||!window.Worker)return;
+ if(game.practice||lesson||game.result||review!==null||game.moves.length<24||E.check(s)||distance(m.to,s.b.indexOf(8*s.turn))>3||!window.Worker)return;
  try{
   const w=worker=new Worker('net.js?v=1');
   w.onmessage=e=>{
    w.terminate();
-   if(e.data&&game.state===s&&!game.result){
+   if(e.data&&game.state===s&&!game.result&&review===null&&!lesson&&!game.practice){
     earn(['必至']);
     if(fx.enabled&&fx.cutin&&display()===s)play(lookup.get('必至'),$('board').parentElement);
    }
