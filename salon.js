@@ -106,7 +106,7 @@ const Salon=(()=>{
  }
  let peak=0;
  const needFor=id=>id<52?0:id<64?id-51:collection[id-64]?.need??Infinity;
- const unlocked=id=>Number.isInteger(id)&&id>=0&&(id>=280?played()>=milestones[id-280]:(needFor(id)<=peak||window.Plus?.reward(id)));
+ const unlocked=(id,book)=>Number.isInteger(id)&&id>=0&&id<cast.length&&(id>=304?emakiStatus(Scroll.rows[id-304],book).ready:id>=280?played()>=milestones[id-280]:(needFor(id)<=peak||window.Plus?.reward(id)));
  const earned=()=>collection.filter((item,i)=>unlocked(i+64)).length;
 
  function unlock(notify=false){
@@ -121,7 +121,13 @@ const Salon=(()=>{
   if(notify&&peak>old)toast(rankName(peak)+'到達！「'+titles[rewards[peak-1]]+'」と新作'+(earned()-was)+'種を獲得');
  }
  function face(node,id){
-  if(id>=280){const i=id-280;node.style.backgroundImage='url("assets/heroes.webp")';node.style.backgroundSize='608% 405%';node.style.backgroundPosition=((i%6)*20)+'% '+(Math.floor(i/6)*100/3)+'%'}
+  if(id>=304){
+   // The original frames are 3:2. Crop a centered square inside each tile.
+   const n=id-304,x=n%4,y=Math.floor(n%16/4);
+   node.style.backgroundImage='url("assets/emaki'+Math.floor(n/16)+'.webp")';
+   node.style.backgroundSize='612% 408%';
+   node.style.backgroundPosition=((153*x+26.5)/512*100)+'% '+((102*y+1)/308*100)+'%';
+  }else if(id>=280){const i=id-280;node.style.backgroundImage='url("assets/heroes.webp")';node.style.backgroundSize='608% 405%';node.style.backgroundPosition=((i%6)*20)+'% '+(Math.floor(i/6)*100/3)+'%'}
   else if(id>=64)paintCollection(node,collection[id-64]);
   else if(id>=base)Scroll.paint(node,order[id-base]);
   else{node.style.backgroundSize='cover';node.style.backgroundPosition='center';node.style.backgroundImage=portraits[id]}
@@ -136,6 +142,19 @@ const Salon=(()=>{
  ];
  const extras='紅狼 白音 蒼影 玄翁 宵月 虎吉 獅王 雪嶺 銀花 黒羽 天龍 花霞 月弓 茶々 青嵐 夜叉 朱雀 白鹿 若葉 雛丸 海牙 翠丸 金華 棋聖'.split(' ');
  extras.forEach(n=>cast.push([n]));
+ Scroll.rows.forEach(item=>cast.push([item.name]));
+ const starters=new Set('穴熊 金矢倉 美濃囲い 銀冠 木村美濃 坊主美濃 冒険王 棒銀 早繰り銀 腰掛け銀 嬉野流 鬼殺し 銀の受け 金の受け 王手 詰み'.split(' '));
+ function emakiStatus(item,book=Scroll.history()){
+  const target=[1,6,16,31][item.r]+item.id%[5,10,15,20][item.r];
+  const label=starters.has(item.name)?'初期':book?.[item.name]?.count?'図鑑で獲得':played()>=target?'AI '+target+'局達成':'';
+  return {ready:!!label,label:label||'発動かAI '+target+'局',current:mine===304+item.id};
+ }
+ function chooseEmaki(item){
+  if(!emakiStatus(item).ready)return;
+  mine=304+item.id;
+  save('nihon-shogi-mine',mine);faces();
+  const personal=el('personal');if(personal)face(personal.firstChild,mine);
+ }
  const milestones=[0,0,0,0,1,2,3,4,5,7,10,12,15,20,25,30,40,50,60,75,100,125,150,200];
  const played=()=>Object.values(stats).reduce((n,r)=>n+r.win+r.lose+r.draw,0);
  '花の渓谷 竹林の光 秋の社 雪の城 月下の塔 黄金の宮 潮の鳥居 青の洞窟 星雲の富士 提灯小路 碧の滝 夕映えの船'.split(' ').forEach((n,i)=>rooms.push(['view'+i,n,4,'192838','f5ce86']));
@@ -231,14 +250,21 @@ const Salon=(()=>{
    body.querySelectorAll('article').forEach((b,i)=>face(b.firstChild,rivalId(E.orderIds[i])));
   }else{
    const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
-   body.innerHTML='<h3>旅の仲間　AI戦績 '+played()+'局</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
+   const book=Scroll.history();
+   const cards=Scroll.rows.map(item=>({item,...emakiStatus(item,book)})).sort((a,b)=>Number(b.ready)-Number(a.ready));
+   const artwork='<h3>カットイン絵巻　'+cards.filter(c=>c.ready).length+' / '+cards.length+'</h3><p>演出図鑑で獲得するか、AI対局の記録が指定の局数に達すると選べます。現在 '+played()+'局</p><div class="faces emaki">'+cards.map(({item,label})=>'<button data-face="'+(304+item.id)+'" aria-pressed="'+(sid===304+item.id)+'"><i></i>'+item.name+'<small>'+label+'</small></button>').join('')+'</div>';
+   body.innerHTML='<nav class="faceJump"><button id="goEmaki">絵巻 ↓</button><button id="goHero">仲間 ↓</button><button id="goRank">昇級・学び ↓</button></nav>'+artwork+'<h3 id="heroGroup">旅の仲間　AI戦績 '+played()+'局</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
     tiers.map((t,k)=>'<h3>'+t+'</h3><div class="faces rewards">'+collection.map(({tier,label},n)=>tier!==k?'':'<button data-face="'+(64+n)+'" aria-pressed="'+(sid===64+n)+'"><i></i><b>'+label.slice(-3)+'</b></button>').join('')+'</div>').join('')+
     section('従来の肖像',0,64);
+   for(const [id,selector] of [['goEmaki','h3'],['goHero','#heroGroup'],['goRank','.prize']]){
+    el(id).onclick=()=>body.querySelector(selector).scrollIntoView({block:'start'});
+   }
    body.querySelectorAll('[data-face]').forEach(b=>{
     const i=+b.dataset.face;
     face(b.firstChild,i);
-    b.disabled=!unlocked(i);
-    if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 ':'✓ ')+milestones[i-280]+'局':'初期')+'</small>');
+    b.disabled=!unlocked(i,book);
+    if(i>=304)b.title=b.textContent;
+    else if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 ':'✓ ')+milestones[i-280]+'局':'初期')+'</small>');
     else if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
     b.onclick=()=>{
      if(!unlocked(i))return;
@@ -267,5 +293,5 @@ const Salon=(()=>{
   face(card.firstChild,rivalId(level));
   card.lastChild.innerHTML='<b>'+cast[rivalId(level)][0]+'</b><br>「'+motto(level)+'」';
  }
- return {played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalName:i=>cast[i][0]}
+ return {emakiStatus,chooseEmaki,played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalName:i=>cast[i][0]}
 })();

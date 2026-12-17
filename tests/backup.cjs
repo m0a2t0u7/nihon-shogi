@@ -36,7 +36,7 @@ async function run(){
  Object.assign(global,{archive:records,game:records[0],pausedGame:null,busy:false,
   stats:{1:{win:1,lose:0,draw:0}},ranked:[{level:1,score:1}],solvedProblems:{金で仕留める:true},
   fx:{volume:34,level:2,voiceVolume:65,voice:true,enabled:true,cutin:true}});
- for(const [k,v] of Object.entries({sound:1,confirm:0,theme:'wood','piece-style':'simple',mine:279,other:4,'best-rank':12,'scroll-v1':JSON.stringify({王手:{count:3,first:123,last:234}})}))localStorage.setItem(key(k),v);
+ for(const [k,v] of Object.entries({sound:1,confirm:0,theme:'wood','piece-style':'simple',mine:458,other:4,'best-rank':12,'scroll-v1':JSON.stringify({王手:{count:3,first:123,last:234}})}))localStorage.setItem(key(k),v);
  openBackup();
  await nodes.backupSave.onclick();
  assert(file.name.endsWith('.json.gz'));
@@ -62,7 +62,7 @@ async function run(){
  assert.deepEqual(JSON.parse(storage.get(key('archive'))),records);
  assert.deepEqual(JSON.parse(storage.get(key('game'))),game);
  assert.equal(storage.get(key('theme')),'wood');
- assert.equal(storage.get(key('mine')),'279');
+ assert.equal(storage.get(key('mine')),'458');
  for(const [k,v] of Object.entries(JSON.parse(raw).data)){
   const stored=storage.get(key(k));
   assert.deepEqual(typeof v==='string'?stored:JSON.parse(stored),v);

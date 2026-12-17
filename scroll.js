@@ -360,14 +360,23 @@ function init(){
  const d=document.createElement('dialog');
  d.id='codexBook';d.setAttribute('aria-label','演出図鑑');
  d.innerHTML=`<header><h2>演出図鑑</h2><span></span><button aria-label="図鑑を閉じる">×</button></header>
- <div class="folio"></div><div class="entryNote"></div>
+ <div class="folio"></div><div class="entryNote"></div><button class="wearArt"></button>
  <div class="filters"><input type="search" aria-label="技を検索" placeholder="技を検索"><select aria-label="分類"><option value="">全分類</option>${groups.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')}</select><select aria-label="獲得状況"><option>すべて</option><option>獲得済み</option><option>未獲得</option>${ranks.map(r=>'<option>'+r+'</option>').join('')}</select></div>
  <div class="scrollList"></div><footer>自他の対局で収集 · 形から推定する目安です。練習と試聴は対象外です。</footer>`;
  document.body.append(d);
  const q=s=>d.querySelector(s),list=q('.scrollList'),stage=q('.folio'),search=q('input'),[group,filter]=d.querySelectorAll('select');
  let data,active;
+ const use=q('.wearArt');
+ function updateWear(){
+  use.hidden=!active;
+  if(!active)return;
+  const state=Salon.emakiStatus(active,data);
+  use.disabled=!state.ready||state.current;
+  use.textContent=state.current?'✓ 自分のアイコンに設定中':state.ready?'この絵をアイコンにする':'解放条件　'+state.label;
+ }
+ use.onclick=()=>{if(active){Salon.chooseEmaki(active);updateWear()}};
  function preview(item,audio=true){
-  active=item;stage.replaceChildren();
+  active=item;updateWear();stage.replaceChildren();
   play(item,stage,true);
   if(audio&&sound)Voices.say(item.name);
   if(audio&&sound)playSound('move',item.group===0?'castle':item.name==='詰み'?'mate':item.r>1?'check':'');
@@ -381,7 +390,7 @@ function init(){
   list.innerHTML=a.map(x=>'<button value="'+x.id+'" data-r="'+x.r+'"><small>'+groups[x.group]+' · '+ranks[x.r]+'</small><br>'+(data[x.name]?'✓ ':'')+x.name+'</button>').join('')||'<p>該当する技はありません</p>';
   list.scrollTop=0;
   if(a.length)preview(a.includes(active)?active:a[0],false);
-  else{active=null;stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
+  else{active=null;updateWear();stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
  }
  function open(){
   data=history();q('header span').textContent=rows.filter(x=>data[x.name]).length+' / '+rows.length;
@@ -392,14 +401,14 @@ function init(){
  listen.onclick=()=>{if(!fx.voiceVolume)return toast('声の音量が0%です');if(active)Voices.say(active.name,true,true)};
  q('header button').before(listen);
  d.addEventListener('close',Voices.stop);
- q('header button').onclick=()=>d.close();
+ q('header button:last-child').onclick=()=>d.close();
  list.onclick=e=>{const b=e.target.closest('button');if(b)preview(rows[+b.value])};
  search.oninput=group.onchange=filter.onchange=draw;
  $('galleryLink').insertAdjacentHTML('beforebegin','<button id="bookLink">演出図鑑　全155種 ›</button>');
  $('runAll').parentElement.insertAdjacentHTML('afterend','<button id="bookMini">演出図鑑　全155種を見る ›</button>');
  $('bookLink').onclick=$('bookMini').onclick=open;
- if(location.hash==='#book')open();
+ if(location.hash==='#book')queueMicrotask(open);
 }
-return {banner,rows,groups,lookup,detect,collect,play,finish,paint,init,threat};
+return {history,banner,rows,groups,lookup,detect,collect,play,finish,paint,init,threat};
 })();
 if(typeof module!=='undefined')module.exports=Scroll;

@@ -103,3 +103,13 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 #codexBook header button[aria-label^="男性"]{width:auto;white-space:nowrap;font:600 14px system-ui,sans-serif;padding:0 9px;color:#ffe0a0}
 #codexBook .scrollList button{font-size:15px;min-height:56px}
 #codexBook .entryNote{font:14px/1.5 system-ui,sans-serif}
+#salonBody .faceJump{display:flex;position:sticky;top:0;background:#15221f;z-index:2;gap:4px;padding:4px 0}
+#salonBody .faceJump button{padding:0 4px;flex:1;min-height:44px;color:#ffe2aa;white-space:nowrap}
+#salonBody :is(h3,.prize){scroll-margin-top:56px}
+#salonBody .emaki{grid-template-columns:repeat(3,minmax(0,1fr))}
+#salonBody .emaki button{line-height:1.4;white-space:normal;overflow-wrap:anywhere;color:#fff4da}
+#salonBody .emaki small{display:block;color:#f4d299;font-size:11px;margin-top:4px}
+#salonBody .emaki i{width:74%;border:1px solid #eecc83}
+#codexBook .wearArt{background:#f1d192;color:#342414;font-weight:600;flex:none}
+#codexBook .wearArt:disabled{opacity:1;background:#28342e;color:#ffe2aa}
+@media(max-height:690px){#codexBook[open]{gap:4px;padding:8px}#codexBook .folio{width:min(100%,41dvh)}#codexBook .scrollList{min-height:65px}}
