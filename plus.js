@@ -379,7 +379,7 @@ function studyHub(){
  const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
  return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›</button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
  }).join('');
- const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+line.split(' ').length+'手の手順を再生</small></button>').join('');
+ const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||line.split(' ').length)+'手 ▶ 自動再生</small></button>').join('');
  modal('将棋を学ぶ',btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+'<h3>お手本で覚える</h3>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3>詰将棋　全'+puzzleDefs.length+'問</h3>'+catalog);
  $('modalBody').scrollTop=0;
  bind('techQuiz',quizMenu);
