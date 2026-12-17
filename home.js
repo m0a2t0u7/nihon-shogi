@@ -46,14 +46,14 @@
   const g=pausedGame||game;
   const resume=(g.practice||started||g.moves.length)&&!g.result;
   const stages=esc($('stageSummary').textContent);
-  const label=g.practice?'局面練習':g.mode==='ai'?'AI Lv.'+g.level:'ふたり対局';
+  const label=g.practice?'局面練習':g.mode==='ai'?'AI Lv.'+E.lv(g.level):'ふたり対局';
   const summary=g.moves.length?g.moves.length+'手目まで':'開始局面';
   home.innerHTML='<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
-   (mine?'<h1>マイページ</h1>'+rankCard()+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'一文字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元'):
+   (mine?'<h1>マイページ</h1>'+rankCard()+Plus.journey()+row('shelfMe','将棋の本棚','読書と復習')+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'一文字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元'):
    '<div class="hero"><small>NIHON SHOGI</small><h1>日本将棋</h1><span>一手を、愉しむ。</span></div>'+
    (resume?row('resumeMe','対局を続ける',summary+' ・ '+label,'resume'):'')+
-   row('matchMe',resume?'新しい対局':'対局する','AI 12段階 ・ ふたり対局','match')+
-   row('studyMe','学ぶ','詰将棋 ・ 戦法 ・ 受け方','study')+
+   row('matchMe',resume?'新しい対局':'対局する','AI 22段階 ・ ふたり対局','match')+
+   row('shelfMe','将棋の本棚','戦術図鑑 ・ 詰めろ ・ 歴史','study')+row('studyMe','学ぶ','詰将棋 ・ 戦法 ・ 受け方','study')+
    row('albumMe','演出図鑑','技とボイスを楽しむ','album')+
    row('storyMe','物語対局','全3章 ・ 36局','match')+row('pageMe','マイページ','アイコン ・ 設定 ・ バックアップ','profile'))+'</div>';
   if(Plus.kids()){
@@ -74,7 +74,7 @@
    returnGame();
   });
   bind('matchMe',newGameDialog);
-  bind('studyMe',click('learnNav'));
+  bind('shelfMe',Plus.shelf);bind('studyMe',click('learnNav'));
   bind('albumMe',click('bookLink'));
   bind('faceMe',Salon.myIcon);
   bind('roomMe',click('stageButton'));

@@ -65,7 +65,7 @@ async function unpack(file){
  for(const k of keys.filter(k=>!structured.includes(k)&&k in d)){
   const v=d[k];
   requireValid(typeof v==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(v));
-  if(k==='mine'||k==='other'||k==='best-rank')requireValid(integer(+v)&&+v<=(k==='best-rank'?12:279));
+  if(k==='mine'||k==='other'||k==='best-rank')requireValid(integer(+v)&&+v<=(k==='best-rank'?12:303));
   if(k==='sound'||k==='confirm')requireValid(v==='1'||v==='0');
   if(k==='piece-style')requireValid(['simple','full'].includes(v));
  }
@@ -103,7 +103,7 @@ function count(d){
  return d.archive.length+Number(!!d.game.moves.length&&!d.archive.some(g=>g.started===d.game.started));
 }
 function describe(d){
- return '棋譜 '+count(d)+'局　詰将棋 '+Object.keys(d.learning).length+'問クリア';
+ return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア';
 }
 export function openBackup(){
  modal('バックアップ・復元',`

@@ -106,13 +106,13 @@ const Salon=(()=>{
  }
  let peak=0;
  const needFor=id=>id<52?0:id<64?id-51:collection[id-64]?.need??Infinity;
- const unlocked=id=>Number.isInteger(id)&&id>=0&&(needFor(id)<=peak||window.Plus?.reward(id));
+ const unlocked=id=>Number.isInteger(id)&&id>=0&&(id>=280?played()>=milestones[id-280]:(needFor(id)<=peak||window.Plus?.reward(id)));
  const earned=()=>collection.filter((item,i)=>unlocked(i+64)).length;
 
  function unlock(notify=false){
   const old=peak,was=earned();
   const current=E.ladder.findIndex(p=>p.rank===standing(ranked).split('（')[0])+1;
-  peak=Math.max(peak,current);
+  peak=Math.max(peak,[0,1,2,3,4,5,6,7,8,9,10,11,12,1,1,2,3,4,12,12,12,12,12][current]||0);
   try{
    const saved=Number(localStorage.getItem('nihon-shogi-best-rank'));
    if(Number.isInteger(saved)&&saved>=0&&saved<=12)peak=Math.max(peak,saved);
@@ -121,11 +121,12 @@ const Salon=(()=>{
   if(notify&&peak>old)toast(rankName(peak)+'到達！「'+titles[rewards[peak-1]]+'」と新作'+(earned()-was)+'種を獲得');
  }
  function face(node,id){
-  if(id>=64)paintCollection(node,collection[id-64]);
+  if(id>=280){const i=id-280;node.style.backgroundImage='url("assets/heroes.webp")';node.style.backgroundSize='608% 405%';node.style.backgroundPosition=((i%6)*20)+'% '+(Math.floor(i/6)*100/3)+'%'}
+  else if(id>=64)paintCollection(node,collection[id-64]);
   else if(id>=base)Scroll.paint(node,order[id-base]);
   else{node.style.backgroundSize='cover';node.style.backgroundPosition='center';node.style.backgroundImage=portraits[id]}
  }
- const groups=['和の趣','自然','幻想','ポップ'];
+ const groups=['和の趣','自然','幻想','ポップ','絵巻の旅'];
  const rooms=[
  ['wood','木目',0,'452d1b','e3b678'],['stone','石畳',0,'333d40','b5d5ce'],['shrine','神殿',0,'17253d','abbfe9'],['sakura','夜桜',0,'44283e','f19cbd'],
  ['wave','藍の青海波',0,'122943','7ebfc9'],['hemp','麻の葉',0,'573043','efbc99'],['check','翡翠市松',0,'123e38','79c09c'],['fan','金箔扇',0,'31241d','e2b458'],['plum','紅白梅',0,'74202e','ffddae'],
@@ -133,7 +134,13 @@ const Salon=(()=>{
  ['stars','星降る夜',2,'151840','adbcff'],['aurora','オーロラ',2,'13254d','4ff7c4'],['orbit','土星の環',2,'382261','e8aaf6'],['moon','月の都',2,'222f53','ffe5a2'],['coral','深海の光',2,'093054','54d9ec'],['neon','ネオン街',2,'32134c','ff54c8'],['crystal','水晶宮',2,'334477','adf5ff'],
  ['candy','いちごミルク',3,'be4169','ffb7cf'],['soda','ラムネ',3,'1888ac','92f5fb'],['lemon','レモンソーダ',3,'348682','ffdf5f'],['retro','レトロゲーム',3,'3d2c79','8affb6'],['party','紙吹雪',3,'5436a0','ff9c51'],['paws','ねこの足あと',3,'ab6449','ffdb98'],['mint','チョコミント',3,'347f77','9af1cc']
  ];
+ const extras='紅狼 白音 蒼影 玄翁 宵月 虎吉 獅王 雪嶺 銀花 黒羽 天龍 花霞 月弓 茶々 青嵐 夜叉 朱雀 白鹿 若葉 雛丸 海牙 翠丸 金華 棋聖'.split(' ');
+ extras.forEach(n=>cast.push([n]));
+ const milestones=[0,0,0,0,1,2,3,4,5,7,10,12,15,20,25,30,40,50,60,75,100,125,150,200];
+ const played=()=>Object.values(stats).reduce((n,r)=>n+r.win+r.lose+r.draw,0);
+ '花の渓谷 竹林の光 秋の社 雪の城 月下の塔 黄金の宮 潮の鳥居 青の洞窟 星雲の富士 提灯小路 碧の滝 夕映えの船'.split(' ').forEach((n,i)=>rooms.push(['view'+i,n,4,'192838','f5ce86']));
  function surface([key,name,g,base,accent],index){
+  if(index>=30)return 'linear-gradient(#07182444,#07182466),url("assets/scenes.webp") '+((index-30)%6*20)+'% '+(index<36?'0':'100')+'%/600% 200% no-repeat';
   if(index<4)return 'url("assets/'+key+'.webp") center/cover';
   const a='#'+accent,b='#'+base;
   const tile=(art,size=96)=>url(art,100,100)+' center/'+size+'px '+size+'px';
@@ -183,17 +190,19 @@ const Salon=(()=>{
   document.body.style.setProperty('--stage','#'+b);
   document.body.style.setProperty('--trim','#'+a);
   el('roomLabel').textContent=name;
-  el('stageSummary').textContent=name+'　·　全30室';
+  el('stageSummary').textContent=name+'　·　全42室';
   el('stagePreview').style.background=paints[current];
   el('stageButton').title='対局室を変更 · '+name;
   save('nihon-shogi-theme',key);
  }
+ const rivalId=level=>level<=12?level-1:[299,295,292,282,285,283,286,288,290,303][level-13];
+ const motto=level=>cast[rivalId(level)][4]||E.ladder[level-1].style+'。いざ一局！';
  function faces(){
   document.querySelectorAll('.table .player').forEach((box,j)=>{
    const side=(j===0?-1:1)*(flipped?-1:1);
    const ai=game.mode==='ai'&&side!==game.human;
    const second=game.mode==='human'&&side<0;
-   const id=ai?game.level-1:second?other:mine;
+   const id=ai?rivalId(game.level):second?other:mine;
    const button=box.querySelector('.avatar');
    face(button,id);
    button.title=ai?cast[id][0]+'の棋風':second?'後手アイコンを変更':'自分のアイコンを変更';
@@ -201,7 +210,7 @@ const Salon=(()=>{
    button.onclick=()=>ai?open('rivals',id):open(second?'other':'mine',id);
    if(!lesson){
     box.querySelector('strong').textContent=ai?cast[id][0]:game.mode==='human'?cast[id][0]:'あなた';
-    box.querySelector('span:not(.turnmark)').textContent=ai?'Lv.'+game.level+' '+rankName(game.level):side===1?'先手':'後手';
+    box.querySelector('span:not(.turnmark)').textContent=ai?'Lv.'+E.lv(game.level)+' '+rankName(game.level):side===1?'先手':'後手';
    }
   })
  }
@@ -218,18 +227,19 @@ const Salon=(()=>{
     b.onclick=()=>{apply(rooms[i][0]);d.close()}
    });
   }else if(tab==='rivals'){
-   body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ladder.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${i===game.level-1}"><i></i><div><b>${cast[i][0]}</b>　Lv.${i+1} · ${p.rank}<br>${p.style}<br><small>「${cast[i][4]}」</small></div></article>`).join('');
-   body.querySelectorAll('article').forEach((b,i)=>b.firstChild.style.backgroundImage=portraits[i]);
+   body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　Lv.${i+1} · ${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');
+   body.querySelectorAll('article').forEach((b,i)=>face(b.firstChild,rivalId(E.orderIds[i])));
   }else{
    const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
-   body.innerHTML='<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
+   body.innerHTML='<h3>旅の仲間　AI戦績 '+played()+'局</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
     tiers.map((t,k)=>'<h3>'+t+'</h3><div class="faces rewards">'+collection.map(({tier,label},n)=>tier!==k?'':'<button data-face="'+(64+n)+'" aria-pressed="'+(sid===64+n)+'"><i></i><b>'+label.slice(-3)+'</b></button>').join('')+'</div>').join('')+
     section('従来の肖像',0,64);
    body.querySelectorAll('[data-face]').forEach(b=>{
     const i=+b.dataset.face;
     face(b.firstChild,i);
     b.disabled=!unlocked(i);
-    if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
+    if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 ':'✓ ')+milestones[i-280]+'局':'初期')+'</small>');
+    else if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
     b.onclick=()=>{
      if(!unlocked(i))return;
      if(tab==='other')other=i;else mine=i;
@@ -254,8 +264,8 @@ const Salon=(()=>{
  function opponent(level){
   let card=el('rivalIntro');
   if(!card){el('level').insertAdjacentHTML('afterend','<div class="rival" id="rivalIntro"><i></i><div></div></div>');card=el('rivalIntro')}
-  card.firstChild.style.backgroundImage=portraits[level-1];
-  card.lastChild.innerHTML='<b>'+cast[level-1][0]+'</b><br>「'+cast[level-1][4]+'」';
+  face(card.firstChild,rivalId(level));
+  card.lastChild.innerHTML='<b>'+cast[rivalId(level)][0]+'</b><br>「'+motto(level)+'」';
  }
- return {init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalName:i=>cast[i][0]}
+ return {played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalName:i=>cast[i][0]}
 })();

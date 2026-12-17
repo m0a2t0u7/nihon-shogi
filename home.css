@@ -61,3 +61,15 @@ body>header .brand{min-height:44px;display:flex;align-items:center}
 #board .castleP{outline:2px solid #fff8a9;outline-offset:-3px;box-shadow:inset 0 0 12px #ffb300}
 #board{touch-action:pan-x pan-y}
 .plus-kids #playDock .tools button{font-size:13px;white-space:normal;line-height:1.15}
+.reader{color:#fff3dc;line-height:1.85;padding-bottom:10px}
+.reader .volumes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.reader .volumes button,.reader .bookArt{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;min-height:92px;padding:12px;border:1px solid #dfb66d88;border-radius:12px;color:#fff8e5;text-shadow:0 2px 4px black,0 1px 8px black;font:600 16px/1.6 var(--serif);text-align:left}
+.reader .bookArt{font-size:23px;min-height:128px}
+.reader .full{min-height:46px;margin:4px 0;white-space:normal}
+.reader small,.reader h3,.reader .backB{color:#ffdb9c}
+.reader .backB{min-height:46px}
+.reader .bookCut{position:relative;aspect-ratio:2.5;isolation:isolate;margin:14px 0}
+.reader .diagramP span{display:grid;place-items:center;aspect-ratio:1;background:#ebc68a;color:#20140c;font:700 18px var(--serif);border:1px solid #765329}
+.reader .diagramP .reverseP{color:#86271d;transform:rotate(180deg)}
+.reader .readWin{color:#ffe3a3;padding:12px;border-left:3px solid #efba56;background:#b28c3630}
+@media(prefers-reduced-motion:no-preference){body:not(.plus-reduce) .readWin{animation:bookFlash .55s ease-out}@keyframes bookFlash{from{background:#e7ad49a8;transform:translateY(5px)}}}

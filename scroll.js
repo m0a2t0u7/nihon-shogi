@@ -414,6 +414,6 @@ function init(){
  $('bookLink').onclick=$('bookMini').onclick=open;
  if(location.hash==='#book')open();
 }
-return {rows,groups,lookup,detect,collect,play,finish,paint,init,threat};
+return {banner,rows,groups,lookup,detect,collect,play,finish,paint,init,threat};
 })();
 if(typeof module!=='undefined')module.exports=Scroll;

@@ -56,8 +56,22 @@ const ladder=[
  ['2級','中央を厚くする',4,4,1650,6,40,7],
  ['1級','反撃を読む',4,5,2050,4,28,5],
  ['初段','王手を重視',5,5,2600,2,15,3],
- ['二段','最善手を追う',6,6,3300,0,0,0]
+ ['二段','最善手を追う',6,6,3300,0,0,0],
+ ['14級','中央の歩を伸ばす',1,1,325,34,201,16],
+ ['13級','金銀を寄せる',1,2,350,32,193,15],
+ ['11級','角を活用する',1,3,425,28,170,14],
+ ['9級','歩を交換する',2,2,520,23,145,13],
+ ['7級','飛車を活用する',2,3,640,19,120,11],
+ ['三段','王手の順を優先探索',7,6,4000,0,0,0],
+ ['四段','駒の取り合いを深く読む',7,7,4800,0,0,0],
+ ['五段','終盤の攻めを精読',8,7,5600,0,0,0],
+ ['六段','長い応酬を読む',9,8,6800,0,0,0],
+ ['七段','最長の持ち時間で精読',10,9,8200,0,0,0]
 ].map(([rank,style,depth,qLimit,ms,slip,loss,bias])=>({rank,style,depth,qLimit,ms,slip,loss,bias}));
+// Stable save IDs keep pre-2.3 ranks intact.
+const orderIds=[1,13,14,2,15,3,16,4,17,5,6,7,8,9,10,11,12,18,19,20,21,22];
+const lv=id=>orderIds.indexOf(id)+1;
+const ordered=orderIds.map(id=>({...ladder[id-1],id}));
 function chooseMove(s,scored,level,random){
  const profile=ladder[level-1],best=scored[0];
  if(!profile||!profile.loss||Math.abs(best.v)>80000||scored.length===1)return best.m;
@@ -76,7 +90,7 @@ function chooseMove(s,scored,level,random){
    const king=s.b.indexOf(s.turn*K);
    const guard=(t===S||t===G)&&Math.max(Math.abs(row(king)-row(m.to)),Math.abs(col(king)-col(m.to)))<=1;
    const style=[t===P&&forward,capture,t===S&&forward,guard,t===B||col(m.to)===(s.turn===1?2:6),
-     col(m.to)===(s.turn===1?7:1),guard,m.promote,col(m.to)===4,capture,check(apply(s,m))][level-1];
+     col(m.to)===(s.turn===1?7:1),guard,m.promote,col(m.to)===4,capture,check(apply(s,m)),false,t===P&&col(m.to)===4,guard,t===B,t===P&&capture,t===R][level-1];
    const noise=(random()+random()-1)*(slip?limit:profile.bias);
    return {m,value:v+(style?profile.bias:0)+noise};
  });
@@ -86,7 +100,7 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
  let qLimit=ladderGame?ladder[level-1].qLimit:4;
  const start=Date.now(),end=start+ms,timeout=Symbol('timeout'),tt=new Map(),killers=[],path=new Set();let nodes=0,completed=0,scored=[],rootMoves=legal(s);if(!rootMoves.length)return{move:null,pv:[],depth:0,nodes,score:-90000,candidates:[]};
  const moveKey=m=>(m.from+1)*512+m.to*4+(m.promote?1:0)+(m.drop||0)*65536;
- function order(s,moves,ply,preferred){return moves.map(m=>({m,v:(preferred&&moveKey(m)===moveKey(preferred)?1e7:0)+(s.b[m.to]?values[type(s.b[m.to])]*16-values[type(s.b[m.from])||1]:0)+(m.promote?500:0)+(killers[ply]===moveKey(m)?300:0)})).sort((a,b)=>b.v-a.v).map(x=>x.m)}
+ function order(s,moves,ply,preferred){return moves.map(m=>({m,v:(preferred&&moveKey(m)===moveKey(preferred)?1e7:0)+(s.b[m.to]?values[type(s.b[m.to])]*16-values[type(s.b[m.from])||1]:0)+(ladderGame&&level>=18&&ply<3&&check(apply(s,m))?620:0)+(m.promote?500:0)+(killers[ply]===moveKey(m)?300:0)})).sort((a,b)=>b.v-a.v).map(x=>x.m)}
  function tick(){nodes++;if((nodes&31)===0&&Date.now()>=end)throw timeout}
  function neg(s,d,alpha,beta,ply,q=0){
   tick();const inCheck=check(s);if(ply>=16)return{v:evaluate(s),pv:[]};const hash=key(s);if(path.has(hash))return{v:0,pv:[]};let entry=d>0?tt.get(hash):null;
@@ -96,7 +110,39 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
   else{moves=legal(s);if(!moves.length)return{v:-90000+ply,pv:[]}}
   path.add(hash);
   try{for(let m of order(s,moves,ply,entry?.pv?.[0])){let child=neg(apply(s,m),d-1,-beta,-alpha,ply+1,q+(d<=0?1:0)),v=-child.v;if(v>best){best=v;bestPV=[m,...child.pv]}if(v>alpha)alpha=v;if(alpha>=beta){if(!s.b[m.to])killers[ply]=moveKey(m);break}}}finally{path.delete(hash)}
-  if(d>0&&tt.size<14000)tt.set(hash,{depth:d,v:best,flag:best<=origAlpha?'upper':best>=origBeta?'lower':'exact',pv:bestPV.slice(0,8)});return{v:best,pv:bestPV}
+  if(d>0&&tt.size<(ladderGame&&level>=20?30000:14000))tt.set(hash,{depth:d,v:best,flag:best<=origAlpha?'upper':best>=origBeta?'lower':'exact',pv:bestPV.slice(0,8)});return{v:best,pv:bestPV}
+ }
+ // A forcing line is accepted only if every legal evasion also leads to mate.
+ if(ladderGame&&level>=18&&ms>=250){
+  const deadline=start+Math.min(ms*.18,1350);
+  function forceMate(pos,left){
+   if(Date.now()>=deadline)throw timeout;
+   const checks=[];
+   for(const m of legal(pos)){
+    const next=apply(pos,m);if(!check(next))continue;
+    if(Date.now()>=deadline)throw timeout;
+    const replies=legal(next);nodes++;
+    if(!replies.length)return [m];
+    if(left>1)checks.push({m,next,replies});
+   }
+   for(const {m,next,replies} of checks.sort((a,b)=>a.replies.length-b.replies.length)){
+    let line=[];
+    for(const reply of replies){
+     const sub=forceMate(apply(next,reply),left-2);
+     if(!sub){line=null;break}
+     if(line.length<sub.length+2)line=[m,reply,...sub]
+    }
+    if(line)return line;
+   }
+   return null;
+  }
+  try{
+   const depthLimit=level>=22?7:level>=20?5:3;
+   for(let d=3;d<=depthLimit;d+=2){
+    const pv=forceMate(s,d);
+    if(pv)return {move:pv[0],pv,depth:pv.length,nodes,elapsed:Date.now()-start,score:90000-pv.length,candidates:[{move:pv[0],pv,score:90000-pv.length}]}
+   }
+  }catch(err){if(err!==timeout)throw err}
  }
  rootMoves=order(s,rootMoves,0,null);let fallback=rootMoves[0];
  for(let d=1;d<=depth;d++){
@@ -120,6 +166,6 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
  else if(scored.length){const tolerance=[350,250,165,100,65,35,15,5,0][level-1]??0,candidates=scored.filter(x=>scored[0].v-x.v<=tolerance),weights=candidates.map(x=>Math.exp((x.v-scored[0].v)/Math.max(12,tolerance/2)));let pick=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<candidates.length;i++){pick-=weights[i];if(pick<=0){fallback=candidates[i].m;break}}}
  const chosen=scored.find(x=>moveKey(x.m)===moveKey(fallback));return{move:fallback,pv:chosen?.pv||[fallback],depth:completed,nodes,elapsed:Date.now()-start,score:chosen?.v??evaluate(s),candidates:scored.slice(0,3).map(x=>({move:x.m,score:x.v,pv:x.pv}))}
 }
-const api={ladder,initial,clone,targets,check,apply,legal,pseudo,key,declaration,search,names,values,type,side,base,zone,evaluate,attacks};root.Shogi=api;if(typeof module!=='undefined')module.exports=api;
+const api={ordered,orderIds,lv,ladder,initial,clone,targets,check,apply,legal,pseudo,key,declaration,search,names,values,type,side,base,zone,evaluate,attacks};root.Shogi=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof self!=='undefined'?self:globalThis);
 
