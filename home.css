@@ -98,3 +98,8 @@ body>header .brand{min-height:44px;display:flex;align-items:center}
 .reader .full,#codexBook .scrollList button{min-height:48px;line-height:1.45}
 #codexBook .scrollList button[aria-pressed=true]{outline:2px solid #ffdc83;outline-offset:-3px}
 button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
+#codexBook header{flex-wrap:wrap;gap:5px;font:13px system-ui,sans-serif}
+#codexBook header h2{font-size:18px;white-space:nowrap}
+#codexBook header button[aria-label^="男性"]{width:auto;white-space:nowrap;font:600 14px system-ui,sans-serif;padding:0 9px;color:#ffe0a0}
+#codexBook .scrollList button{font-size:15px;min-height:56px}
+#codexBook .entryNote{font:14px/1.5 system-ui,sans-serif}
