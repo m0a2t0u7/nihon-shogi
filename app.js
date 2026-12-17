@@ -614,9 +614,24 @@ function archiveCurrent(){
  try{localStorage.setItem('nihon-shogi-archive',JSON.stringify(archive))}catch{storageOkay=false;toast('棋譜の自動保存ができません。ファイルに保存してください。')}
 }
 function download(text,name,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function saveRecordDialog(){modal('棋譜をファイルに保存',`<p class="fulltext">アプリ用の棋譜は、別の端末で読み込んで振り返れます。</p><button class="primary full" id="saveJSON">アプリ用の棋譜を保存（JSON）</button><button class="outline full" id="saveKIF" ${game.base?'disabled':''}>将棋ソフト用に保存（KIF）</button>${game.base?'<p class="muted">途中の局面から始めた練習はJSON形式で保存できます。</p>':''}`);$('saveJSON').onclick=()=>{download(JSON.stringify(ShogiSession.compact(game),null,2),`日本将棋_${game.started.slice(0,10)}.json`);$('modal').close();toast('棋譜を保存しました。')};$('saveKIF').onclick=()=>{exportKIF();$('modal').close()}}
-function showLibrary(){archiveCurrent();const entries=archive;modal('棋譜・戦績',`<div class="libraryactions"><button id="openStats" class="outline">推定棋力・戦績</button><button id="importRecord" class="outline">棋譜を読み込む</button></div><p class="muted">最近20局をこのブラウザに保存します。読み込みは、このアプリで保存したJSON形式に対応します。</p><input id="recordFile" type="file" accept=".json,application/json" hidden><div class="gamelist">${entries.length?entries.map((g,i)=>`<button class="savedgame" data-saved="${i}"><span class="savedmark">${g.practice?'練':g.result?g.result.winner===0?'分':g.result.winner===g.human?'勝':'敗':'中'}</span><span><strong>${g.practice?'局面からの練習':g.mode==='ai'?`将棋AI Lv.${g.level}`:'ふたり対局'}</strong><small>${esc(new Date(g.started).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${g.moves.length}手 · ${esc(g.result?.text||'中断局')}</small></span><span>›</span></button>`).join(''):'<p class="empty fulltext">対局を進めると、ここに棋譜が残ります。</p>'}</div>`);
- $('openStats').onclick=showStats;$('importRecord').onclick=()=>$('recordFile').click();$('recordFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>500000){toast('読み込める棋譜は500KBまでです。');return}try{const g=ShogiSession.restore(JSON.parse(await file.text()));openSavedGame(g);toast('棋譜を読み込みました。')}catch(err){toast(err.message||'棋譜を読み込めませんでした。')}};
+function backupButton(){
+ return '<button id="openBackup" class="outline full" style="min-height:46px;margin-bottom:10px">まとめてバックアップ・復元</button>';
+}
+function bindBackup(){
+ const button=$('openBackup');
+ button.onclick=async()=>{
+  button.disabled=true;
+  try{
+   const backup=await import('./backup.js?v=18');
+   if(button.isConnected && $('modal').open)backup.openBackup();
+  }catch{
+   button.textContent='読み込みに失敗しました。再試行';
+  }finally{button.disabled=false}
+ };
+}
+function saveRecordDialog(){modal('棋譜をファイルに保存',`${backupButton()}<p class="fulltext">アプリ用の棋譜は、別の端末で読み込んで振り返れます。</p><button class="primary full" id="saveJSON">アプリ用の棋譜を保存（JSON）</button><button class="outline full" id="saveKIF" ${game.base?'disabled':''}>将棋ソフト用に保存（KIF）</button>${game.base?'<p class="muted">途中の局面から始めた練習はJSON形式で保存できます。</p>':''}`);bindBackup();$('saveJSON').onclick=()=>{download(JSON.stringify(ShogiSession.compact(game),null,2),`日本将棋_${game.started.slice(0,10)}.json`);$('modal').close();toast('棋譜を保存しました。')};$('saveKIF').onclick=()=>{exportKIF();$('modal').close()}}
+function showLibrary(){archiveCurrent();const entries=archive;modal('棋譜・戦績',`<div class="libraryactions"><button id="openStats" class="outline">推定棋力・戦績</button><button id="importRecord" class="outline">棋譜を読み込む</button></div>${backupButton()}<p class="muted">最近20局をこのブラウザに保存します。読み込みは、このアプリで保存したJSON形式に対応します。</p><input id="recordFile" type="file" accept=".json,application/json" hidden><div class="gamelist">${entries.length?entries.map((g,i)=>`<button class="savedgame" data-saved="${i}"><span class="savedmark">${g.practice?'練':g.result?g.result.winner===0?'分':g.result.winner===g.human?'勝':'敗':'中'}</span><span><strong>${g.practice?'局面からの練習':g.mode==='ai'?`将棋AI Lv.${g.level}`:'ふたり対局'}</strong><small>${esc(new Date(g.started).toLocaleString('ja-JP',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${g.moves.length}手 · ${esc(g.result?.text||'中断局')}</small></span><span>›</span></button>`).join(''):'<p class="empty fulltext">対局を進めると、ここに棋譜が残ります。</p>'}</div>`);
+ bindBackup();$('openStats').onclick=showStats;$('importRecord').onclick=()=>$('recordFile').click();$('recordFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>500000){toast('読み込める棋譜は500KBまでです。');return}try{const g=ShogiSession.restore(JSON.parse(await file.text()));openSavedGame(g);toast('棋譜を読み込みました。')}catch(err){toast(err.message||'棋譜を読み込めませんでした。')}};
  document.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{try{openSavedGame(ShogiSession.restore(entries[+b.dataset.saved]))}catch(err){toast(err.message)}})
 }
 function openSavedGame(g){stopAI();stopAutoplay();if(!pausedGame)pausedGame=game;game=g;review=g.moves.length;lesson=null;selected=null;analysisResult=null;hintLine=null;hintMarks=[];flipped=g.mode==='ai'&&g.human===-1;$('modal').close();render()}
