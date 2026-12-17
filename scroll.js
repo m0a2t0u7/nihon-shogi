@@ -305,20 +305,6 @@ function collect(before,s,m,event){
  return {name:best,cells:hits.get(best),cue:event.cue==='mate'?'mate':event.cue==='check'?'check':row.group===0?'castle':''};
 }
 // Themes are keyed by meaning. Negative values reference the original ink atlas.
-const motifs=[
- [/銀冠/,1],[/カニ/,3],[/アヒル/,15],[/地下鉄/,17],[/風車/,18],[/雀刺し/,14],[/鬼殺し/,16],
- [/叩き/,13],[/田楽刺し|串カツ|香車の打ち込み|成香/,11],[/十字飛車/,12],
- [/両取り|両王手|ふんどし|割り打ち/,10],[/千日手/,21],[/投了/,22],[/入玉|冒険王/,20],[/宣言勝ち/,24],
- [/角交換|飛車角交換|角換わり$|相掛かり|相振り|合わせの歩|歩交換/,19],
- [/穴熊/,-10],[/天守閣|矢倉|ミレニアム/,2],[/美濃/,-20],[/雁木|囲い|無双|ビッグ４|金開き|中住まい/,4],
- [/退避|早逃げ|右玉/,-5],[/合駒|合い|受け|守り|自陣|底歩|王手駒の捕獲/,23],
- [/銀/,0],[/桂|馬作り/,8],[/龍/,-13],[/角|鳥刺し|嬉野/,7],[/歩|と金|端攻め/,9],
- [/中飛車|右四間|飛車の打ち込み/,5],[/飛車|石田|藤井/,6],[/金/,-1],[/開き王手|必至|捕獲|パックマン/,-9]
-];
-function artFor(item){
- const hit=motifs.find(([re])=>re.test(item.name));
- return hit?hit[1]:[4,5,6,19,0,23,24][item.group]
-}
 function paint(el,i){
  el.style.backgroundImage='url("assets/ink.webp")';
  el.style.backgroundSize='600% 600%';
@@ -328,23 +314,25 @@ function banner(item){
  const el=document.createElement('div');
  el.className='scrollArt';if(item.group===0)el.classList.add('fortP');el.dataset.r=item.r;
  el.innerHTML='<i></i><div><small>'+ranks[item.r]+'　·　'+groups[item.group]+(item.group===0?' 完成':'')+'</small><b>'+item.name+'</b></div>';
- const id=artFor(item);
- if(id<0)paint(el.firstChild,-id-1);
- else Object.assign(el.firstChild.style,{backgroundImage:'url("assets/tactics.webp")',backgroundSize:'505% 505%',backgroundPosition:((id%5*101+0.5)/405*100)+'% '+((Math.floor(id/5)*101+0.5)/405*100)+'%'});
+ // One illustration per technique in stable catalogue order. Inset each tile to avoid bleed.
+ const sheet=Math.floor(item.id/16),tile=item.id%16;
+ const offset=n=>((n*102+1)/308*100)+'%';
+ Object.assign(el.firstChild.style,{backgroundImage:'url("assets/emaki'+sheet+'.webp")',
+  backgroundSize:'408% 408%',backgroundPosition:offset(tile%4)+' '+offset(Math.floor(tile/4))});
  el.style.setProperty('--accent',['#77432b','#27516d','#184d47','#592553','#7e2524','#25404b','#714d1b'][item.group]);
  el.lastChild.lastChild.style.fontSize=Math.min(13,59/item.name.length)+'cqw';
  return el;
 }
-function play(item,host,stay=false){
+function play(item,host,stay=false,duration=0,reduced=false){
  host.querySelector('.cutin')?.remove();
  host.querySelector('.scrollArt')?.remove();
  const el=banner(item);
  host.append(el);
- if(!document.body.classList.contains('plus-reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(!reduced&&!document.body.classList.contains('plus-reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   el.classList.add('unroll');
   if(item.r>=2&&fx.level>0)burst(el,'take',fx.level,130);
  }
- if(!stay)setTimeout(()=>el.remove(),[720,1050,1390][fx.level]);
+ if(!stay)setTimeout(()=>el.remove(),duration||[720,1050,1390][fx.level]);
 }
 let worker;
 function threat(s,m){
@@ -380,9 +368,7 @@ function init(){
  let data,active;
  function preview(item,audio=true){
   active=item;stage.replaceChildren();
-  if(cutArt[item.name]){
-   const img=new Image();img.alt=item.name;img.src='assets/cuts/'+cutArt[item.name]+'.webp';img.className='unroll';stage.append(img);
-  }else play(item,stage,true);
+  play(item,stage,true);
   if(audio&&sound)Voices.say(item.name);
   if(audio&&sound)playSound('move',item.group===0?'castle':item.name==='詰み'?'mate':item.r>1?'check':'');
   const info=data[item.name];

@@ -260,39 +260,10 @@ function burst(dest,kind,level,delay){
     fleck.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0,transform:'translate('+Math.cos(a)*d*14+'%,'+Math.sin(a)*d*8+'%) rotate(150deg)'}],{duration:level===2?460:300,delay,easing:'ease-out'}).onfinish=()=>fleck.remove();
   }
 }
-const cutArt={'穴熊':'bear','金矢倉':'armor','美濃囲い':'crane','船囲い':'ship','両取り':'hawks','王手':'fox','王手飛車取り':'tiger','詰み':'dragon'};
 function cutin(name,preview,reduced){
- const file=cutArt[name];
  if(!preview&&(!fx.enabled||!fx.cutin))return;
- const host=preview?$('sceneBoard'):$('board').parentElement;
- host.querySelector('.cutin')?.remove();
- host.querySelector('.scrollArt')?.remove();
- if(!file){
-  const item=Scroll.lookup.get(name);
-  if(item)Scroll.play(item,host);
-  return;
- }
- const art=new Image();
- art.className='cutin';art.alt='';art.draggable=false;
- const duration=preview?1550:[670,950,1300][fx.level];
- const start=performance.now();
- art.onload=()=>{
-  if(!art.isConnected||performance.now()-start>900){art.remove();return}
-  art.style.visibility='visible';
-  if(reduced||document.body.classList.contains('plus-reduce')||!art.animate)return;
-  const wipe=preview||fx.level>0;
-  const motion=art.animate([
-   {opacity:0,clipPath:wipe?'inset(0 100% 0 0)':'none'},
-   {opacity:1,clipPath:wipe?'inset(0 0% 0 0)':'none',offset:.17,filter:fx.level===2?'brightness(1.35)':'none'},
-   {opacity:1,filter:'none',offset:.82},
-   {opacity:0}
-  ],{duration,easing:'ease-out',fill:'both'});
-  motion.onfinish=()=>art.remove();
- };
- art.onerror=()=>art.remove();
- art.src='assets/cuts/'+file+'.webp';
- host.append(art);
- setTimeout(()=>art.remove(),duration+180);
+ const item=Scroll.lookup.get(name);
+ if(item)Scroll.play(item,preview?$('sceneBoard'):$('board').parentElement,false,preview?1550:0,reduced);
 }
 function markMove(before,s,m,mate=false) {
   clearTimeout($('moveSeal').hideTimer);
@@ -570,7 +541,8 @@ function setupGallery(stopDemo){
  $('galleryLink').onclick=open;
  if(location.hash==='#gallery')open();
  window.addEventListener('load',()=>{
-  if((d.open||(fx.enabled&&fx.cutin))&&!navigator.connection?.saveData)for(const id of Object.values(cutArt)){const img=new Image();img.fetchPriority='low';img.src='assets/cuts/'+id+'.webp'}
+  if(!fx.enabled||!fx.cutin||navigator.connection?.saveData)return;
+  for(const sheet of [9,0,6]){const img=new Image();img.fetchPriority='low';img.src='assets/emaki'+sheet+'.webp'}
  },{once:true});
 }
 

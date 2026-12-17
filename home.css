@@ -73,3 +73,28 @@ body>header .brand{min-height:44px;display:flex;align-items:center}
 .reader .diagramP .reverseP{color:#86271d;transform:rotate(180deg)}
 .reader .readWin{color:#ffe3a3;padding:12px;border-left:3px solid #efba56;background:#b28c3630}
 @media(prefers-reduced-motion:no-preference){body:not(.plus-reduce) .readWin{animation:bookFlash .55s ease-out}@keyframes bookFlash{from{background:#e7ad49a8;transform:translateY(5px)}}}
+
+/* Illustrated technique cards and touch feedback */
+.scrollArt i{width:59%;height:100%;aspect-ratio:auto;mask-image:linear-gradient(90deg,#000 57%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 57%,transparent 100%)}
+.scrollArt>div{left:38%;filter:drop-shadow(0 2px 3px #050802) drop-shadow(0 0 6px #000)}
+.scrollArt b{background-image:linear-gradient(#fff5c3,#fffde8 38%,#ffc862 85%)}
+@media(prefers-reduced-motion:no-preference){
+ .scrollArt.unroll i{animation:inkStrike .62s ease-out both}
+ @keyframes inkStrike{from{transform:scale(1.17) translateX(-5%);filter:brightness(1.6)}to{transform:scale(1)}}
+}
+.tapGold{position:fixed;pointer-events:none;z-index:20000;width:52px;height:52px;margin:-26px;border:2px solid #fff2b4;border-radius:50%;box-shadow:0 0 9px #ffcb57,inset 0 0 10px #ffce78;background:radial-gradient(#fff2ac88,transparent 70%)}
+.tapGold:before,.tapGold:after{content:'✦';position:absolute;right:-5px;top:-7px;color:#ffed9d;font:18px/1 sans-serif;text-shadow:0 0 6px #ffbe56}
+.tapGold:after{right:auto;top:auto;bottom:0;left:-6px}
+#lobby .lobbyWrap>button{font:600 18px/1.42 system-ui,sans-serif;padding:12px 14px;border-color:#b8d8c254;box-shadow:0 3px 8px #050d0929}
+#lobby small{color:#d9e6db;font:13px/1.55 system-ui,sans-serif;letter-spacing:0}
+#lobby .lobbyWrap>button svg{color:#ffda94}
+#lobby :is(#resumeMe,.hero+#matchMe) :is(svg,small,b){color:#493311}
+#lobby .lobbyWrap>button#shelfMe{background:linear-gradient(110deg,#224851,#16333f);border-color:#77c1cd88}
+#lobby .lobbyWrap>button#albumMe{background:linear-gradient(110deg,#533632,#382424);border-color:#d9997180}
+#lobby .rankCard~button span{font:500 16px/1.45 system-ui,sans-serif}
+#lobby .rankCard~button small{color:#ffe0a5}
+.reader{font-family:system-ui,sans-serif;font-size:16px}
+.reader .volumes button{font-size:16px;line-height:1.5;text-shadow:0 1px 5px #000,0 0 10px #000}
+.reader .full,#codexBook .scrollList button{min-height:48px;line-height:1.45}
+#codexBook .scrollList button[aria-pressed=true]{outline:2px solid #ffdc83;outline-offset:-3px}
+button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}

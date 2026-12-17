@@ -117,3 +117,24 @@
  };
  enter();
 })();
+
+// Play feedback in the current top layer, independent of button replacement.
+document.addEventListener('click',event=>{
+ const key=event.target.closest?.('button');
+ if(!key||key.disabled||key.closest('#board')||!key.animate||!fx.enabled||
+    document.body.classList.contains('plus-reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const rect=key.getBoundingClientRect();
+ if(!rect.width)return;
+ const x=event.detail?event.clientX:rect.left+rect.width/2;
+ const y=event.detail?event.clientY:rect.top+rect.height/2;
+ key.animate([{scale:'1'},{scale:'.965',offset:.27},{scale:'1.012',offset:.75},{scale:'1'}],{duration:210,easing:'ease-out'});
+ requestAnimationFrame(()=>{
+  const layer=Array.from(document.querySelectorAll('dialog[open]')).find(d=>d.contains(document.activeElement))||document.body;
+  const ring=document.createElement('span');
+  ring.className='tapGold';ring.setAttribute('aria-hidden','true');
+  ring.style.left=x+'px';ring.style.top=y+'px';
+  layer.append(ring);
+  ring.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(' + [.74,1,1.32][fx.level]+')',opacity:0}],{duration:370,easing:'ease-out'});
+  setTimeout(()=>ring.remove(),400);
+ });
+},true);
