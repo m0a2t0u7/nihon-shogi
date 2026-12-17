@@ -638,8 +638,28 @@ function showLibrary(){archiveCurrent();const entries=archive;modal('棋譜・�
  document.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{try{openSavedGame(ShogiSession.restore(entries[+b.dataset.saved]))}catch(err){toast(err.message)}})
 }
 function openSavedGame(g){document.dispatchEvent(new Event('shogi-record-opened'));stopAI();stopAutoplay();if(!pausedGame)pausedGame=game;game=g;review=g.moves.length;lesson=null;selected=null;analysisResult=null;hintLine=null;hintMarks=[];flipped=g.mode==='ai'&&g.human===-1;$('modal').close();render()}
-function stopAutoplay(){if(autoplay){clearInterval(autoplay);autoplay=null}if($('autoReplay')){$('autoReplay').textContent='▶ 自動再生';$('autoReplay').setAttribute('aria-pressed','false')}}
-function startAutoplay(){if(autoplay){stopAutoplay();return}const count=lesson?lesson.moves.length:game.moves.length;if(!count)return;const i=lesson?lesson.index:review??count;if(i>=count)navigate(0);autoplay=setInterval(()=>{const idx=lesson?lesson.index:review??0,max=lesson?lesson.moves.length:game.moves.length;if(idx>=max){stopAutoplay();return}navigate(idx+1);if(idx+1===max)stopAutoplay()},1000);renderStudio()}
+function stopAutoplay(){if($('demoPlay'))$('demoPlay').textContent=lesson&&lesson.index===lesson.moves.length?'再度再生':'再生';if(autoplay){clearInterval(autoplay);autoplay=null}if($('autoReplay')){$('autoReplay').textContent='▶ 自動再生';$('autoReplay').setAttribute('aria-pressed','false')}}
+function startAutoplay(){
+ if(autoplay){stopAutoplay();return}
+ const count=lesson?lesson.moves.length:game.moves.length;
+ if(!count||lesson?.kind==='puzzle')return;
+ if((lesson?lesson.index:review??count)>=count)navigate(0);
+ const step=()=>{
+  const idx=lesson?lesson.index:review??0;
+  if(idx>=count){stopAutoplay();return}
+  if(lesson?.demo)playSound(lesson.states[idx].b[lesson.moves[idx].to]?'take':'move');
+  navigate(idx+1);
+  if(idx+1===count){
+   stopAutoplay();
+   if(lesson?.demo&&Scroll.lookup.has(lesson.title)){
+    cutin(lesson.title,false,document.body.classList.contains('plus-reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches);
+    if(sound&&fx.voice)Voices.say(lesson.title)
+   }
+  }
+ };
+ autoplay=setInterval(step,lesson?.demo?1150:1000);
+ if(lesson?.demo)step();else renderStudio();
+}
 function updateThinking(){if(!$('thinking'))return;$('thinking').hidden=!busy;if(busy){$('thinkingText').textContent=thinkingProgress?`候補を比較しています… ${Math.max(1,Math.round(thinkingProgress.elapsed/1000))}秒`:'候補を比較しています…';$('stopThinking').textContent=thinkingKind==='move'?'一時停止':'中止'}}
 function scoreLabel(score,turn){if(Math.abs(score)>80000)return score>0?'詰みを読む':'詰まされる可能性';const v=score*turn;return Math.abs(v)<80?'ほぼ互角':`${v>0?'先手':'後手'}寄り ${Math.abs(v)}`}
 function analyzePosition(){if(busy||lesson)return;if(!game.result){game.unrated=true;save()}const origin=E.clone(display());analysisResult=null;analysisSource=origin;askEngine(origin,{ms:2200,depth:6,level:9},true,r=>{analysisResult=r;analysisSource=origin;hintLine=null;hintMarks=[]});thinkingKind='analysis';updateThinking()}
@@ -653,7 +673,7 @@ function renderStudio(){
  $('returnGame').textContent=lesson?.analysisOrigin?'分析した局面に戻る':pausedGame?'進行中の対局に戻る':'対局に戻る';
  $('analysisPanel').hidden=!analysisResult;if(analysisResult){const r=analysisResult,origin=analysisSource;$('analysisPanel').innerHTML=`<div class="analysisheading"><strong>${r.depth?scoreLabel(r.score,origin.turn):'時間内に読み切れませんでした'}</strong><span>AIの目安</span></div><p class="muted">${r.depth?'数値は先手・後手の有利さの目安です（歩1枚≒100）。確定した勝敗ではありません。':'「AIの考える時間」を長くして試してください。'}</p>${(r.candidates||[]).map((c,i)=>`<button class="candidate" data-line="${i}"><span>${i===0?'有力候補':'別案 '+i}</span><strong>${notation(origin,c.move)}</strong><small>${c.score>80000?'詰み':i===0?'読み筋を見る':`差 ${Math.max(0,r.candidates[0].score-c.score)}`}</small></button>`).join('')}`;document.querySelectorAll('[data-line]').forEach(b=>b.onclick=()=>showVariation(r.candidates[+b.dataset.line]))}
  const context=$('boardContext');context.hidden=!lesson&&review===null&&!focusMode&&!engineError;
- if(lesson){context.innerHTML=inPuzzle?`<span>${lesson.solved?'✓ クリア':`${lesson.depth}手詰め · 残り${lesson.depth-lesson.index}手`}</span><button id="lessonHelp" ${lesson.solved?'disabled':''}>${lesson.hintShown?'一手を見る':'ヒント'}</button><button id="nextProblem">次の問題 →</button>`:`<button id="lessonPrev" ${lesson.index===0?'disabled':''}>‹ 前へ</button><span>${lesson.index} / ${lesson.moves.length}手</span><button id="lessonNext" ${lesson.index===lesson.moves.length?'disabled':''}>次へ ›</button>`;if(inPuzzle){$('lessonHelp').onclick=puzzleHint;$('nextProblem').onclick=()=>Plus.nextPuzzle()}else{$('lessonPrev').onclick=()=>{stopAutoplay();navigate(lesson.index-1)};$('lessonNext').onclick=()=>{stopAutoplay();navigate(lesson.index+1)}}}
+ if(lesson){context.innerHTML=inPuzzle?`<span>${lesson.solved?'✓ クリア':`${lesson.depth}手詰め · 残り${lesson.depth-lesson.index}手`}</span><button id="lessonHelp" ${lesson.solved?'disabled':''}>${lesson.hintShown?'一手を見る':'ヒント'}</button><button id="nextProblem">次の問題 →</button>`:`<button id="lessonPrev" ${lesson.index===0?'disabled':''}>‹ 前</button><span>${lesson.index}/${lesson.moves.length}手</span><button id="demoPlay">${autoplay?"停止":lesson.index===lesson.moves.length?"再度再生":"再生"}</button><button id="lessonNext" ${lesson.index===lesson.moves.length?'disabled':''}>次 ›</button>`;if(inPuzzle){$('lessonHelp').onclick=puzzleHint;$('nextProblem').onclick=()=>Plus.nextPuzzle()}else{$('demoPlay').onclick=startAutoplay;$('lessonPrev').onclick=()=>{stopAutoplay();navigate(lesson.index-1)};$('lessonNext').onclick=()=>{stopAutoplay();navigate(lesson.index+1)}}}
  else if(review!==null){context.innerHTML='<span>棋譜の振り返り中</span><button id="boardReturn">対局に戻る</button>';$('boardReturn').onclick=returnGame}
  else if(engineError){context.innerHTML='<span>AIを一時停止しています</span><button id="boardRetry">再開</button>';$('boardRetry').onclick=()=>{engineError=false;render();maybeAI()}}
  else if(focusMode){context.innerHTML=`<button id="focusHint" ${!playable()?'disabled':''}>✦ ヒント</button><button id="focusUndo" ${$('undo').disabled?'disabled':''}>↶ 待った</button><button id="focusExit">通常表示に戻る</button>`;$('focusHint').onclick=()=>$('hint').click();$('focusUndo').onclick=()=>$('undo').click();$('focusExit').onclick=()=>setFocus(false)}

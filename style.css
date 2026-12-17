@@ -223,3 +223,8 @@ html{height:auto;scroll-padding-top:58px}body{height:auto;min-height:100dvh;disp
   .room .table,body.focus-mode .room .table{grid-template-rows:54px minmax(0,1fr) 54px}
   .room .table .boardframe{width:min(100%,calc((100cqh - 122px) / 1.06))!important}
 }
+
+@media(max-width:760px){
+ #boardContext:has(#demoPlay) button{min-width:42px;padding:0 5px;font-size:12px}
+ #boardContext:has(#demoPlay) span{font-size:12px;flex:none}
+}

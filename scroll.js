@@ -304,7 +304,21 @@ function collect(before,s,m,event){
  const row=lookup.get(best);
  return {name:best,cells:hits.get(best),cue:event.cue==='mate'?'mate':event.cue==='check'?'check':row.group===0?'castle':''};
 }
-const portraits=[9,0,19,28,26,25,23,12,2,1,3,24,10,11,6,4,8,20,7,13,15,21,27,30,18,17,32,16,31,5,33,22,14,29,34,35];
+// Themes are keyed by meaning. Negative values reference the original ink atlas.
+const motifs=[
+ [/銀冠/,1],[/カニ/,3],[/アヒル/,15],[/地下鉄/,17],[/風車/,18],[/雀刺し/,14],[/鬼殺し/,16],
+ [/叩き/,13],[/田楽刺し|串カツ|香車の打ち込み|成香/,11],[/十字飛車/,12],
+ [/両取り|両王手|ふんどし|割り打ち/,10],[/千日手/,21],[/投了/,22],[/入玉|冒険王/,20],[/宣言勝ち/,24],
+ [/角交換|飛車角交換|角換わり$|相掛かり|相振り|合わせの歩|歩交換/,19],
+ [/穴熊/,-10],[/天守閣|矢倉|ミレニアム/,2],[/美濃/,-20],[/雁木|囲い|無双|ビッグ４|金開き|中住まい/,4],
+ [/退避|早逃げ|右玉/,-5],[/合駒|合い|受け|守り|自陣|底歩|王手駒の捕獲/,23],
+ [/銀/,0],[/桂|馬作り/,8],[/龍/,-13],[/角|鳥刺し|嬉野/,7],[/歩|と金|端攻め/,9],
+ [/中飛車|右四間|飛車の打ち込み/,5],[/飛車|石田|藤井/,6],[/金/,-1],[/開き王手|必至|捕獲|パックマン/,-9]
+];
+function artFor(item){
+ const hit=motifs.find(([re])=>re.test(item.name));
+ return hit?hit[1]:[4,5,6,19,0,23,24][item.group]
+}
 function paint(el,i){
  el.style.backgroundImage='url("assets/ink.webp")';
  el.style.backgroundSize='600% 600%';
@@ -314,9 +328,9 @@ function banner(item){
  const el=document.createElement('div');
  el.className='scrollArt';if(item.group===0)el.classList.add('fortP');el.dataset.r=item.r;
  el.innerHTML='<i></i><div><small>'+ranks[item.r]+'　·　'+groups[item.group]+(item.group===0?' 完成':'')+'</small><b>'+item.name+'</b></div>';
- const themes={龍:12,竜:12,虎:8,馬:32,桂:33,鬼:14,穴熊:9,矢倉:26,王:0,銀冠:5,飛車:18,角:20,美濃:19,雁木:29,金:10,勝ち:13,入玉:27,千日手:25};
- const motif=Object.keys(themes).find(key=>item.name.includes(key));
- paint(el.firstChild,motif?themes[motif]:portraits[item.id%36]);
+ const id=artFor(item);
+ if(id<0)paint(el.firstChild,-id-1);
+ else Object.assign(el.firstChild.style,{backgroundImage:'url("assets/tactics.webp")',backgroundSize:'505% 505%',backgroundPosition:((id%5*101+0.5)/405*100)+'% '+((Math.floor(id/5)*101+0.5)/405*100)+'%'});
  el.style.setProperty('--accent',['#77432b','#27516d','#184d47','#592553','#7e2524','#25404b','#714d1b'][item.group]);
  el.lastChild.lastChild.style.fontSize=Math.min(13,59/item.name.length)+'cqw';
  return el;

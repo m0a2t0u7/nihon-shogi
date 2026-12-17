@@ -358,6 +358,19 @@ for(const [a,b,c] of puzzleDefs.slice()){
  }
 }
 apply();
+const attacks={"向かい飛車": ["角を上げて飛車を向かい合わせる", ["7776", "3334", "6766", "8384", "8877", "8485", "2888", "7162", "7968", "5142", "6867", "4232", "5948", "6152", "4838", "5354", "8786", "8586", "7786"]], "棒銀": ["飛車の前に銀を出し、歩を交換して進む", ["2726", "8384", "2625", "8485", "3938", "3334", "3827", "2233", "2726", "3132", "7776", "4344", "2524", "2324", "2625", "5142", "2524"]], "早繰り銀": ["銀を斜めに進めて３筋をこじ開ける", ["2726", "8384", "7776", "3334", "3736", "4344", "3938", "3132", "3837", "3243", "3746", "5142", "3635", "3435", "4635"]], "腰掛け銀": ["銀を５六に据え、４筋の歩交換を支える", ["7776", "3334", "2726", "4344", "4746", "8384", "3948", "7162", "4847", "5142", "4756", "4232", "4645", "4445", "5645"]], "袖飛車": ["飛車を３筋に回し、歩を交換して浮く", ["7776", "3334", "6766", "8384", "3736", "7162", "2838", "5142", "5948", "4232", "3635", "3435", "3835"]], "右四間飛車": ["飛車と銀を重ねて４筋を突破する", ["7776", "3334", "4746", "4344", "3948", "3132", "4847", "3243", "4756", "5142", "2848", "4232", "4645", "4445", "5645", "5354", "4544"]], "石田流": ["浮き飛車と角・桂を７筋に集める", ["7776", "3334", "7675", "4344", "2878", "8384", "7876", "8485", "9796", "5142", "8897", "4232", "8977", "6152", "5948", "7162", "4838", "5354", "3828", "9394", "7574", "7374", "7674"]], "ゴキゲン中飛車": ["５筋の位を取り、銀を繰り出す", ["5756", "3334", "2858", "8384", "7776", "4344", "5655", "5142", "3948", "4232", "4857", "7162", "5756", "6152", "5645", "5354", "5554"]], "嬉野流": ["引き角の斜線を生かして銀を進める", ["7968", "3334", "8879", "8384", "5756", "5142", "6857", "4232", "5746", "4344", "3736", "7162", "3635", "3435", "4635"]], "早石田": ["７筋の歩を伸ばし、飛車を浮いて交換する", ["7776", "3334", "7675", "8384", "2878", "8485", "7574", "7374", "7874", "7162", "7476", "5142", "9796", "4232", "8897"]], "地下鉄飛車": ["下段を通って１筋へ。香と飛車を重ねる", ["1716", "3334", "1615", "1314", "1918", "8384", "3736", "8485", "2937", "5142", "2829", "4232", "2919", "7162", "1514", "1114", "1814"]], "四間飛車": ["角道を閉じて飛車と銀で６筋を攻める", ["7776", "3334", "6766", "8384", "2868", "8485", "8877", "7162", "7978", "5142", "7867", "4232", "5948", "6364", "4838", "6152", "6756", "9394", "6665", "6465", "6865"]], "三間飛車": ["７筋に回った飛車で歩を取り返す", ["7776", "3334", "6766", "8384", "2878", "8485", "8877", "7162", "7968", "5142", "6867", "4232", "7675", "6152", "7788", "9394", "7574", "7374", "7874"]], "中飛車": ["中央に飛車と銀を集めて歩を交換する", ["5756", "3334", "2858", "8384", "7968", "5142", "6857", "4232", "5746", "7162", "5655", "5354", "5554", "6152", "4655"]], "原始棒銀": ["端から銀をぶつけ、２筋の飛車を通す", ["2726", "8384", "2625", "8485", "3938", "3334", "3827", "2233", "2726", "7162", "2615", "5142", "1716", "4232", "1524", "2324", "2524", "3324", "2824"]]};
+function example(i){
+ const [title,seq,tip]=castleDefs[i];
+ if(!attacks[title])return {...castle(title,seq,tip),demo:true};
+ const [aim,line]=attacks[title],states=[E.initial()],moves=[],notes=[aim];
+ for(const token of line){
+  const s=states.at(-1),m=E.legal(s).find(v=>v.from===sq(token.slice(0,2))&&v.to===sq(token.slice(2))&&!v.promote);
+  if(!m)throw Error(title+' '+token);
+  moves.push(m);states.push(E.apply(s,m));
+  notes.push((s.turn===1?'▲':'△')+notation(s,m)+'　'+aim);
+ }
+ return {kind:'castle',demo:true,title,states,moves,index:0,notes};
+}
 function studyHub(){
  const section=(label,body)=>'<details><summary style="padding:14px 4px;color:inherit;cursor:pointer">'+label+'</summary><div class="choicegrid">'+body+'</div></details>';
  const catalog=[1,3,5].map(d=>{
@@ -370,7 +383,7 @@ function studyHub(){
  modal('将棋を学ぶ',btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+'<h3>お手本で覚える</h3>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3>詰将棋　全'+puzzleDefs.length+'問</h3>'+catalog);
  $('modalBody').scrollTop=0;
  bind('techQuiz',quizMenu);
- document.querySelectorAll('[data-castle]').forEach(b=>b.onclick=()=>{stopAI();lesson=castle(...castleDefs[+b.dataset.castle]);selected=null;hintLine=null;hintMarks=[];flipped=false;close();render()});
+ document.querySelectorAll('[data-castle]').forEach(b=>b.onclick=()=>{stopAutoplay();stopAI();coach=null;lesson=example(+b.dataset.castle);selected=null;hintLine=null;hintMarks=[];flipped=false;close();render();startAutoplay()});
  document.querySelectorAll('[data-puzzle]').forEach(b=>b.onclick=()=>openPuzzle(+b.dataset.puzzle));
 }
 function quizMenu(){
@@ -424,5 +437,5 @@ function nextPuzzle(){
  if((puzzleDefs[ix][4]?.length||1)===lesson.depth)return openPuzzle(ix)
  }
 }
-return {target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+return {example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
 })();
