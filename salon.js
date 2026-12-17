@@ -106,8 +106,8 @@ const Salon=(()=>{
  }
  let peak=0;
  const needFor=id=>id<52?0:id<64?id-51:collection[id-64]?.need??Infinity;
- const unlocked=id=>Number.isInteger(id)&&id>=0&&needFor(id)<=peak;
- const earned=()=>collection.filter(item=>item.need<=peak).length;
+ const unlocked=id=>Number.isInteger(id)&&id>=0&&(needFor(id)<=peak||window.Plus?.reward(id));
+ const earned=()=>collection.filter((item,i)=>unlocked(i+64)).length;
 
  function unlock(notify=false){
   const old=peak,was=earned();
@@ -222,28 +222,14 @@ const Salon=(()=>{
    body.querySelectorAll('article').forEach((b,i)=>b.firstChild.style.backgroundImage=portraits[i]);
   }else{
    const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
-   const choice=selectedTier??(sid>=64?collection[sid-64].tier:0);
-   const known=tiers.slice();
-   const next=collection.find(x=>x.need>peak);
-   const label=peak?rankName(peak):'未取得';
-   const old=section('墨絵の肖像',28,52)+section('昇級・昇段の証　'+peak+'/12',52,64)+section('和の英雄と妖',20,28)+section('どうぶつ',0,20);
-   body.innerHTML='<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>最高 '+label+'</span></div>'+
-    '<p>'+(next?'次は'+rankName(next.need)+'で'+collection.filter(x=>x.need===next.need).length+'種解放。':'新作をすべて獲得。')+'棋力推定の対象になるAI対局で昇級・昇段。降級しても残ります。</p>'+
-    '<label class="awardPick">シリーズ<select aria-label="シリーズ">'+[...known,'従来の64種'].map((t,i)=>{
-      const items=collection.filter(x=>x.tier===i);
-      return '<option value="'+i+'" '+(choice===i?'selected':'')+'>'+t+(items.length?'　'+items.filter(x=>x.need<=peak).length+'/'+items.length:'')+'</option>';
-    }).join('')+'</select></label>'+
-    (choice===known.length?old:'<div class="faces rewards">'+collection.map(({tier,need,label},n)=>{
-      if(tier!==choice)return '';
-      const id=n+64;
-      return '<button data-face="'+id+'" aria-label="'+label+' '+(unlocked(id)?'解放済み':'未解放 ')+(need?rankName(need):'初期')+'" aria-pressed="'+(sid===id)+'"><i></i><b>'+label.slice(-3)+'</b></button>';
-    }).join('')+'</div>');
-   body.querySelector('select').onchange=e=>open(tab,sid,+e.target.value);
+   body.innerHTML='<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
+    tiers.map((t,k)=>'<h3>'+t+'</h3><div class="faces rewards">'+collection.map(({tier,label},n)=>tier!==k?'':'<button data-face="'+(64+n)+'" aria-pressed="'+(sid===64+n)+'"><i></i><b>'+label.slice(-3)+'</b></button>').join('')+'</div>').join('')+
+    section('従来の肖像',0,64);
    body.querySelectorAll('[data-face]').forEach(b=>{
     const i=+b.dataset.face;
     face(b.firstChild,i);
     b.disabled=!unlocked(i);
-    if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i)):'初期')+'</small>');
+    if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<136?' または学び'+(i-99)+'件':''):'初期')+'</small>');
     b.onclick=()=>{
      if(!unlocked(i))return;
      if(tab==='other')other=i;else mine=i;
@@ -271,5 +257,5 @@ const Salon=(()=>{
   card.firstChild.style.backgroundImage=portraits[level-1];
   card.lastChild.innerHTML='<b>'+cast[level-1][0]+'</b><br>「'+cast[level-1][4]+'」';
  }
- return {init,apply,faces,opponent,unlock}
+ return {init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalName:i=>cast[i][0]}
 })();

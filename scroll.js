@@ -297,7 +297,7 @@ function collect(before,s,m,event){
  const end=game.result?.reason||'';
  if(end.includes('連続王手'))hits.set('連続王手の千日手',[]);
  else if(end.includes('同じ盤面'))hits.set('千日手',[]);
- if(hits.size)earn([...hits.keys()]);
+ if(hits.size&&(game.mode==="human"||before.turn===game.human))earn([...hits.keys()]);
  const priority=n=>n==='詰み'?100:n.includes('千日手')?99:n==='王手飛車取り'?95:n==='両王手'?94:n==='開き王手'?93:n==='王手'?92:lookup.get(n).r*10+Math.min(8,hits.get(n).length);
  const best=[...hits.keys()].filter(n=>lookup.has(n)).sort((a,b)=>priority(b)-priority(a))[0];
  if(!best)return event;
@@ -312,8 +312,8 @@ function paint(el,i){
 }
 function banner(item){
  const el=document.createElement('div');
- el.className='scrollArt';el.dataset.r=item.r;
- el.innerHTML='<i></i><div><small>'+ranks[item.r]+'　·　'+groups[item.group]+'</small><b>'+item.name+'</b></div>';
+ el.className='scrollArt';if(item.group===0)el.classList.add('fortP');el.dataset.r=item.r;
+ el.innerHTML='<i></i><div><small>'+ranks[item.r]+'　·　'+groups[item.group]+(item.group===0?' 完成':'')+'</small><b>'+item.name+'</b></div>';
  const themes={龍:12,竜:12,虎:8,馬:32,桂:33,鬼:14,穴熊:9,矢倉:26,王:0,銀冠:5,飛車:18,角:20,美濃:19,雁木:29,金:10,勝ち:13,入玉:27,千日手:25};
  const motif=Object.keys(themes).find(key=>item.name.includes(key));
  paint(el.firstChild,motif?themes[motif]:portraits[item.id%36]);
@@ -326,7 +326,7 @@ function play(item,host,stay=false){
  host.querySelector('.scrollArt')?.remove();
  const el=banner(item);
  host.append(el);
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ if(!document.body.classList.contains('plus-reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   el.classList.add('unroll');
   if(item.r>=2&&fx.level>0)burst(el,'take',fx.level,130);
  }
@@ -341,7 +341,7 @@ function threat(s,m){
   w.onmessage=e=>{
    w.terminate();
    if(e.data&&game.state===s&&!game.result&&review===null&&!lesson&&!game.practice){
-    earn(['必至']);if(display()===s)Voices.say('必至');
+    if(game.mode==='human'||s.turn!==game.human)earn(['必至']);if(display()===s)Voices.say('必至');
     if(fx.enabled&&fx.cutin&&display()===s)play(lookup.get('必至'),$('board').parentElement);
    }
   };

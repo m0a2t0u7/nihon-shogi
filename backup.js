@@ -1,6 +1,6 @@
 // Loaded only when the player opens the backup panel. No account or server.
 const prefix='nihon-shogi-', limit=2*1024*1024;
-const structured=['game','archive','stats','learning','ladder','fx','scroll-v1'];
+const structured=['game','archive','stats','learning','ladder','fx','scroll-v1','extra'];
 const keys=[...structured,'mine','other','best-rank','sound','confirm','piece-style','theme'];
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -58,6 +58,7 @@ async function unpack(file){
  requireValid(Array.isArray(d.ladder)&&d.ladder.length<=30&&d.ladder.every(r=>integer(r?.level)&&Shogi.ladder[r.level-1]&&[0,.5,1].includes(r.score)));
  requireValid(object(d.stats)&&Object.entries(d.stats).every(([k,v])=>/^\d{1,2}$/.test(k)&&object(v)&&[v.win,v.lose,v.draw].every(integer)));
  requireValid(object(d.learning)&&Object.values(d.learning).every(v=>v===true));
+ if(d.extra!==undefined)requireValid(object(d.extra)&&JSON.stringify(d.extra).length<300000);
  const book=d['scroll-v1']??{};
  requireValid(object(book)&&Object.values(book).every(v=>object(v)&&[v.first,v.last,v.count].every(integer)));
  requireValid(object(d.fx)&&[d.fx.volume,d.fx.voiceVolume,d.fx.level].every(n=>integer(n)&&n<=100)&&d.fx.level<=2&&[d.fx.enabled,d.fx.cutin,d.fx.voice].every(v=>typeof v==='boolean'));
