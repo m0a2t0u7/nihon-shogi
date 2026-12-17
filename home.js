@@ -53,9 +53,9 @@
    '<div class="hero"><small>NIHON SHOGI</small><h1>日本将棋</h1><span>一手を、愉しむ。</span></div>'+
    (resume?row('resumeMe','対局を続ける',summary+' ・ '+label,'resume'):'')+
    row('matchMe',resume?'新しい対局':'対局する','AI 12段階 ・ ふたり対局','match')+
-   row('studyMe','学ぶ','囲いのお手本 ・ 1手詰め','study')+
+   row('studyMe','学ぶ','詰将棋 ・ 戦法 ・ 受け方','study')+
    row('albumMe','演出図鑑','技とボイスを楽しむ','album')+
-   row('storyMe','物語対局','十二人の棋士に挑む','match')+row('pageMe','マイページ','アイコン ・ 設定 ・ バックアップ','profile'))+'</div>';
+   row('storyMe','物語対局','全3章 ・ 36局','match')+row('pageMe','マイページ','アイコン ・ 設定 ・ バックアップ','profile'))+'</div>';
   if(Plus.kids()){
    const words={matchMe:'たいきょく',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'ものがたり',pageMe:'じぶんのページ',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id))$(id).querySelector('span').firstChild.textContent=t;

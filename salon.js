@@ -229,7 +229,7 @@ const Salon=(()=>{
     const i=+b.dataset.face;
     face(b.firstChild,i);
     b.disabled=!unlocked(i);
-    if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<136?' または学び'+(i-99)+'件':''):'初期')+'</small>');
+    if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
     b.onclick=()=>{
      if(!unlocked(i))return;
      if(tab==='other')other=i;else mine=i;
