@@ -234,7 +234,7 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 @media(min-width:1100px){
  main{max-width:1510px;padding-inline:22px}
  .workspace{grid-template-columns:minmax(0,1fr) clamp(320px,26vw,410px)}
- .room .table,body.focus-mode .room .table{display:grid;max-width:1060px;grid-template-columns:minmax(130px,1fr) minmax(0,clamp(440px,calc(100dvh - 254px),740px)) minmax(130px,1fr);grid-template-rows:auto 1fr auto;gap:6px 10px}
+ .room .table,body.focus-mode .room .table{display:grid;max-width:1060px;grid-template-columns:minmax(130px,1fr) minmax(0,clamp(385px,calc(94dvh - 258px),740px)) minmax(130px,1fr);grid-template-rows:auto 1fr auto;gap:6px 10px}
  .room .table .boardframe{grid-area:1/2/4/3}
  .room .table .player:not(.bottom){grid-area:1/1}
  .room .table .player.bottom{grid-area:3/3}
