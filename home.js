@@ -40,7 +40,45 @@
   const art=icon?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[icon]+'"/></svg>':'';
   return '<button id="'+id+'">'+art+'<span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span><b aria-hidden="true">›</b></button>';
  }
- const artNames=['月下の一手','紅葉の間','富士の夜明け'];
+ const artNames=['月下の一手','紅葉の間','富士の夜明け',
+ ...'春の対局 竹林の静寂 紅葉の京都 雪の城 月夜の棋士 黄金の龍 金屏風と双鶴 星空の対局 瀬戸内の夏 雨の京都 夏祭り 藤の庭園 荒波と王将 名人の書斎 蛍の夕べ 鳳凰 王将の風格 紺碧の王金銀 と金 盤上の攻防 蒔絵の駒箱 宿命の対決 黄金の王将 トイ将棋 飛車の一閃 和紙と桜 ドット王将 ジュエル 和風ポップ にゃんこ棋士'.split(' '),
+ ...Scroll.rows.map(r=>r.name)];
+ const category=i=>i<3?0:i<19?1:i<26?2:i<33?3:4+Scroll.rows[i-33].group;
+ function decorate(node,i){
+  if(i<3)return;
+  node.classList.add('illustrated');
+  if(i<33){
+   const t=i-3;
+   node.style.backgroundImage='url(assets/views'+Math.floor(t/5)+'.webp)';
+   node.style.backgroundPosition='center '+(t%5*25)+'%';
+   node.style.backgroundSize='100% 500%';
+  }else{
+   const art=Scroll.banner(Scroll.rows[i-33]).firstChild;
+   node.append(art);
+  }
+  const title=document.createElement('b');title.textContent='日本将棋';node.append(title);
+ }
+ function backgroundMenu(){
+  const current=Plus.training().theme;
+  const groups=['定番','風景・幻想','駒','ポップ',...Scroll.groups.map(n=>'絵巻・'+n)];
+  modal('ホームの背景','<label for="artGroup">全'+artNames.length+'枚　背景の種類</label><select id="artGroup">'+groups.map((g,i)=>'<option value="'+i+'">'+g+'（'+artNames.filter((_,j)=>category(j)===i).length+'枚）</option>').join('')+'</select><div id="artGrid"></div>');
+  const group=$('artGroup'),grid=$('artGrid');
+  group.value=String(category(current));
+  group.onchange=()=>{
+   grid.innerHTML='';
+   artNames.forEach((name,i)=>{
+    if(category(i)!==+group.value)return;
+    const b=document.createElement('button');b.id='artPick'+i;b.className='artPick';
+    b.setAttribute('aria-pressed',String(i===current));
+    b.innerHTML='<div class="dawn art'+i+'"></div>'+ (i===current?'✓ ':'')+name;
+    decorate(b.firstChild,i);
+    b.onclick=()=>{Plus.setArt(i);$('modal').close();draw(false)};
+    grid.append(b);
+   });
+   $('modal').scrollTop=0;
+  };
+  group.onchange();
+ }
  const icon=(k)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
  Object.assign(icons,{
   home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
@@ -86,6 +124,7 @@
   Salon.portrait($('personal').firstChild);
   if(mine)$('personal').setAttribute('aria-label',Plus.name()+'、'+standing(ranked)+'、アイコンを変更');
   home.scrollTop=scroll;
+  if(!mine)decorate(home.querySelector('.dawn'),Plus.training().theme);
   const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
   const click=id=>()=>$(id).click();
   bind('personal',mine?Salon.myIcon:()=>draw(true));
@@ -99,10 +138,7 @@
    if(!last)return showLibrary();
    try{openSavedGame(ShogiSession.restore(last))}catch{showLibrary()}
   });
-  bind('artMe',()=>{
-   modal('ホームの背景',artNames.map((name,i)=>'<button class="artPick" id="artPick'+i+'" aria-pressed="'+(Plus.training().theme===i)+'"><div class="dawn art'+i+'"></div>'+name+'</button>').join(''));
-   artNames.forEach((_,i)=>bind('artPick'+i,()=>{Plus.setArt(i);$('modal').close();draw(false)}))
-  });
+  bind('artMe',backgroundMenu);
   bind('pageMe',()=>draw(true));
   bind('navSide',mine?()=>draw(false):showLibrary);
   bind('resumeMe',()=>{

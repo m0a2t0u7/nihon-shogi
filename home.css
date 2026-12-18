@@ -196,3 +196,11 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 .rankRoad b,.statstable .nextGrade td{color:#ffdf98}
 .rankRoad progress{width:100%;height:10px;accent-color:#ebbc65}
 .rankHistory table.statstable td{font-size:12px;padding:9px 1px}
+
+#lobby .dawn.illustrated,.artPick .dawn.illustrated{background-color:#081729;background-image:none;container-type:inline-size}
+.illustrated>i{display:block;position:absolute;inset:0 0 0 auto;width:70%;mask-image:linear-gradient(to right,transparent,#000 27%)}
+.dawn.illustrated:after{background:linear-gradient(90deg,#03101eee,transparent 60%),linear-gradient(transparent 92%,#0b2622)}
+.dawn.illustrated>b{position:absolute;z-index:2;top:50%;left:4%;transform:translateY(-50%);font:900 10cqw/1 var(--serif);color:#ffdf91;text-shadow:0 2px 4px #100800,0 0 12px #261100}
+#artGroup{position:sticky;top:0;z-index:4}
+#artGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:12px}
+#artGrid .artPick{margin:0 auto}
