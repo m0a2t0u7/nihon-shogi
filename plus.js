@@ -457,7 +457,7 @@ function attempt(ok){
  store();
 }
 function drill(mode='today',skip=-1){
- const t=todaySet(),pool=mode==='retry'?mistakes():t.left;
+ const t=todaySet(),pool=mode==='repeat'?t.list:mode==='retry'?mistakes():t.left;
  const idx=pool.find(i=>i!==skip)??pool[0]??t.list[0];
  if(home())document.dispatchEvent(new Event('shogi-record-opened'));
  openPuzzle(idx);lesson.drill=mode;render();
@@ -470,6 +470,11 @@ function training(){
 function setArt(n){if([0,1,2].includes(n)){data.homeArt=n;store()}}
 
 function nextPuzzle(){
+ if(lesson.drill==='repeat'){
+  const list=todaySet().list,idx=list.indexOf(lesson.problemIndex);
+  if(idx<0||idx===list.length-1)return document.querySelector('.brand').click();
+  openPuzzle(list[idx+1]);lesson.drill='repeat';render();return
+ }
  if(lesson.drill){
   const pending=lesson.drill==='retry'?mistakes():todaySet().left;
   if(!pending.length)return document.querySelector('.brand').click();

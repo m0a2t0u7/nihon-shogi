@@ -164,3 +164,22 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
  #lobby #drillMe{min-height:64px;padding-block:5px}
  .fujiWrap .dawn{width:min(100%,55dvh);margin:auto}
 }
+#lobby.atDawn{bottom:calc(64px + env(safe-area-inset-bottom));scrollbar-width:none}
+#lobby.atDawn::-webkit-scrollbar{display:none}
+#lobby .fujiTop #personal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lobby .fujiTop button:not(#personal){flex:none}
+#lobby .court{padding-bottom:14px}
+#lobby .dawn,.artPick .dawn{background-size:101% 331%;background-position-y:96.7%}
+#lobby .art0,.artPick .art0{background-position-y:.6%}
+#lobby .art1,.artPick .art1{background-position-y:48.5%}
+.paths{display:grid;gap:10px}
+@media(max-height:790px){
+ .paths:has(#storyMe){grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #lobby .paths:has(#storyMe) button{padding:6px;justify-content:center;font-size:15px;gap:6px}
+ #lobby .paths:has(#storyMe) :is(b,small){display:none}
+ #lobby .paths button svg{width:21px}
+}
+@media(max-height:660px){
+ #lobby .court #latestMe small{display:none}
+ #lobby .court{padding-bottom:7px}
+}
