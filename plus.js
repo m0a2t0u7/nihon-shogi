@@ -159,9 +159,14 @@ function menu(){
  if($('lvP')){$('lvP').value=String(E.lv(game.level)-1);bind('switchP',()=>{stopAI();game.level=E.orderIds[+$('lvP').value];game.unrated=true;save();close();render();maybeAI()})}
 }
 $('newGame').onclick=menu;
+ const stages=Array.from({length:36},(_,i)=>({lv:i<12?i+1:i<24?5+Math.floor((i-12)*7/11):7+Math.floor((i-24)*5/11),plan:i<12?0:i<24?[3,8,9,10,11,12,13,2,4,5,20,21][i-12]:[1,7,6,30,31,32,33,34,35,36,37,38][i-24]}));
+function nextStage(){
+ const n=game.prefs?.story;
+ return n&&n<36&&data.story>=n&&game.result?.winner===game.human&&!game.assisted&&!game.usedHelp&&game.moves.length?stages[n]:null;
+}
 function story(){
  const cleared=Number(data.story)||0;
- const stages=Array.from({length:36},(_,i)=>({lv:i<12?i+1:i<24?5+Math.floor((i-12)*7/11):7+Math.floor((i-24)*5/11),plan:i<12?0:i<24?[3,8,9,10,11,12,13,2,4,5,20,21][i-12]:[1,7,6,30,31,32,33,34,35,36,37,38][i-24]}));
+
  const chapters=[['旅立ち','桜の町で十二人の棋士と腕試し。'],['城下の守り','城門を守る棋士たち。囲いが完成する前に攻めるか、弱点を探すか。'],['決戦の峰','山頂の道場へ。相手の得意戦法を受け切ろう。']];
  modal('物語対局　'+cleared+' / 36','<p>ヒント・待ったなしの勝利で次の局へ。相手は指定の序盤を優先します。</p>'+chapters.map(([title,intro],c)=>'<details '+(Math.min(2,Math.floor(cleared/12))===c?'open':'')+'><summary style="padding:15px 0">第'+(c+1)+'章　'+title+'</summary><p>'+intro+'</p>'+stages.slice(c*12,c*12+12).map(({lv,plan},j)=>{
  const n=c*12+j+1;
@@ -574,5 +579,5 @@ function article(item,next){
  $('bookCut').append(Scroll.banner(item));forward(name);bind('deepB',()=>readPage(ref));bind('backList',()=>atlas(group));bind('nextArt',()=>{atlas(group);$('info'+next.id).click()})
 }
 
-return {training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+return {nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
 })();
