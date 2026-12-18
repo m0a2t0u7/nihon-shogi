@@ -113,3 +113,54 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 #codexBook .wearArt{background:#f1d192;color:#342414;font-weight:600;flex:none}
 #codexBook .wearArt:disabled{opacity:1;background:#28342e;color:#ffe2aa}
 @media(max-height:690px){#codexBook[open]{gap:4px;padding:8px}#codexBook .folio{width:min(100%,41dvh)}#codexBook .scrollList{min-height:65px}}
+
+/* 富士の夜明け */
+#lobby:has(.fujiWrap){background:#081c1a}
+.fujiWrap{width:min(100%,540px);margin:auto;min-height:100%;background:radial-gradient(ellipse at 10% 55%,#174537,transparent 72%),#09221f;font-family:system-ui,sans-serif}
+.fujiTop{display:flex;align-items:center;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 15px;background:linear-gradient(120deg,#102a2a,#0a201d);border-bottom:1px solid #b88a49}
+#lobby .fujiTop #personal{flex:1;font-size:17px;font-weight:650;gap:9px}
+#lobby .fujiTop #personal i{width:42px;height:42px;box-shadow:0 0 0 2px #0d1919,0 0 0 3px #c8a56880}
+#lobby .fujiTop small{font-size:12px;letter-spacing:0;color:#f8d597}
+#lobby .fujiTop button:not(#personal){width:45px;justify-content:center;padding:0;color:#ffe3a2}
+.dawn{position:relative;width:100%;aspect-ratio:2.16;background:url(assets/fuji.webp) center 98.4%/101% 324% no-repeat;overflow:hidden;isolation:isolate}
+.dawn.art0{background-position:center .6%}
+.dawn.art1{background-position:center 49.5%}
+.dawn:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 84%,#0b2622 101%),radial-gradient(ellipse at 4% 100%,#102e2c 1%,transparent 10%)}
+.artPick{display:block;width:100%;max-width:440px;margin:8px auto;padding:5px;border:1px solid #79603c;border-radius:12px;line-height:2;color:#ffebbe}
+.artPick[aria-pressed=true]{border-color:#ffda80;background:#503e22}
+.artPick .dawn{border-radius:8px}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.plus-reduce) .fujiWrap:not(.still) .dawn:before{position:absolute;inset:0;content:'';background:radial-gradient(ellipse at 58% 18%,#ffe29766,transparent 32%);animation:dawnLight 6s ease-in-out infinite alternate;mix-blend-mode:screen}
+ @keyframes dawnLight{from{opacity:.06}to{opacity:.85}}
+}
+.court{padding:10px 13px calc(90px + env(safe-area-inset-bottom));display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+#lobby .court button{border:1px solid #cca46299;border-radius:13px;min-height:56px;background:linear-gradient(112deg,#23473f,#10312e);box-shadow:0 4px 9px #02140e66;padding:9px 14px;font:600 16px/1.4 var(--serif);gap:10px}
+#lobby .court>button:first-child{background:radial-gradient(ellipse at 45% 0,#fff0bc,transparent 85%),linear-gradient(125deg,#f1ba5f,#ffe299 50%,#c99142);color:#2d1b0a;border:1px solid #ffe8ac;box-shadow:inset 0 0 0 3px #ad7b342e,0 4px 12px #081916aa;font-size:clamp(21px,5.5vw,26px);justify-content:space-around;text-align:center;min-height:74px}
+#lobby .court>button:first-child b{margin:0;color:#51320d;font-size:30px}
+#lobby .court>button:first-child small{color:#50310f;font-weight:600}
+#lobby .court>button:first-child svg{width:30px;height:30px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#lobby .pair button{padding:6px;justify-content:center;font-size:clamp(16px,4.4vw,21px);background:linear-gradient(135deg,#116761,#0b4849);border-color:#c59b61}
+#lobby .pair button:first-child{background:linear-gradient(135deg,#a13828,#76201d)}
+#lobby .pair svg{color:#ffdb92;width:22px}
+#lobby .court h2{display:flex;align-items:center;gap:10px;font:600 19px var(--serif);letter-spacing:.06em;margin:2px 0 0}
+#lobby .court h2:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#dbb06a,transparent)}
+#lobby .court h2 small{order:2;font-size:13px;color:#ffdb94}
+#lobby #drillMe{background:linear-gradient(115deg,#ffe1ab,#fff4d6 46%,#edd2a2);color:#272017;padding:8px 12px 8px 8px;min-height:76px}
+#drillMe i{flex:none;width:55px;aspect-ratio:1;border-radius:50%;background:url(assets/heroes.webp) 0 66.67%/610% 408%;border:2px solid #b19359}
+#lobby #drillMe span{flex:1}
+#lobby #drillMe small{color:#52412d;white-space:nowrap;font-weight:600}
+#drillMe progress{accent-color:#306134;width:57%;height:12px}
+#drillMe em{font:600 15px var(--serif);color:#fff4cf;background:#23482e;padding:11px 12px;border-radius:9px}
+#lobby .court #retryMe{color:#ffe1ac}
+#lobby .homeDock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(4,1fr);width:min(100%,540px);padding:5px 0 calc(6px + env(safe-area-inset-bottom));background:#0a211e;border-top:1px solid #b59960;box-shadow:0 -6px 14px #03181199;z-index:3}
+#lobby .homeDock button{justify-content:center;flex-direction:column;gap:3px;padding:0;font:600 12px system-ui;color:#fce9c5;min-height:52px}
+#lobby .homeDock #topMe{color:#ffe49a;text-shadow:0 0 10px #f7bb57}
+#lobby .homeDock #topMe svg{fill:#deae53;filter:drop-shadow(0 0 6px #e1ae55)}
+@media(max-height:700px){
+ .court{gap:7px;padding-top:6px}
+ #lobby .court button{min-height:48px;padding-block:6px}
+ #lobby .court>button:first-child{min-height:62px}
+ #lobby #drillMe{min-height:64px;padding-block:5px}
+ .fujiWrap .dawn{width:min(100%,55dvh);margin:auto}
+}

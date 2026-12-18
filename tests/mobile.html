@@ -2,7 +2,7 @@
 <title>日本将棋 | 縦画面の検証</title>
 <style>body{margin:0;background:#101512;color:#fff;text-align:center;font:14px sans-serif}button{min-height:40px;padding:0 10px}iframe{display:block;border:none;margin:auto;max-width:100%}output{display:block;line-height:24px}</style>
 <nav aria-label="表示サイズ"></nav><output></output>
-<iframe title="日本将棋" width="360" height="640" src="../index.html?preview=male17"></iframe>
+<iframe title="日本将棋" width="360" height="640" src="../index.html?preview=fuji260"></iframe>
 <script>
 const frame=document.querySelector('iframe');
 function measure(){
@@ -21,4 +21,5 @@ for(const size of ['360×560','360×640','375×667','390×700','390×844','412×
  const b=document.createElement('button');b.textContent=size;b.onclick=()=>{[frame.width,frame.height]=size.split('×');measure()};document.querySelector('nav').append(b)
 }
 </script></html>
+
 

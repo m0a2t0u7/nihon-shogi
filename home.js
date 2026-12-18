@@ -40,22 +40,43 @@
   const art=icon?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[icon]+'"/></svg>':'';
   return '<button id="'+id+'">'+art+'<span>'+name+(sub?'<small>'+sub+'</small>':'')+'</span><b aria-hidden="true">›</b></button>';
  }
+ const artNames=['月下の一手','紅葉の間','富士の夜明け'];
+ const icon=(k)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+ Object.assign(icons,{
+  home:'M3 11L12 3L21 11V21H15V14H9V21H3Z',
+  record:'M5 3H19V21H5Z M8 8H16 M8 12H16 M8 16H13',
+  mute:'M3 9H7L12 5V19L7 15H3Z M16 10L21 15 M21 10L16 15',
+  audio:'M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q24 12 19 18',
+  settings:'M2 6H6 M10 6H22 M2 18H14 M18 18H22 M8 4A2 2 0 1 0 8.1 4 M16 16A2 2 0 1 0 16.1 16 M2 12H10 M14 12H22 M12 10A2 2 0 1 0 12.1 10'
+ });
+ function front(g,resume,label){
+  const t=Plus.training(),kids=Plus.kids();
+  const menu=(id,k,txt)=>'<button id="'+id+'">'+icon(k)+'<span>'+txt+'</span></button>';
+  const title=resume?(kids?'つづきから':'対局を続ける'):(kids?'たいきょくする':'対局する');
+  const last=archive.find(a=>a.result&&a.moves?.length);
+  return '<div class="fujiTop"><button id="personal"><i></i><span>'+esc(Plus.name())+'<small>'+esc(standing(ranked))+'　AI '+Salon.played()+'局</small></span></button>'+
+   '<button id="quickSound" aria-label="'+(sound?'音をオフにする':'音をオンにする')+'">'+icon(sound?'audio':'mute')+'</button><button id="quickSettings" aria-label="設定">'+icon('settings')+'</button></div>'+
+   '<div class="dawn art'+t.theme+'" role="img" aria-label="日本将棋　'+artNames[t.theme]+'"></div>'+
+   '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI 22段階 ・ ふたり対局','match')+
+   '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'ものがたり':'物語対局'))+menu('studyMe','study',kids?'まなぶ':'学ぶ')+'</div>'+
+   '<h2>'+(kids?'きょうのけいこ':'今日の稽古')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
+   '<button id="drillMe"><i></i><span>'+(t.depth?t.depth+'手詰めに挑戦':'全問達成！もう一度')+'<small><progress max="3" value="'+t.done+'"></progress> '+t.done+' / 3</small></span><em>'+(t.depth?'挑戦':'復習')+'</em></button>'+
+   (t.retry?row('retryMe','間違えた詰将棋　'+t.retry+'問','','resume'):'')+
+   row('latestMe',last?'前の対局を振り返る':'棋譜と戦績を見る',last?last.moves.length+'手 ・ '+esc(last.result.text||'終局'):'','record')+
+   row('shelfMe','将棋の本棚',t.due?'復習 '+t.due+'件':'戦術図鑑 ・ 読了 '+t.books+'/36','study')+
+   (resume?row('storyMe','物語対局','全3章 ・ 36局','match'):'')+
+   '</section><div class="homeDock">'+menu('topMe','home','ホーム')+menu('navSide','record','棋譜')+menu('albumMe','album','図鑑')+menu('pageMe','profile','マイページ')+'</div>';
+ }
  function draw(mine,keep=false){
   const scroll=keep?home.scrollTop:0;
   profile=mine;
   const g=pausedGame||game;
   const resume=(g.practice||started||g.moves.length)&&!g.result;
   const stages=esc($('stageSummary').textContent);
-  const label=g.practice?'局面練習':g.mode==='ai'?'AI Lv.'+E.lv(g.level):'ふたり対局';
+  const label=g.practice?'局面練習':g.mode==='ai'?'AI '+rankName(g.level):'ふたり対局';
   const summary=g.moves.length?g.moves.length+'手目まで':'開始局面';
-  home.innerHTML='<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
-   (mine?'<h1>マイページ</h1>'+rankCard()+Plus.journey()+row('shelfMe','将棋の本棚','読書と復習')+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'一文字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元'):
-   '<div class="hero"><small>NIHON SHOGI</small><h1>日本将棋</h1><span>一手を、愉しむ。</span></div>'+
-   (resume?row('resumeMe','対局を続ける',summary+' ・ '+label,'resume'):'')+
-   row('matchMe',resume?'新しい対局':'対局する','AI 22段階 ・ ふたり対局','match')+
-   row('shelfMe','将棋の本棚','戦術図鑑 ・ 詰めろ ・ 歴史','study')+row('studyMe','学ぶ','詰将棋 ・ 戦法 ・ 受け方','study')+
-   row('albumMe','演出図鑑','技とボイスを楽しむ','album')+
-   row('storyMe','物語対局','全3章 ・ 36局','match')+row('pageMe','マイページ','アイコン ・ 設定 ・ バックアップ','profile'))+'</div>';
+  home.innerHTML=mine?'<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
+   '<h1>マイページ</h1>'+rankCard()+Plus.journey()+row('shelfMe','将棋の本棚','読書と復習')+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('artMe','ホームの背景',artNames[Plus.training().theme])+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'一文字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元')+'</div>':'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
   if(Plus.kids()){
    const words={matchMe:'たいきょく',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'ものがたり',pageMe:'じぶんのページ',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id))$(id).querySelector('span').firstChild.textContent=t;
@@ -66,6 +87,20 @@
   const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
   const click=id=>()=>$(id).click();
   bind('personal',mine?Salon.myIcon:()=>draw(true));
+  bind('quickSound',()=>{$('sound').click();draw(false,true)});
+  bind('quickSettings',()=>draw(true));
+  bind('topMe',()=>draw(false));
+  bind('drillMe',()=>Plus.drill());
+  bind('retryMe',()=>Plus.drill('retry'));
+  bind('latestMe',()=>{
+   const last=archive.find(a=>a.result&&a.moves?.length);
+   if(!last)return showLibrary();
+   try{openSavedGame(ShogiSession.restore(last))}catch{showLibrary()}
+  });
+  bind('artMe',()=>{
+   modal('ホームの背景',artNames.map((name,i)=>'<button class="artPick" id="artPick'+i+'" aria-pressed="'+(Plus.training().theme===i)+'"><div class="dawn art'+i+'"></div>'+name+'</button>').join(''));
+   artNames.forEach((_,i)=>bind('artPick'+i,()=>{Plus.setArt(i);$('modal').close();draw(false)}))
+  });
   bind('pageMe',()=>draw(true));
   bind('navSide',mine?()=>draw(false):showLibrary);
   bind('resumeMe',()=>{
@@ -102,6 +137,7 @@
  brand.onclick=e=>{e.preventDefault();enter()};
  $('compactNav').textContent='ホーム';
  $('compactNav').onclick=enter;
+ $('modal').addEventListener('close',()=>{if(!home.hidden&&!profile)draw(false,true)});
  $('salon').addEventListener('close',()=>{if(!home.hidden)draw(profile,true)});
  document.addEventListener('click',e=>{
   if(e.target.closest('#startGame'))started=true;

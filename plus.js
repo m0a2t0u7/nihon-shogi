@@ -417,7 +417,7 @@ function playLine(m){
  if(!E.check(next)||!E.legal(next).length)return false;
  selected=null;hintMarks=[];
  if(m.from!==match.from||m.to!==match.to||m.drop!==match.drop||m.promote!==match.promote||at+1>=seq.length){
-  toast('この手では指定手数で詰みません。もう一度。');render();return true
+  attempt(false);toast('この手では指定手数で詰みません。もう一度。');render();return true
  }
  const reply=seq[at+1],end=E.apply(next,reply);
  lesson.moves.push(m,reply);lesson.states.push(next,end);lesson.index+=2;lesson.hintShown=false;
@@ -430,7 +430,51 @@ for(const [pieces,hand,line] of bank){
  const depth=line.length;
  puzzleDefs.push([depth+'手詰め・実戦形 '+(++num[depth]),pieces,hand,'逃げ道をふさぎましょう。',line]);
 }
+function todaySet(){
+ const today=day();
+ if(data.practiceDay!==today||!Array.isArray(data.todayWins)){
+  data.practiceDay=today;data.todayWins=[];
+ }
+ const list=[1,3,5].map((depth,j)=>{
+  const pool=puzzleDefs.map((p,i)=>(p[4]?.length||1)===depth?i:-1).filter(i=>i>=0);
+  return pool[Math.floor((today+2-j)/3)%pool.length];
+ });
+ const left=list.filter(i=>!data.todayWins.includes(i));
+ const streak=[today,today-1].includes(data.lastStudy)?Number(data.studyDays)||0:0;
+ return {list,left,streak};
+}
+const mistakes=()=>Array.isArray(data.retry)?data.retry.filter(i=>Number.isInteger(i)&&puzzleDefs[i]):[];
+function attempt(ok){
+ const i=lesson?.problemIndex;
+ if(!Number.isInteger(i)||!puzzleDefs[i])return;
+ const today=day(),session=todaySet();
+ data.retry=mistakes().filter(x=>x!==i);
+ if(!ok)data.retry.unshift(i);
+ else{
+  if(session.left.includes(i))data.todayWins.push(i);
+  if(data.lastStudy!==today){data.studyDays=session.streak+1;data.lastStudy=today}
+ }
+ store();
+}
+function drill(mode='today',skip=-1){
+ const t=todaySet(),pool=mode==='retry'?mistakes():t.left;
+ const idx=pool.find(i=>i!==skip)??pool[0]??t.list[0];
+ if(home())document.dispatchEvent(new Event('shogi-record-opened'));
+ openPuzzle(idx);lesson.drill=mode;render();
+}
+function training(){
+ const t=todaySet(),done=3-t.left.length;
+ return {done,depth:t.left.length?puzzleDefs[t.left[0]][4]?.length||1:0,streak:t.streak,
+ retry:mistakes().length,due:due().length,books:countBook(),theme:[0,1,2].includes(data.homeArt)?data.homeArt:2};
+}
+function setArt(n){if([0,1,2].includes(n)){data.homeArt=n;store()}}
+
 function nextPuzzle(){
+ if(lesson.drill){
+  const pending=lesson.drill==='retry'?mistakes():todaySet().left;
+  if(!pending.length)return document.querySelector('.brand').click();
+  return drill(lesson.drill,lesson.problemIndex)
+ }
  const start=lesson.problemIndex;
  for(let i=1;i<=puzzleDefs.length;i++){
  const ix=(start+i)%puzzleDefs.length;
@@ -525,5 +569,5 @@ function article(item,next){
  $('bookCut').append(Scroll.banner(item));forward(name);bind('deepB',()=>readPage(ref));bind('backList',()=>atlas(group));bind('nextArt',()=>{atlas(group);$('info'+next.id).click()})
 }
 
-return {postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+return {training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
 })();
