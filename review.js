@@ -159,7 +159,7 @@ const RecordReview=(()=>{
      cancel();paint();toast('解析できませんでした。もう一度お試しください。');
    };
    try{
-     const worker=new Worker('review-worker.js?v=2140');
+     const worker=new Worker('review-worker.js?v=2141');
      pending={id,game,ply:review,worker,timer:setTimeout(fail,20000)};
      worker.onerror=worker.onmessageerror=fail;
      worker.onmessage=({data:r})=>{

@@ -76,3 +76,10 @@
 
 .reviewPlays{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .reviewPlays button{flex:1 1 auto;min-height:44px;border:1px solid currentColor;color:inherit;border-radius:12px;padding:8px;background:transparent;white-space:normal}
+
+#playDock .tools.finished{grid-template-columns:2fr 3fr}
+#playDock .tools.finished.withNext{grid-template-columns:1fr 1fr 1.2fr}
+#playDock .tools.finished>button:not(:is(#boardSettings,#boardRematch,#boardAdvance)),
+#playDock .tools>button:is(#boardSettings,#boardRematch,#boardAdvance)[hidden]{display:none}
+#playDock .tools.finished>button{font-size:clamp(12px,3.7vw,16px);white-space:nowrap}
+#playDock .tools.finished:not(.withNext) #boardRematch,#playDock .tools.finished #boardAdvance{background:#efd39c;color:#281f10;font-weight:700}

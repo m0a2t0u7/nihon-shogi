@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.14.0
+name: Publish signed NihonShogi v2.14.1
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "635382c0a3815019b62e8cf973e10678968a2732b2991b24d00c970632c72df8  NihonShogi-v2.14.0.apk" | sha256sum -c -
-          gh release create v2.14.0 NihonShogi-v2.14.0.apk --target "$GITHUB_SHA" --title '日本将棋 v2.14.0' --notes '終局画面から同じ条件で1タップ再戦。物語対局ではクリア後に次の相手へ直接進めます。Android 8以上。既存版を残したままAPKを開いて更新してください。'
+          echo "00205d9aa913e2f98c4e43579731f7b749d3fdb75e64476270472914542b7956  NihonShogi-v2.14.1.apk" | sha256sum -c -
+          gh release create v2.14.1 NihonShogi-v2.14.1.apk --target "$GITHUB_SHA" --title '日本将棋 v2.14.1' --notes '終局画面を閉じた後も、盤面下の「もう一局」で同じ条件の対局を開始できます。物語対局ではクリア後に次の相手へ直接進めます。Android 8以上。既存版を残したままAPKを開いて更新してください。'
