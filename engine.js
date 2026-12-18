@@ -24,19 +24,44 @@ function attacks(b,i,j){
 function check(s,o=s.turn){let k=s.b.indexOf(o*K);if(k<0)return false;for(let i=0;i<81;i++)if(s.b[i]&&side(s.b[i])!==o&&attacks(s.b,i,k))return true;return false}
 function apply(s,m){let n=clone(s),o=s.turn;if(m.from<0){n.h[o][m.drop]--;n.b[m.to]=o*m.drop}else{let t=type(n.b[m.from]),capture=n.b[m.to];if(capture)n.h[o][base(type(capture))]++;n.b[m.from]=0;n.b[m.to]=o*(m.promote?t+8:t)}n.turn=-o;return n}
 const zone=(i,o)=>o===1?row(i)<=2:row(i)>=6;
-function pseudo(s){let a=[],o=s.turn;for(let i=0;i<81;i++){let p=s.b[i];if(!p||side(p)!==o)continue;let t=type(p);for(const to of targets(s.b,i)){if(type(s.b[to])===K)continue;let can=[P,L,N,S,B,R].includes(t)&&(zone(i,o)||zone(to,o)),r=o===1?row(to):8-row(to),must=(t===P||t===L)&&r===0||t===N&&r<=1;if(!must)a.push({from:i,to,promote:false});if(can)a.push({from:i,to,promote:true})}}
+function pseudo(s,tactical=false){let a=[],o=s.turn;for(let i=0;i<81;i++){let p=s.b[i];if(!p||side(p)!==o)continue;let t=type(p);for(const to of targets(s.b,i)){if(type(s.b[to])===K)continue;let can=[P,L,N,S,B,R].includes(t)&&(zone(i,o)||zone(to,o)),r=o===1?row(to):8-row(to),must=(t===P||t===L)&&r===0||t===N&&r<=1;if(!must&&(!tactical||s.b[to]))a.push({from:i,to,promote:false});if(can)a.push({from:i,to,promote:true})}}
+if(tactical)return a;
 for(let t=1;t<=7;t++)if(s.h[o][t])for(let to=0;to<81;to++){if(s.b[to])continue;let r=o===1?row(to):8-row(to);if((t===P||t===L)&&r===0||t===N&&r<=1)continue;if(t===P&&s.b.some((p,i)=>p===o*P&&col(i)===col(to)))continue;a.push({from:-1,to,drop:t,promote:false})}return a}
-function legal(s,skipPawnMate=false){return pseudo(s).filter(m=>{let n=apply(s,m);if(check(n,s.turn))return false;if(!skipPawnMate&&m.drop===P&&targets(n.b,m.to).includes(n.b.indexOf(n.turn*K))&&!legal(n,true).length)return false;return true})}
+// Test king safety on the board alone. Hands and side-to-move never change.
+function safe(s,m){
+ const b=s.b,o=s.turn,f=m.from,t=m.to,old=b[t],p=f<0?o*m.drop:b[f];
+ if(f>=0)b[f]=0;
+ b[t]=p+(m.promote?8*o:0);
+ const valid=!check(s,o);
+ b[t]=old;if(f>=0)b[f]=p;
+ return valid;
+}
+function legal(s,skipPawnMate=false){
+ const pawnCheck=s.b.indexOf(-s.turn*K)+9*s.turn;
+ return pseudo(s).filter(m=>safe(s,m)&&(skipPawnMate||m.drop!==P||m.to!==pawnCheck||legal(apply(s,m),true).length>0))
+}
 function key(s){return s.b.join(',')+'|'+s.h[1].join(',')+'|'+s.h[-1].join(',')+'|'+s.turn}
 function declaration(s){let o=s.turn,k=s.b.indexOf(o*K);if(k<0||!zone(k,o)||check(s,o))return false;let count=0,points=0;s.b.forEach((p,i)=>{if(p&&side(p)===o&&type(p)!==K&&zone(i,o)){count++;points+=[B,R].includes(base(type(p)))?5:1}});for(let t=1;t<=7;t++)points+=s.h[o][t]*([B,R].includes(t)?5:1);return count>=10&&points>=(o===1?28:27)}
-function evaluate(s){
+function evaluate(s,safety=0){
  let total=0,kings={1:s.b.indexOf(K),'-1':s.b.indexOf(-K)},force=0;for(let p of s.b)if(p&&type(p)!==K)force+=values[type(p)];const endgame=Math.max(0,1-force/12000);
  for(let i=0;i<81;i++){let p=s.b[i];if(!p)continue;let o=side(p),t=type(p),r=o===1?row(i):8-row(i),advance=8-r,center=4-Math.abs(4-col(i)),v=values[t];
   if(t===P)v+=advance*4+center*2;
   else if(t===N)v+=center*5+advance*3-(r===8?8:0);
   else if(t===S||t===G){v+=center*3;let k=kings[o];if(k>=0){let distance=Math.max(Math.abs(row(k)-row(i)),Math.abs(col(k)-col(i)));v+=Math.max(0,3-distance)*12;}}
   else if(t===B||t===R||t===14||t===15)v+=targets(s.b,i).length*3+(t>8?center*5:0);
-  else if(t===K){v+=(r*4-Math.abs(4-col(i))*-4)*(1-endgame);let threats=0,guards=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){let y=row(i)+dr,x=col(i)+dc;if(y<0||y>8||x<0||x>8)continue;let q=s.b[y*9+x];if(q&&side(q)===o&&type(q)!==K)guards+=type(q)===G||type(q)===S?12:5;if(q&&side(q)!==o)threats+=12;}v+=guards-threats;}
+  else if(t===K){v+=(r*4-Math.abs(4-col(i))*-4)*(1-endgame);let threats=0,guards=0;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){let y=row(i)+dr,x=col(i)+dc;if(y<0||y>8||x<0||x>8)continue;let q=s.b[y*9+x];if(q&&side(q)===o&&type(q)!==K)guards+=type(q)===G||type(q)===S?12:5;if(q&&side(q)!==o)threats+=12;}v+=guards-threats;
+   if(safety){
+    // Reward guards around the king and a pawn shield in front.
+    let shield=0;
+    for(let dx=-1;dx<=1;dx++){
+     const y=row(i)-o,x=col(i)+dx;
+     if(y>=0&&y<9&&x>=0&&x<9){
+      const q=s.b[y*9+x]*o;
+      shield+=q===P?10:q===G||q===S?7:q<0?-16:0;
+     }
+    }
+    v+=safety*(shield+guards-threats*2);
+   }}
   else v+=advance*3;
   total+=o*v;
  }
@@ -47,7 +72,7 @@ function evaluate(s){
 const ladder=[
  ['15級','入門・歩を進める',1,1,300,36,210,16],
  ['12級','駒取りを好む',1,2,380,30,185,14],
- ['10級','銀を前に出す',2,1,470,25,158,13],
+ ['10級','銀を前に出す',2,2,470,25,158,13],
  ['8級','玉を固める',2,2,580,21,135,12],
  ['6級','角筋を生かす',2,3,700,17,110,11],
  ['5級','飛車先を攻める',3,2,860,14,90,10],
@@ -59,9 +84,9 @@ const ladder=[
  ['二段','最善手を追う',6,6,3300,0,0,0],
  ['14級','中央の歩を伸ばす',1,1,325,34,201,16],
  ['13級','金銀を寄せる',1,2,350,32,193,15],
- ['11級','角を活用する',1,3,425,28,170,14],
+ ['11級','角を活用する',1,2,425,28,170,14],
  ['9級','歩を交換する',2,2,520,23,145,13],
- ['7級','飛車を活用する',2,3,640,19,120,11],
+ ['7級','飛車を活用する',2,2,640,19,120,11],
  ['三段','王手の順を優先探索',7,6,4000,0,0,0],
  ['四段','駒の取り合いを深く読む',7,7,4800,0,0,0],
  ['五段','終盤の攻めを精読',8,7,5600,0,0,0],
@@ -71,7 +96,8 @@ const ladder=[
 // Stable save IDs keep pre-2.3 ranks intact.
 const orderIds=[1,13,14,2,15,3,16,4,17,5,6,7,8,9,10,11,12,18,19,20,21,22];
 const lv=id=>orderIds.indexOf(id)+1;
-const ordered=orderIds.map(id=>({...ladder[id-1],id}));
+const mateDepth=n=>n===22?9:n>=21?7:n>=16?5:n>=11?3:0;
+const ordered=orderIds.map(id=>({...ladder[id-1],id,mateDepth:mateDepth(lv(id))}));
 function chooseMove(s,scored,level,random){
  const profile=ladder[level-1],best=scored[0];
  if(!profile||!profile.loss||Math.abs(best.v)>80000||scored.length===1)return best.m;
@@ -96,25 +122,52 @@ function chooseMove(s,scored,level,random){
  });
  return ranked.sort((a,b)=>b.value-a.value)[0].m;
 }
-function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=false,random=Math.random}={}){
+function studyOptions(){
+ const p=ordered[ordered.length-1];
+ return {study:true,ladderGame:true,level:p.id,depth:p.depth,ms:p.ms,minReply:0}
+}
+function search(s,{study=false,ms=900,depth=5,level=9,progress=null,history=[],ladderGame=false,random=Math.random}={}){
+ const strength=ladderGame?lv(level):0;
+ const safety=0;
+ const advanced=strength>=16;
+ const historyBonus=new Map();
  let qLimit=ladderGame?ladder[level-1].qLimit:4;
  const start=Date.now(),end=start+ms,timeout=Symbol('timeout'),tt=new Map(),killers=[],path=new Set();let nodes=0,completed=0,scored=[],rootMoves=legal(s);if(!rootMoves.length)return{move:null,pv:[],depth:0,nodes,score:-90000,candidates:[]};
+ // Estimate direct checks for ordering only. Legality still uses the full board.
+ function givesCheck(s,m){
+  const o=s.turn,b=s.b,king=b.indexOf(-o*K);
+  if(king<0)return false;
+  const prev=b[m.to],piece=m.from<0?o*m.drop:b[m.from];
+  if(m.from>=0)b[m.from]=0;
+  b[m.to]=piece+(m.promote?8*o:0);
+  const yes=attacks(b,m.to,king);
+  b[m.to]=prev;if(m.from>=0)b[m.from]=piece;
+  return yes;
+ }
  const moveKey=m=>(m.from+1)*512+m.to*4+(m.promote?1:0)+(m.drop||0)*65536;
- function order(s,moves,ply,preferred){return moves.map(m=>({m,v:(preferred&&moveKey(m)===moveKey(preferred)?1e7:0)+(s.b[m.to]?values[type(s.b[m.to])]*16-values[type(s.b[m.from])||1]:0)+(ladderGame&&level>=18&&ply<3&&check(apply(s,m))?620:0)+(m.promote?500:0)+(killers[ply]===moveKey(m)?300:0)})).sort((a,b)=>b.v-a.v).map(x=>x.m)}
+ function order(s,moves,ply,preferred){return moves.map(m=>({m,v:(preferred&&moveKey(m)===moveKey(preferred)?1e7:0)+(s.b[m.to]?values[type(s.b[m.to])]*16-values[type(s.b[m.from])||1]:0)+(strength>=16&&ply<3&&givesCheck(s,m)?620:0)+(m.promote?500:0)+(killers[ply]===moveKey(m)?300:0)+(advanced?(historyBonus.get(moveKey(m))||0):0)})).sort((a,b)=>b.v-a.v).map(x=>x.m)}
  function tick(){nodes++;if((nodes&31)===0&&Date.now()>=end)throw timeout}
  function neg(s,d,alpha,beta,ply,q=0){
   tick();const inCheck=check(s);if(ply>=16)return{v:evaluate(s),pv:[]};const hash=key(s);if(path.has(hash))return{v:0,pv:[]};let entry=d>0?tt.get(hash):null;
   if(entry&&entry.depth>=d&&Math.abs(entry.v)<80000){if(entry.flag==='exact')return{v:entry.v,pv:entry.pv};if(entry.flag==='lower')alpha=Math.max(alpha,entry.v);if(entry.flag==='upper')beta=Math.min(beta,entry.v);if(alpha>=beta)return{v:entry.v,pv:entry.pv}}
   const origAlpha=alpha,origBeta=beta;let best=-Infinity,bestPV=[],moves;
-  if(d<=0&&!inCheck){best=evaluate(s);if(best>=beta)return{v:best,pv:[]};if(best>alpha)alpha=best;if(q>=qLimit)return{v:best,pv:[]};moves=pseudo(s).filter(m=>(s.b[m.to]||m.promote)&&!check(apply(s,m),s.turn));if(!moves.length)return{v:best,pv:[]}}
+  if(d<=0&&!inCheck){best=evaluate(s,safety);if(best>=beta)return{v:best,pv:[]};if(best>alpha)alpha=best;if(q>=qLimit)return{v:best,pv:[]};moves=pseudo(s,true).filter(m=>safe(s,m));if(!moves.length)return{v:best,pv:[]}}
   else{moves=legal(s);if(!moves.length)return{v:-90000+ply,pv:[]}}
   path.add(hash);
-  try{for(let m of order(s,moves,ply,entry?.pv?.[0])){let child=neg(apply(s,m),d-1,-beta,-alpha,ply+1,q+(d<=0?1:0)),v=-child.v;if(v>best){best=v;bestPV=[m,...child.pv]}if(v>alpha)alpha=v;if(alpha>=beta){if(!s.b[m.to])killers[ply]=moveKey(m);break}}}finally{path.delete(hash)}
+  try{let seen=0;for(let m of order(s,moves,ply,entry?.pv?.[0])){
+   const next=apply(s,m),q2=q+(d<=0?1:0);
+   // Search late quiet moves more shallowly. Recheck every improvement.
+   const reduce=advanced&&Number.isFinite(alpha)&&d>=3&&++seen>=(strength>=21?5:8)&&!inCheck&&!s.b[m.to]&&!m.promote&&!check(next);
+   let child=reduce?neg(next,d-2,-alpha-1,-alpha,ply+1,q2):null;
+   if(!child||-child.v>alpha)child=neg(next,d-1,-beta,-alpha,ply+1,q2);
+   let v=-child.v;if(v>best){best=v;bestPV=[m,...child.pv]}if(v>alpha)alpha=v;if(alpha>=beta){if(!s.b[m.to]){killers[ply]=moveKey(m);if(advanced&&d>0)historyBonus.set(moveKey(m),Math.min(240,(historyBonus.get(moveKey(m))||0)+d*d))}break}}}finally{path.delete(hash)}
   if(d>0&&tt.size<(ladderGame&&level>=20?30000:14000))tt.set(hash,{depth:d,v:best,flag:best<=origAlpha?'upper':best>=origBeta?'lower':'exact',pv:bestPV.slice(0,8)});return{v:best,pv:bestPV}
  }
  // A forcing line is accepted only if every legal evasion also leads to mate.
- if(ladderGame&&level>=18&&ms>=250){
-  const deadline=start+Math.min(ms*.18,1350);
+ // Use display order here: several old storage IDs are intentionally out of order.
+ if(mateDepth(strength)&&ms>=250){
+  const fraction=strength<=15 ? .06 : strength<=17 ? .10 : strength<=19 ? .14 : .18;
+  const deadline=start+Math.min(ms*fraction,1350);
   function forceMate(pos,left){
    if(Date.now()>=deadline)throw timeout;
    const checks=[];
@@ -137,10 +190,10 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
    return null;
   }
   try{
-   const depthLimit=level>=22?7:level>=20?5:3;
+   const depthLimit=mateDepth(strength);
    for(let d=3;d<=depthLimit;d+=2){
     const pv=forceMate(s,d);
-    if(pv)return {move:pv[0],pv,depth:pv.length,nodes,elapsed:Date.now()-start,score:90000-pv.length,candidates:[{move:pv[0],pv,score:90000-pv.length}]}
+    if(pv)return {mateProof:true,move:pv[0],pv,depth:pv.length,nodes,elapsed:Date.now()-start,score:90000-pv.length,candidates:[{move:pv[0],pv,score:90000-pv.length}]}
    }
   }catch(err){if(err!==timeout)throw err}
  }
@@ -148,10 +201,13 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
  for(let d=1;d<=depth;d++){
  // Establish a complete first pass before extending exchanges in complex positions.
  if(ladderGame)qLimit=d===1&&depth>1?Math.min(2,ladder[level-1].qLimit):ladder[level-1].qLimit;
- let round=[],leader=-Infinity;
+ let round=[],leader=-Infinity,top=[];
  // Bounds outside the style and slip windows cannot enter the lottery.
  const margin=ladderGame?Math.max(2*ladder[level-1].bias,ladder[level-1].loss)+1:Infinity;
- try{for(let m of rootMoves){if(Date.now()>=end)throw timeout;let n=apply(s,m),penalty=history.filter(h=>h===key(n)).length*12,child=neg(n,d-1,-Infinity,margin-leader-penalty,1);leader=Math.max(leader,-child.v-penalty);round.push({m,v:-child.v-penalty,pv:[m,...child.pv].slice(0,8)})}}catch(err){if(err!==timeout)throw err;break}
+ try{for(let m of rootMoves){if(Date.now()>=end)throw timeout;let n=apply(s,m),penalty=history.filter(h=>h===key(n)).length*12,child=neg(n,d-1,-Infinity,margin-leader-penalty,1);if(study){
+    top.push(-child.v-penalty);top.sort((a,b)=>b-a);if(top.length>3)top.pop();
+    if(top.length===3)leader=top[2];
+   }else leader=Math.max(leader,-child.v-penalty);round.push({m,v:-child.v-penalty,pv:[m,...child.pv].slice(0,8)})}}catch(err){if(err!==timeout)throw err;break}
  scored=round.sort((a,b)=>b.v-a.v);completed=d;rootMoves=scored.map(x=>x.m);fallback=scored[0].m;if(progress)progress({depth:d,nodes,elapsed:Date.now()-start,score:scored[0].v});if(scored[0].v>80000)break;
  }
  if(!scored.length&&ladderGame){
@@ -162,10 +218,14 @@ function search(s,{ms=900,depth=5,level=9,progress=null,history=[],ladderGame=fa
      return {m,v:mate?89999:-evaluate(n)-(exposed?values[type(n.b[m.to])]:0),pv:[m]};
    }).sort((a,b)=>b.v-a.v);
  }
- if(scored.length&&ladderGame)fallback=chooseMove(s,scored,level,random);
+ if(study){
+   if(!completed)return {move:null,pv:[],depth:0,nodes,candidates:[],incomplete:true};
+   fallback=scored[0].m;
+ }
+ else if(scored.length&&ladderGame)fallback=chooseMove(s,scored,level,random);
  else if(scored.length){const tolerance=[350,250,165,100,65,35,15,5,0][level-1]??0,candidates=scored.filter(x=>scored[0].v-x.v<=tolerance),weights=candidates.map(x=>Math.exp((x.v-scored[0].v)/Math.max(12,tolerance/2)));let pick=Math.random()*weights.reduce((a,b)=>a+b,0);for(let i=0;i<candidates.length;i++){pick-=weights[i];if(pick<=0){fallback=candidates[i].m;break}}}
  const chosen=scored.find(x=>moveKey(x.m)===moveKey(fallback));return{move:fallback,pv:chosen?.pv||[fallback],depth:completed,nodes,elapsed:Date.now()-start,score:chosen?.v??evaluate(s),candidates:scored.slice(0,3).map(x=>({move:x.m,score:x.v,pv:x.pv}))}
 }
-const api={ordered,orderIds,lv,ladder,initial,clone,targets,check,apply,legal,pseudo,key,declaration,search,names,values,type,side,base,zone,evaluate,attacks};root.Shogi=api;if(typeof module!=='undefined')module.exports=api;
+const api={studyOptions,ordered,orderIds,lv,ladder,initial,clone,targets,check,apply,legal,pseudo,key,declaration,search,names,values,type,side,base,zone,evaluate,attacks};root.Shogi=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof self!=='undefined'?self:globalThis);
 

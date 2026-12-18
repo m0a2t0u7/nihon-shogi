@@ -1,0 +1,22 @@
+name: Publish signed NihonShogi v2.13.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-213.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 android-release/assemble.py
+          echo "1a05c99082bb2f3d12cb6ca78621f6f02c03cd6a4734854d830ea36b8bfc6a79  NihonShogi-v2.13.0.apk" | sha256sum -c -
+          gh release create v2.13.0 NihonShogi-v2.13.0.apk --target "$GITHUB_SHA" --title '日本将棋 v2.13.0' --notes '棋譜から推奨手・詰み・詰めろを盤上で再生。学習用のお手本は対局レベルにかかわらず最高設定を使用します。Android 8以上。既存版を残したままAPKを開いて更新してください。'
