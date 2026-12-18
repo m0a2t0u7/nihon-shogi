@@ -238,7 +238,9 @@ const Salon=(()=>{
   const tabs=[['rooms','対局室'],['mine','自分'],...(game.mode==='human'?[['other','後手']]:[]),['rivals','対戦相手']];
   el('salonTabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('');
   el('salonTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>open(b.dataset.tab));
-  const sid=tab==='other'?other:mine;
+  const sid=tab==='other'?other:mine, preview=el('facePreview');
+  preview.hidden=tab==='rooms'||tab==='rivals';
+  preview.innerHTML='';
   if(tab==='rooms'){
    body.innerHTML=groups.map((g,i)=>`<h3>${g}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
    body.querySelectorAll('[data-stage]').forEach(b=>{
@@ -259,6 +261,25 @@ const Salon=(()=>{
    for(const [id,selector] of [['goEmaki','h3'],['goHero','#heroGroup'],['goRank','.prize']]){
     el(id).onclick=()=>body.querySelector(selector).scrollIntoView({block:'start'});
    }
+   let pending=sid;
+   function inspect(i){
+    body.querySelector('[data-face="'+pending+'"]')?.setAttribute('aria-pressed','false');
+    pending=i;
+    body.querySelector('[data-face="'+i+'"]').setAttribute('aria-pressed','true');
+    const active=i===(tab==='other'?other:mine);
+    preview.innerHTML='<i></i><div aria-live="polite"><b></b><span><i></i>対局時</span></div><button class="primary" id="confirmFace"></button>';
+    preview.querySelector('b').textContent=cast[i][0];
+    preview.querySelectorAll('i').forEach(n=>face(n,i));
+    const ok=el('confirmFace');
+    ok.disabled=active;ok.textContent=active?'使用中':'決定';
+    ok.onclick=()=>{
+     if(!unlocked(i))return;
+     if(tab==='other')other=i;else mine=i;
+     save('nihon-shogi-'+tab,i);faces();
+     ok.textContent='使用中';ok.disabled=true;
+    };
+   }
+   inspect(sid);
    body.querySelectorAll('[data-face]').forEach(b=>{
     const i=+b.dataset.face;
     face(b.firstChild,i);
@@ -266,11 +287,7 @@ const Salon=(()=>{
     if(i>=304)b.title=b.textContent;
     else if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 ':'✓ ')+milestones[i-280]+'局':'初期')+'</small>');
     else if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
-    b.onclick=()=>{
-     if(!unlocked(i))return;
-     if(tab==='other')other=i;else mine=i;
-     save('nihon-shogi-'+tab,i);faces();d.close()
-    };
+    b.onclick=()=>{if(unlocked(i,book))inspect(i)};
    });
   }
   if(!d.open)d.showModal();
@@ -280,7 +297,7 @@ const Salon=(()=>{
  function init(){
   unlock();
   mine=read('nihon-shogi-mine',12);other=read('nihon-shogi-other',0);
-  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn" aria-label="盤に戻る">×</button></div><nav id="salonTabs"></nav><div id="salonBody"></div></dialog>`);
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn" aria-label="閉じる">×</button></div><nav id="salonTabs"></nav><div id="facePreview" hidden></div><div id="salonBody"></div></dialog>`);
   el('salon').querySelector('.iconbtn').onclick=()=>el('salon').close();
   document.querySelector('.themes').innerHTML='<button id="stagePreview"><b>対局室を選ぶ</b><span id="stageSummary"></span></button>';
   el('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="stageButton">対局室</button>');

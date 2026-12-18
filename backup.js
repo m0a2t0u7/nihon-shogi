@@ -1,6 +1,6 @@
 // Loaded only when the player opens the backup panel. No account or server.
 const prefix='nihon-shogi-', limit=2*1024*1024;
-const structured=['game','archive','stats','learning','ladder','fx','scroll-v1','extra'];
+const structured=['game','archive','stats','learning','ladder','promotion','fx','scroll-v1','extra'];
 const keys=[...structured,'mine','other','best-rank','sound','confirm','piece-style','theme'];
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -55,6 +55,10 @@ async function unpack(file){
  const d=body.data;
  requireValid(object(d)&&Object.keys(d).every(k=>keys.includes(k)));
  requireValid(Array.isArray(d.archive)&&d.archive.length<=20);
+ if('promotion' in d){
+  const s=d.promotion;
+  requireValid(integer(s?.best)&&s.best<=22&&Array.isArray(s.games)&&s.games.length===22&&s.games.every((a,i)=>Array.isArray(a)&&a.length<=(i<10?5:i<15?7:i<18?9:11)&&a.every(x=>[0,.5,1].includes(x))));
+ }
  requireValid(Array.isArray(d.ladder)&&d.ladder.length<=30&&d.ladder.every(r=>integer(r?.level)&&Shogi.ladder[r.level-1]&&[0,.5,1].includes(r.score)));
  requireValid(object(d.stats)&&Object.entries(d.stats).every(([k,v])=>/^\d{1,2}$/.test(k)&&object(v)&&[v.win,v.lose,v.draw].every(integer)));
  requireValid(object(d.learning)&&Object.values(d.learning).every(v=>v===true));
