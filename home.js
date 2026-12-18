@@ -43,7 +43,6 @@
  const artNames=['月下の一手','紅葉の間','富士の夜明け',
  ...'春の対局 竹林の静寂 紅葉の京都 雪の城 月夜の棋士 黄金の龍 金屏風と双鶴 星空の対局 瀬戸内の夏 雨の京都 夏祭り 藤の庭園 荒波と王将 名人の書斎 蛍の夕べ 鳳凰 王将の風格 紺碧の王金銀 と金 盤上の攻防 蒔絵の駒箱 宿命の対決 黄金の王将 トイ将棋 飛車の一閃 和紙と桜 ドット王将 ジュエル 和風ポップ にゃんこ棋士'.split(' '),
  ...Scroll.rows.map(r=>r.name)];
- const category=i=>i<3?0:i<19?1:i<26?2:i<33?3:4+Scroll.rows[i-33].group;
  function decorate(node,i){
   if(i<3)return;
   node.classList.add('illustrated');
@@ -60,24 +59,20 @@
  }
  function backgroundMenu(){
   const current=Plus.training().theme;
-  const groups=['定番','風景・幻想','駒','ポップ',...Scroll.groups.map(n=>'絵巻・'+n)];
-  modal('ホームの背景','<label for="artGroup">全'+artNames.length+'枚　背景の種類</label><select id="artGroup">'+groups.map((g,i)=>'<option value="'+i+'">'+g+'（'+artNames.filter((_,j)=>category(j)===i).length+'枚）</option>').join('')+'</select><div id="artGrid"></div>');
-  const group=$('artGroup'),grid=$('artGrid');
-  group.value=String(category(current));
-  group.onchange=()=>{
-   grid.innerHTML='';
-   artNames.forEach((name,i)=>{
-    if(category(i)!==+group.value)return;
-    const b=document.createElement('button');b.id='artPick'+i;b.className='artPick';
-    b.setAttribute('aria-pressed',String(i===current));
-    b.innerHTML='<div class="dawn art'+i+'"></div>'+ (i===current?'✓ ':'')+name;
-    decorate(b.firstChild,i);
-    b.onclick=()=>{Plus.setArt(i);$('modal').close();draw(false)};
-    grid.append(b);
-   });
-   $('modal').scrollTop=0;
-  };
-  group.onchange();
+  modal('ホームの背景　全'+artNames.length+'枚','<div id="artGrid"></div>');
+  const grid=$('artGrid'),fragment=document.createDocumentFragment();
+  artNames.forEach((name,i)=>{
+   const b=document.createElement('button');
+   b.id='artPick'+i;b.className='artPick';
+   b.setAttribute('aria-pressed',String(i===current));
+   b.innerHTML='<div class="dawn art'+i+'"></div>'+(i===current?'✓ ':'')+name;
+   decorate(b.firstChild,i);
+   b.onclick=()=>{Plus.setArt(i);$('modal').close();draw(false)};
+   fragment.append(b);
+  });
+  grid.append(fragment);
+  $('modal').scrollTop=0;
+
  }
  const icon=(k)=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
  Object.assign(icons,{
@@ -97,7 +92,7 @@
    '<div class="dawn art'+t.theme+'" role="img" aria-label="日本将棋　'+artNames[t.theme]+'"></div>'+
    '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI 22段階 ・ ふたり対局','match')+
    '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'ものがたり':'物語対局'))+menu('studyMe','study',kids?'まなぶ':'学ぶ')+'</div>'+
-   '<h2>'+(kids?'きょうのけいこ':'今日の稽古')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
+   '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の稽古')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
    '<button id="drillMe"><i></i><span>'+(t.depth?t.depth+'手詰めに挑戦':'全問達成！もう一度')+'<small><progress max="3" value="'+t.done+'"></progress> '+t.done+' / 3</small></span><em>'+(t.depth?'挑戦':'復習')+'</em></button>'+
    (t.retry?row('retryMe','間違えた詰将棋　'+t.retry+'問','','resume'):'')+
    row('rankMe','棋力と昇級条件',target(),'record')+
