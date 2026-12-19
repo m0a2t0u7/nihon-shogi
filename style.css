@@ -299,3 +299,7 @@ html{height:auto;scroll-padding-top:58px}body{height:auto;min-height:100dvh;disp
 
 /* 成る確認などのダイアログを画面中央に固定する（端末側で位置がずれる対策） */
 dialog#modal{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90dvh}
+
+/* 閉じるボタンの見た目をそろえる／設定ドロワーも中央に固定する */
+.modalhead .iconbtn{width:44px;height:44px;display:grid;place-items:center;font-size:22px;line-height:1;padding:0;flex:none}
+dialog#detailsDrawer{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90dvh}
