@@ -18,3 +18,15 @@ android {
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
 }
+
+tasks.register('writeAppIcon') {
+    doLast {
+        def b64 = file("$rootDir/icon.b64.txt").text.replaceAll('\\s', '')
+        def out = file("$projectDir/src/main/res/drawable-nodpi/app_icon.webp")
+        out.parentFile.mkdirs()
+        out.bytes = java.util.Base64.decoder.decode(b64)
+    }
+}
+tasks.named('preBuild') {
+    dependsOn('writeAppIcon')
+}
