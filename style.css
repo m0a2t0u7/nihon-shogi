@@ -296,3 +296,6 @@ html{height:auto;scroll-padding-top:58px}body{height:auto;min-height:100dvh;disp
 .closeLabel{font-size:13px!important;white-space:nowrap;padding:6px 10px!important;border:1px solid #786749!important;border-radius:7px;background:#1b2820;color:#efe6d2}
 #salon .modalhead,#codexBook header{position:sticky;top:0;z-index:5;background:#202622;padding:6px 0}
 .faces button{content-visibility:auto;contain-intrinsic-size:78px 96px}
+
+/* 成る確認などのダイアログを画面中央に固定する（端末側で位置がずれる対策） */
+dialog#modal{position:fixed;inset:0;margin:auto;height:fit-content;max-height:90dvh}
