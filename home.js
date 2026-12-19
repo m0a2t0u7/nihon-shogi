@@ -87,10 +87,10 @@
   const menu=(id,k,txt)=>'<button id="'+id+'">'+icon(k)+'<span>'+txt+'</span></button>';
   const title=resume?(kids?'つづきから':'対局を続ける'):(kids?'たいきょくする':'対局する');
   const last=archive.find(a=>a.result&&a.moves?.length);
-  return '<div class="fujiTop"><button id="personal"><i></i><span>'+esc(Plus.name())+'<small>'+esc(standing(ranked).replace('判定中（初勝利から推定）','棋力判定中'))+'　AI '+Salon.played()+'局</small></span></button>'+
+  return '<div class="fujiTop"><button id="personal"><i></i><span>'+esc(Plus.name())+'<small>'+esc(standing(ranked))+'　対象 '+ranked.length+'局／累計 '+totalGames()+'局</small></span></button>'+
    '<button id="quickSound" aria-label="'+(sound?'音をオフにする':'音をオンにする')+'">'+icon(sound?'audio':'mute')+'</button><button id="quickSettings" aria-label="設定">'+icon('settings')+'</button></div>'+
    '<div class="dawn art'+t.theme+'" role="img" aria-label="日本将棋　'+artNames[t.theme]+'"></div>'+
-   '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI 22段階 ・ ふたり対局','match')+
+   '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI '+E.ordered.length+'段階 ・ ふたり対局','match')+
    '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'ものがたり':'物語対局'))+menu('studyMe','study',kids?'まなぶ':'学ぶ')+'</div>'+
    '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の稽古')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
    '<button id="drillMe"><i></i><span>'+(t.depth?t.depth+'手詰めに挑戦':'全問達成！もう一度')+'<small><progress max="3" value="'+t.done+'"></progress> '+t.done+' / 3</small></span><em>'+(t.depth?'挑戦':'復習')+'</em></button>'+
@@ -110,10 +110,10 @@
   const stages=esc($('stageSummary').textContent);
   const label=g.practice?'局面練習':g.mode==='ai'?'AI '+rankName(g.level):'ふたり対局';
 
-  home.innerHTML=mine?'<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
-   '<h1>マイページ</h1>'+rankCard()+row('profileRank','昇級条件と相手別の勝率','挑戦する')+Plus.journey()+row('shelfMe','将棋の本棚','読書と復習')+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('artMe','ホームの背景',artNames[Plus.training().theme])+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'一文字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元')+'<p class="localnote">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]').getAttribute('content'))+'　｜　級・段はゲーム内の目安です</p></div>':'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
+  home.innerHTML=mine?'<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'（対象 '+ranked.length+'／累計 '+totalGames()+'局）'+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
+   '<h1>'+(Plus.kids()?'じぶんのぺーじ':'マイページ')+'</h1>'+rankCard()+row('profileRank','昇級条件と相手別の勝率','挑戦する')+Plus.journey()+row('shelfMe','将棋の本棚','読書と復習')+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('artMe','ホームの背景',artNames[Plus.training().theme])+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元')+'<p class="localnote">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]').getAttribute('content'))+'　｜　級・段はゲーム内の目安です</p></div>':'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
   if(Plus.kids()){
-   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ホーム':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'ものがたり',pageMe:'じぶんのページ',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
+   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'ものがたり',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id)?.querySelector('span'))$(id).querySelector('span').firstChild.textContent=t;
   }
   Salon.portrait($('personal').firstChild);

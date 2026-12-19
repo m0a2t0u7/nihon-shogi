@@ -15,7 +15,7 @@ function positions(group,text){
  }
 }
 positions(0,`
-穴熊 1 K99,L98,S88,G78 玉を隅に潜らせ、香と銀で入口を塞ぐ。
+穴熊 1 K99,L98,S88,G78 玉を隅に潜らせ、銀と金で入口を塞ぐ（基本形は居飛車側。左右反転で振り飛車側も判定）。
 金矢倉 1 K88,G78,G67,S77 二枚の金と銀を連結し、正面を厚く守る。
 美濃囲い 0 K28,S38,G49,G58 玉の隣に銀を置き、横からの攻めに備える。
 船囲い 0 K68,S79,G69,G58/K78,S79,G69,G58 少ない手数で玉を左へ寄せ、急戦に備える。
@@ -24,7 +24,7 @@ positions(0,`
 銀冠 2 K28,S27,G38,G47 銀を冠のように玉の上に置く。
 銀冠穴熊 3 K19,L18,S27,G28,G38 銀冠からさらに隅へ潜り、横の守りを固める。
 木村美濃 1 K28,S38,G49,G57 金を五七に構えて中央に利かせる。
-金美濃 1 K28,G38,S49 金を玉の隣に置き、下段を銀で支える。
+金美濃 1 K28,G38,S49,G58 金を玉の隣（3八）と5八に並べ、下段を銀（4九）で支える完成形。
 天守閣美濃 2 K87,S78,G69,G58 玉を八七まで上げて横利きを外す。
 左美濃 1 K88,S78,G69,G58 居飛車で玉を左辺の美濃に収める。
 四枚美濃 2 K28,S38,G49,G58,S48 銀をもう一枚加え横の守りに厚みを出す。
@@ -62,7 +62,7 @@ positions(1,`
 角換わり早繰り銀 2 R28,S46,S77,P36 持ち角を生かしながら銀で速攻する。
 横歩取り 1 R34,P76,p84/R34,P76,p85/R34,P76,r86 二筋の歩交換後、飛車で三四の歩を取る。
 相掛かり 0 R26,r84/R26,r82,p85/R28,r84,P25 互いに居飛車で飛車先の歩を交換する形。
-引き飛車 0 R28,p23,P76 飛車先の歩交換後に飛車を深く引く。
+引き飛車 0 R28,P76 飛車先の歩交換が済んだ形（2筋の歩が互いにない状態）で、飛車を深く2八へ引く。
 浮き飛車 0 R26 飛車を六段目に浮かせて横に使う。
 ひねり飛車 2 R76,P75,S79/R76,P75,S68 二筋から飛車を左辺へ転じる。
 右四間飛車 1 R48,P46 四筋に飛車を回して一点突破を狙う。
@@ -74,7 +74,7 @@ positions(1,`
 矢倉４六銀 2 S77,G78,G67,S46,R28 右銀を四六まで進めて三筋を狙う。
 雀刺し 2 R18,L19,P15,N17 端に飛車と香を重ねる攻めの構え。
 袖飛車 1 R38,P36 飛車を三筋に移し、歩の前進を支える。
-居飛車穴熊 2 K99,L98,S88,R28 居飛車のまま左隅で玉を固める。
+居飛車穴熊 2 K99,L98,S88,G78,R28 居飛車のまま左隅で玉を固める。
 飯島流引き角 2 R28,B79,P77,S68 角道を開けずに角を引いて使う。
 鳥刺し 2 R28,B79,S46,P77 引いた角と右銀を連携させて攻める。
 `)
@@ -91,19 +91,19 @@ positions(2,`
 ツノ銀中飛車 1 R58,S67,S47 銀を左右に並べ、中央を支える。
 原始中飛車 1 R58,P55,S56 中央へ銀も繰り出して突破を図る。
 ５筋位取り中飛車 1 R58,P55 五筋の歩を五五まで伸ばす。
-中飛車左穴熊 3 R58,K99,S88,L98 中央で攻めながら左に玉を固める。
+中飛車左穴熊 3 R58,K99,S88,G78,L98 中央で攻めながら左に玉を固める。
 振り飛車穴熊 2 R68,K19,L18,S28/R78,K19,L18,S28/R88,K19,L18,S28/R58,K19,L18,S28 飛車を左へ振り、玉を右隅に入れる。
 藤井システム 3 R68,K59,P16,N37,P45/R68,K59,P16,N37,P46 居玉の四間飛車から端と桂を使う速攻の形。
 角交換四間飛車 1 R68,S88/R68,S77 角交換を利用して四間に振る。
 四間飛車銀冠 2 R68,K28,S27,G38 四間飛車から玉頭に厚い銀冠を作る。
-四間飛車高美濃 1 R68,K28,S38,G47 金を上げて四筋の攻防に備える。
+四間飛車高美濃 1 R68,K28,S38,G49,G47,P46 金を上げて四筋の攻防に備える。
 ダイレクト向かい飛車 2 R88,S77,P87 角交換後に直接八筋で向き合う。
 阪田流向かい飛車 2 R88,G77 角交換後、左金を前へ出す。
 ノーマル三間飛車 0 R78,P66,B77 角道を止めてじっくり組む三間飛車。
 三間飛車穴熊 2 R78,K19,L18,S28 三筋側の玉をさらに端まで運ぶ。
 四間飛車穴熊 2 R68,K19,L18,S28 六筋に飛車を構え、右隅に玉を置く。
 相振り飛車 1 R78,r32/R68,r42/R88,r32/R78,r22/R78,r42/R68,r32 両者とも飛車を振って向かい合う。
-中飛車美濃囲い 1 R58,K28,S38,G49 中央に飛車を置き、右に美濃を作る。
+中飛車美濃囲い 1 R59,K28,S38,G49,G58/R58,K28,S38,G49 中央に飛車を置き、右に美濃を作る（5八に飛車がある間は片美濃、5九へ引けば金5八の本美濃）。
 `)
 positions(3,`
 鬼殺し 2 N77,P76,B88,P67,R28 角道に桂を跳ね、急な攻めを狙う。
@@ -215,7 +215,7 @@ function detect(E,before,s,m,moves){
   const n=item.name;
   if(/角換わり|角交換|阪田流|ダイレクト|升田式/.test(n)&&!exchange)continue;
   if(n==='横歩取り'&&!(cap===1&&to===loc(34,false)))continue;
-  if(n==='引き飛車'&&(!s.h[side][1]||to!==loc(28,false)||b[loc(27,false)]===side))continue;
+  if(n==='引き飛車'&&(!s.h[side][1]||to!==loc(28,false)||b[loc(27,false)]===side||b[loc(23,false)]===-side))continue;
   if(n==='角頭歩戦法'&&ply>6)continue;
   if(n==='ひねり飛車'&&!moves.some((v,i)=>i%2===(ply-1)%2&&v.from===loc(28,false)))continue;
   if(n==='筋違い角'&&(!drop||t!==6))continue;
@@ -327,6 +327,7 @@ function play(item,host,stay=false,duration=0,reduced=false){
  host.querySelector('.cutin')?.remove();
  host.querySelector('.scrollArt')?.remove();
  const el=banner(item);
+ if(!stay){el.style.cursor='pointer';el.title='タップで閉じる';el.onclick=()=>el.remove()}
  host.append(el);
  if(!reduced&&!document.body.classList.contains('plus-reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   el.classList.add('unroll');
@@ -359,7 +360,7 @@ function finish(reason){
 function init(){
  const d=document.createElement('dialog');
  d.id='codexBook';d.setAttribute('aria-label','演出図鑑');
- d.innerHTML=`<header><h2>演出図鑑</h2><span></span><button aria-label="図鑑を閉じる">×</button></header>
+ d.innerHTML=`<header><h2>演出図鑑</h2><span></span><button class="closeLabel" aria-label="図鑑を閉じる">× 閉じる</button></header>
  <div class="folio"></div><div class="entryNote"></div><button class="wearArt"></button>
  <div class="filters"><input type="search" aria-label="技を検索" placeholder="技を検索"><select aria-label="分類"><option value="">全分類</option>${groups.map((g,i)=>'<option value="'+i+'">'+g+'</option>').join('')}</select><select aria-label="獲得状況"><option>すべて</option><option>獲得済み</option><option>未獲得</option>${ranks.map(r=>'<option>'+r+'</option>').join('')}</select></div>
  <div class="scrollList"></div><footer>自他の対局で収集 · 形から推定する目安です。練習と試聴は対象外です。</footer>`;
@@ -393,7 +394,7 @@ function init(){
   else{active=null;updateWear();stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
  }
  function open(){
-  data=history();q('header span').textContent=rows.filter(x=>data[x.name]).length+' / '+rows.length;
+  data=history();q('header span').textContent='獲得 '+rows.filter(x=>data[x.name]).length+' / '+rows.length;
   group.value='';filter.selectedIndex=0;search.value='';active=lookup.get('銀冠');d.showModal();draw();
  }
  const listen=document.createElement('button');

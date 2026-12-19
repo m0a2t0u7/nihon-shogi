@@ -91,12 +91,17 @@ const ladder=[
  ['四段','駒の取り合いを深く読む',7,7,4800,0,0,0],
  ['五段','終盤の攻めを精読',8,7,5600,0,0,0],
  ['六段','長い応酬を読む',9,8,6800,0,0,0],
- ['七段','最長の持ち時間で精読',10,9,8200,0,0,0]
+ ['七段','最長の持ち時間で精読',10,9,8200,0,0,0],
+ ['20級','最初の一歩・気楽に指す',1,0,180,56,310,22],
+ ['19級','歩をゆっくり動かす',1,0,200,52,290,20],
+ ['18級','駒の取り合いを覚える',1,1,220,48,270,19],
+ ['17級','少しずつ前へ進む',1,1,245,44,250,18],
+ ['16級','守りと攻めを試す',1,1,270,40,230,17]
 ].map(([rank,style,depth,qLimit,ms,slip,loss,bias])=>({rank,style,depth,qLimit,ms,slip,loss,bias}));
 // Stable save IDs keep pre-2.3 ranks intact.
-const orderIds=[1,13,14,2,15,3,16,4,17,5,6,7,8,9,10,11,12,18,19,20,21,22];
+const orderIds=[23,24,25,26,27,1,13,14,2,15,3,16,4,17,5,6,7,8,9,10,11,12,18,19,20,21,22];
 const lv=id=>orderIds.indexOf(id)+1;
-const mateDepth=n=>n===22?9:n>=21?7:n>=16?5:n>=11?3:0;
+const mateDepth=n=>n===27?9:n>=26?7:n>=21?5:n>=16?3:0;
 const ordered=orderIds.map(id=>({...ladder[id-1],id,mateDepth:mateDepth(lv(id))}));
 function chooseMove(s,scored,level,random){
  const profile=ladder[level-1],best=scored[0];
@@ -116,7 +121,7 @@ function chooseMove(s,scored,level,random){
    const king=s.b.indexOf(s.turn*K);
    const guard=(t===S||t===G)&&Math.max(Math.abs(row(king)-row(m.to)),Math.abs(col(king)-col(m.to)))<=1;
    const style=[t===P&&forward,capture,t===S&&forward,guard,t===B||col(m.to)===(s.turn===1?2:6),
-     col(m.to)===(s.turn===1?7:1),guard,m.promote,col(m.to)===4,capture,check(apply(s,m)),false,t===P&&col(m.to)===4,guard,t===B,t===P&&capture,t===R][level-1];
+     col(m.to)===(s.turn===1?7:1),guard,m.promote,col(m.to)===4,capture,check(apply(s,m)),false,t===P&&col(m.to)===4,guard,t===B,t===P&&capture,t===R,false,false,false,false,false,t===P&&forward,t===P&&forward,capture,t===S&&forward,guard][level-1];
    const noise=(random()+random()-1)*(slip?limit:profile.bias);
    return {m,value:v+(style?profile.bias:0)+noise};
  });
@@ -129,7 +134,7 @@ function studyOptions(){
 function search(s,{study=false,ms=900,depth=5,level=9,progress=null,history=[],ladderGame=false,random=Math.random}={}){
  const strength=ladderGame?lv(level):0;
  const safety=0;
- const advanced=strength>=16;
+ const advanced=strength>=21;
  const historyBonus=new Map();
  let qLimit=ladderGame?ladder[level-1].qLimit:4;
  const start=Date.now(),end=start+ms,timeout=Symbol('timeout'),tt=new Map(),killers=[],path=new Set();let nodes=0,completed=0,scored=[],rootMoves=legal(s);if(!rootMoves.length)return{move:null,pv:[],depth:0,nodes,score:-90000,candidates:[]};
@@ -166,7 +171,7 @@ function search(s,{study=false,ms=900,depth=5,level=9,progress=null,history=[],l
  // A forcing line is accepted only if every legal evasion also leads to mate.
  // Use display order here: several old storage IDs are intentionally out of order.
  if(mateDepth(strength)&&ms>=250){
-  const fraction=strength<=15 ? .06 : strength<=17 ? .10 : strength<=19 ? .14 : .18;
+  const fraction=strength<=20 ? .06 : strength<=22 ? .10 : strength<=24 ? .14 : .18;
   const deadline=start+Math.min(ms*fraction,1350);
   function forceMate(pos,left){
    if(Date.now()>=deadline)throw timeout;

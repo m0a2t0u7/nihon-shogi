@@ -57,7 +57,9 @@ async function unpack(file){
  requireValid(Array.isArray(d.archive)&&d.archive.length<=20);
  if('promotion' in d){
   const s=d.promotion;
-  requireValid(integer(s?.best)&&s.best<=22&&Array.isArray(s.games)&&s.games.length===22&&s.games.every((a,i)=>Array.isArray(a)&&a.length<=(i<10?5:i<15?7:i<18?9:11)&&a.every(x=>[0,.5,1].includes(x))));
+  const ok27=integer(s?.best)&&s.best<=27&&Array.isArray(s.games)&&s.games.length===27&&s.games.every((a,i)=>Array.isArray(a)&&a.length<=(i<5?3:i<15?5:i<20?7:i<23?9:11)&&a.every(x=>[0,.5,1].includes(x)));
+  const ok22=integer(s?.best)&&s.best<=22&&Array.isArray(s.games)&&s.games.length===22&&s.games.every((a,i)=>Array.isArray(a)&&a.length<=(i<10?5:i<15?7:i<18?9:11)&&a.every(x=>[0,.5,1].includes(x)));
+  requireValid(ok27||ok22);
  }
  requireValid(Array.isArray(d.ladder)&&d.ladder.length<=30&&d.ladder.every(r=>integer(r?.level)&&Shogi.ladder[r.level-1]&&[0,.5,1].includes(r.score)));
  requireValid(object(d.stats)&&Object.entries(d.stats).every(([k,v])=>/^\d{1,2}$/.test(k)&&object(v)&&[v.win,v.lose,v.draw].every(integer)));
@@ -132,12 +134,13 @@ export function openBackup(){
   lock(true);
   try{
    const body=snapshot(),file=await pack(body);
+   await unpack(file); // 書き出し直後に読み戻して復元可能性を確認
    if(!active())return;
    const stamp=new Date(body.saved).toISOString().replace(/[-:]/g,'').slice(0,15);
    const name='nihon-shogi_'+stamp+'.json'+(file.type==='application/gzip'?'.gz':'');
    download(file,name,file.type);
    info.textContent=describe(body.data)+'・'+(file.size/1024).toFixed(1)+' KB';
-   if(!incoming)status.textContent='ダウンロード先を確認してください。圧縮ファイルはそのまま復元できます。';
+   if(!incoming)status.textContent='読み戻し確認済みで保存しました。ダウンロード先をご確認ください。';
   }catch{info.textContent='保存できませんでした。端末の空き容量とブラウザの保存許可をご確認ください。'}
   finally{lock(false)}
  };

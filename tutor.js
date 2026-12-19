@@ -26,8 +26,8 @@ function askEngine(state,options,pv,callback){
 function initializeTutor(){
  const button=document.createElement('button');button.id='coachStart';button.textContent='お手本5手';button.onclick=startCoach;document.querySelector('.tools').append(button);
  const panel=document.createElement('div');panel.id='coachPanel';panel.className='coachpanel';panel.hidden=true;$('playDock').prepend(panel);
- const info=document.createElement('p');info.className='ranknote';info.innerHTML='対局AI：Lv.1〜22（ゲーム内目安）<br><button id="engineAbout">棋力・お手本について</button>';document.querySelector('.statuspanel').append(info);
- $('engineAbout').onclick=()=>modal('棋力・お手本について',`<p class="fulltext">対局相手は内蔵AIの22段階です。「何級相当」かは基準となる相手との対局でまだ測定していません。表示はゲーム内の目安です。</p><p class="fulltext">相手のレベルに関係なく、最善手・お手本・棋譜の解析は内蔵AIの最高設定です。通常探索は最大10手、連続王手は最大9手。1手約8秒、棋譜の見直しは詰めろの確認を含め約11秒です。読み筋は候補であり、絶対的な最善手ではありません。</p><p class="fulltext">「お手本5手」は、あなた側の手番を5回AIが担当します。相手の応手は数えません。一手ずつ確認して進められ、いつでも自分に戻せます。お手本や「この手を指す」を使った対局は戦績に含みません。</p>`);
+ const info=document.createElement('p');info.className='ranknote';info.innerHTML='対局AI：段級位 '+E.ordered.length+'段階（ゲーム内目安）<br><button id="engineAbout">棋力・お手本について</button>';document.querySelector('.statuspanel').append(info);
+ $('engineAbout').onclick=()=>modal('棋力・お手本について',`<p class="fulltext">対局相手は内蔵AIの${E.ordered.length}段階です。「何級相当」かは基準となる相手との対局でまだ測定していません。表示はゲーム内の目安です。</p><p class="fulltext">相手の段級位に関係なく、最善手・お手本・棋譜の解析は内蔵AIの最高設定です。通常探索は最大10手、連続王手は最大9手。1手約8秒、棋譜の見直しは詰めろの確認を含め約11秒です。読み筋は候補であり、絶対的な最善手ではありません。</p><p class="fulltext">「お手本5手」は、あなた側の手番を5回AIが担当します。相手の応手は数えません。一手ずつ確認して進められ、いつでも自分に戻せます。お手本や「この手を指す」を使った対局は戦績に含みません。</p>`);
  $('hint').innerHTML='<span>✦</span>最善手';
 }
 function startCoach(){if(!playable()||game.mode!=='ai'||lesson)return;modal('あなた側の5手をお手本に',`<p class="fulltext">相手の強さにかかわらず、内蔵AIが最高設定で毎回読み直します。1手あたり約8秒です。相手の応手を見てから「次のお手本」で進めてください。途中で自分の操作に戻せます。</p><p class="fulltext">プロ本人の指導ではなく、AIの読みを学ぶモードです。この対局は戦績に含めません。</p><button id="beginCoach" class="primary full">1手目のお手本を指す</button>`);$('beginCoach').onclick=()=>{$('modal').close();coach={game,remaining:5,note:'',engine:'',done:0};game.assisted=true;save();runCoach()}}

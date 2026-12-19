@@ -214,7 +214,12 @@ const Salon=(()=>{
   el('stageButton').title='対局室を変更 · '+name;
   save('nihon-shogi-theme',key);
  }
- const rivalId=level=>level<=12?level-1:[299,295,292,282,285,283,286,288,290,303][level-13];
+ const rivalId=level=>{
+ const s=E.lv(level);
+ if(level>=23)return level-23; // 20〜16級: ひよ丸〜あおい
+ if(s<16)return Math.min(19,s-1); // 15〜6級: 段階的に中堅アイコンへ
+ return [20,21,22,23,24,25,26,27,282,285,288,290][Math.min(11,s-16)]; // 5級以上: 強そうな兜・忍・天狗・狐面・武者アイコン
+};
  const motto=level=>cast[rivalId(level)][4]||E.ladder[level-1].style+'。いざ一局！';
  function faces(){
   document.querySelectorAll('.table .player').forEach((box,j)=>{
@@ -229,7 +234,7 @@ const Salon=(()=>{
    button.onclick=()=>ai?open('rivals',id):open(second?'other':'mine',id);
    if(!lesson){
     box.querySelector('strong').textContent=ai?cast[id][0]:game.mode==='human'?cast[id][0]:'あなた';
-    box.querySelector('span:not(.turnmark)').textContent=ai?'Lv.'+E.lv(game.level)+' '+rankName(game.level):side===1?'先手':'後手';
+    box.querySelector('span:not(.turnmark)').textContent=ai?rankName(game.level):side===1?'先手':'後手';
    }
   })
  }
@@ -242,22 +247,29 @@ const Salon=(()=>{
   preview.hidden=tab==='rooms'||tab==='rivals';
   preview.innerHTML='';
   if(tab==='rooms'){
-   body.innerHTML=groups.map((g,i)=>`<h3>${g}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
+   body.innerHTML=groups.map((g,i)=>`<h3>${g}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
    body.querySelectorAll('[data-stage]').forEach(b=>{
     const i=+b.dataset.stage;b.firstChild.style.background=paints[i];
     b.onclick=()=>{apply(rooms[i][0]);d.close()}
    });
   }else if(tab==='rivals'){
-   body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　Lv.${i+1} · ${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');
+   body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');
    body.querySelectorAll('article').forEach((b,i)=>face(b.firstChild,rivalId(E.orderIds[i])));
   }else{
    const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
    const book=Scroll.history();
    const cards=Scroll.rows.map(item=>({item,...emakiStatus(item,book)})).sort((a,b)=>Number(b.ready)-Number(a.ready));
-   const artwork='<h3>カットイン絵巻　'+cards.filter(c=>c.ready).length+' / '+cards.length+'</h3><p>演出図鑑で獲得するか、AI対局の記録が指定の局数に達すると選べます。現在 '+played()+'局</p><div class="faces emaki">'+cards.map(({item,label})=>'<button data-face="'+(304+item.id)+'" aria-pressed="'+(sid===304+item.id)+'"><i></i>'+item.name+'<small>'+label+'</small></button>').join('')+'</div>';
-   body.innerHTML='<nav class="faceJump"><button id="goEmaki">絵巻 ↓</button><button id="goHero">仲間 ↓</button><button id="goRank">昇級・学び ↓</button></nav>'+artwork+'<h3 id="heroGroup">旅の仲間　AI戦績 '+played()+'局</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作 '+earned()+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
+   const emakiOpen=cards.filter(c=>c.ready).length;
+   const heroOpen=Array.from({length:24},(_,j)=>unlocked(280+j,book)).filter(Boolean).length;
+   const classicOpen=Array.from({length:64},(_,j)=>unlocked(j,book)).filter(Boolean).length;
+   const newOpen=earned();
+   const allOpen=emakiOpen+heroOpen+newOpen+classicOpen;
+   const allTotal=cards.length+24+count+64;
+   const totalBar='<div class="iconTotal"><strong>アイコン総数：解放済み '+allOpen+' / '+allTotal+'個</strong><small>絵巻 '+emakiOpen+'/'+cards.length+' ＋ 仲間 '+heroOpen+'/24 ＋ 新作 '+newOpen+'/'+count+' ＋ 従来 '+classicOpen+'/64</small></div>';
+   const artwork='<h3>カットイン絵巻　解放済み '+emakiOpen+' / '+cards.length+'</h3><p>演出図鑑で獲得するか、AI対局の記録が指定の局数に達すると選べます。現在 '+played()+'局</p><div class="faces emaki">'+cards.map(({item,label})=>'<button data-face="'+(304+item.id)+'" aria-pressed="'+(sid===304+item.id)+'"><i></i>'+item.name+'<small>'+label+'</small></button>').join('')+'</div>';
+   body.innerHTML=totalBar+'<nav class="faceJump"><button id="goEmaki">絵巻 ↓</button><button id="goHero">仲間 ↓</button><button id="goRank">昇級・学び ↓</button></nav>'+artwork+'<h3 id="heroGroup">旅の仲間　解放済み '+heroOpen+' / 24（AI戦績 '+played()+'局）</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作（昇級・学び） 解放済み '+newOpen+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
     tiers.map((t,k)=>'<h3>'+t+'</h3><div class="faces rewards">'+collection.map(({tier,label},n)=>tier!==k?'':'<button data-face="'+(64+n)+'" aria-pressed="'+(sid===64+n)+'"><i></i><b>'+label.slice(-3)+'</b></button>').join('')+'</div>').join('')+
-    section('従来の肖像',0,64);
+    section('従来の肖像　解放済み '+classicOpen+' / 64',0,64);
    for(const [id,selector] of [['goEmaki','h3'],['goHero','#heroGroup'],['goRank','.prize']]){
     el(id).onclick=()=>body.querySelector(selector).scrollIntoView({block:'start'});
    }
@@ -280,13 +292,21 @@ const Salon=(()=>{
     };
    }
    inspect(sid);
+   const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+    for(const en of entries){
+     if(!en.isIntersecting)continue;
+     const btn=en.target,idx=+btn.dataset.face;
+     if(!btn.dataset.painted){face(btn.firstChild,idx);btn.dataset.painted='1'}
+     io.unobserve(btn);
+    }
+   },{root:body,rootMargin:'240px'}):null;
    body.querySelectorAll('[data-face]').forEach(b=>{
     const i=+b.dataset.face;
-    face(b.firstChild,i);
+    if(io)io.observe(b);else face(b.firstChild,i);
     b.disabled=!unlocked(i,book);
     if(i>=304)b.title=b.textContent;
-    else if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 ':'✓ ')+milestones[i-280]+'局':'初期')+'</small>');
-    else if(i>=52)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
+    else if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 AI ':'✓ ')+milestones[i-280]+'局':'✓ 初期')+'</small>');
+    else b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(b.disabled?'で解放':'')+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
     b.onclick=()=>{if(unlocked(i,book))inspect(i)};
    });
   }
@@ -297,7 +317,7 @@ const Salon=(()=>{
  function init(){
   unlock();
   mine=read('nihon-shogi-mine',12);other=read('nihon-shogi-other',0);
-  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn" aria-label="閉じる">×</button></div><nav id="salonTabs"></nav><div id="facePreview" hidden></div><div id="salonBody"></div></dialog>`);
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn closeLabel" aria-label="閉じる">× 閉じる</button></div><nav id="salonTabs"></nav><div id="facePreview" hidden></div><div id="salonBody"></div></dialog>`);
   el('salon').querySelector('.iconbtn').onclick=()=>el('salon').close();
   document.querySelector('.themes').innerHTML='<button id="stagePreview"><b>対局室を選ぶ</b><span id="stageSummary"></span></button>';
   el('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="stageButton">対局室</button>');
