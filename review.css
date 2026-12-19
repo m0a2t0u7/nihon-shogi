@@ -99,3 +99,11 @@
 }
 dialog:is(#modal,#detailsDrawer){box-sizing:border-box;max-width:calc(100vw - 16px);inset:0;margin:auto;max-height:90vh;max-height:90dvh}
 dialog .modalhead .iconbtn{margin-inline-start:auto;box-sizing:border-box;width:44px;height:44px;min-height:44px;min-width:44px;display:grid;place-items:center;padding:0;line-height:1}
+#playDock.learning .tools{display:none!important}
+#topicBar:not([hidden]){grid-area:4/1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;min-width:0;align-self:stretch}
+#topicBar button{min-width:0;min-height:44px;padding:0 2px;border-radius:8px;background:#24332d;border:1px solid #927f57;color:#f6ead0;font-size:clamp(12px,3.35vw,15px);white-space:nowrap}
+#topicBar #topicNext{background:#e5c789;color:#261c0d;font-weight:bold}
+#topicBar button:disabled{opacity:.5}
+.learncard[aria-current=true]{outline:2px solid #e8c680;outline-offset:-2px;background:#433821}
+#boardContext:not([hidden]):has(#demoPlay){display:flex;gap:3px;justify-content:space-between;min-width:0}
+#boardContext:has(#demoPlay) button{padding:0 2px;min-width:0;flex:1 1 auto;font-size:clamp(12px,3.45vw,15px)}

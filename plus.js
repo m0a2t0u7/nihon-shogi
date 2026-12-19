@@ -26,7 +26,7 @@ function apply(){
  $('resign').textContent=data.kids?'まけました':'投了';
 }
 function settings(done){
- modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.0')+'（更新日：2026-12-20）</p>'+btn('commitP','変更を保存'));
+ modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.1')+'（更新日：2026-12-20）</p>'+btn('commitP','変更を保存'));
  $('sizeP').value=String(Math.max(0,['標準','大','小'].indexOf(data.size)));
  bind('commitP',()=>{
   data.name=$('nickname').value.trim()||'あなた';
@@ -39,7 +39,7 @@ function settings(done){
 function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('ja'))}
 const plans=['おまかせ','四間飛車','矢倉','美濃囲い','穴熊','船囲い','中飛車','三間飛車'];
 const lines=['','77-76 67-66 28-68',castleDefs[1][1],castleDefs[0][1],castleDefs[2][1],castleDefs[3][1],'57-56 28-58','77-76 67-66 28-78'];
-castleDefs.push(...[["片美濃囲い","28-68 59-48 48-38 38-28 39-38","左金を攻めに残す軽い美濃。"],["高美濃囲い","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47","金を四七へ上げて玉頭を補強する。"],["銀冠","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 27-26 38-27 49-38","銀を冠のように玉の上に置く。"],["銀冠穴熊","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 27-26 38-27 49-38 17-16 19-18 28-19 38-28 47-48 48-38","銀冠からさらに隅へ潜り、横の守りを固める。"],["木村美濃","28-68 59-48 48-38 38-28 39-38 69-58 57-56 58-57","金を五七に構えて中央に利かせる。"],["金美濃","28-68 59-48 48-38 38-28 39-38 49-48 38-49 48-38 69-58","玉2八・金3八・金5八・銀4九の完成形。もう1枚の金を5八へ上げて中央を支えます。"],["左美濃","77-76 88-77 79-78 49-58 59-68 68-79 79-88","居飛車で玉を左辺の美濃に収める。"],["天守閣美濃","77-76 88-77 77-68 87-86 79-78 49-58 68-79 59-68 68-77 77-87","玉を八七まで上げて横利きを外す。"],["四枚美濃","28-68 59-48 48-38 38-28 39-38 69-58 68-78 79-68 68-59 59-48","銀をもう一枚加え横の守りに厚みを出す。"],["ダイヤモンド美濃","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 68-78 79-68 68-59 59-58","金銀をひし形に組み合わせる。"],["坊主美濃","28-68 59-48 48-38 38-28 39-38 69-58 37-36 29-37","桂を跳ねて攻めに活用する美濃の形。"],["銀矢倉","77-76 79-68 67-66 69-78 68-77 57-56 39-48 48-57 57-68 68-67 88-79 79-68 59-69 69-79 79-88","金の代わりに銀を使い、斜めの利きを生かす。"],["片矢倉","77-76 79-68 67-66 68-77 49-58 58-67 69-68 59-69 69-78","玉を七八に置き、角の打ち込みを警戒する。"],["総矢倉","77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88 57-56 39-48 48-57","右銀も中央の守備に回す厚い矢倉。"],["矢倉穴熊","77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88 97-96 99-98 88-99 77-88","矢倉の上部の厚みを残して玉を隅へ移す。"],["カニ囲い","79-68 69-78 49-58 59-69","金銀を横に並べて矢倉への足場を作る。"],["雁木","77-76 67-66 79-68 68-67 69-78 57-56 39-48 48-57 49-58","二枚の銀を並べて中央を押さえる。"],["金無双","28-78 59-48 48-38 39-28 49-48 69-58","二枚の金を並べる相振り飛車の守り。"],["中住まい","59-58 69-78 49-38","玉を一段上げて左右の金を広げる。"],["中原囲い","39-48 49-38","下段に玉を残して飛車の横利きに備える。"],["エルモ囲い","79-68 69-79 59-69 69-78","コンパクトに金銀をまとめて横からの攻めを受ける。"],["居飛車穴熊","77-76 88-77 59-68 68-78 78-88 99-98 88-99 79-88 69-78","居飛車のまま左隅で玉を固める。"],["向かい飛車","77-76 88-77 28-88","相手の飛車と同じ筋に飛車を振る。"],["棒銀","27-26 26-25 39-38 38-27 27-26","飛車先に銀を進めて突破を狙う。"],["早繰り銀","37-36 39-38 38-37 37-46","銀を四六から三五へ繰り出す。"],["腰掛け銀","47-46 39-48 48-47 47-56","歩の上に銀を置いて左右に活用する。"],["袖飛車","37-36 28-38","飛車を三筋に移し、歩の前進を支える。"],["右四間飛車","47-46 28-48","四筋に飛車を回して一点突破を狙う。"],["石田流","77-76 76-75 28-78 78-76 97-96 88-97 89-77","七筋の位を取り、浮き飛車と桂を活用する。"],["ゴキゲン中飛車","57-56 28-58 77-76 56-55","角道を開け中央の位を取る積極策。"],["嬉野流","79-68 88-79 57-56 68-57","左銀を先に上げて角を引く。"],["早石田","77-76 76-75 28-78","角道を開けたまま七筋を急ぐ。"],["地下鉄飛車","17-16 19-18 37-36 29-37 28-29 29-19","下段を通して飛車を端へ送る。"],["四間飛車","77-76 67-66 28-68 79-78 78-67","六筋に飛車を振り、相手の攻めを受けて反撃する。"],["三間飛車","77-76 67-66 28-78 79-68 68-67","七筋から角と飛車を連携させる。"],["中飛車","57-56 28-58 79-68 68-57","中央の五筋に飛車を据える。"],["原始棒銀","27-26 26-25 39-38 38-27 27-26 26-15","銀を飛車の直前まで進め、二筋に迫る。"]]);
+castleDefs.push(...[["片美濃囲い","28-68 59-48 48-38 38-28 39-38","左金を攻めに残す軽い美濃。"],["高美濃囲い","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47","金を四七へ上げて玉頭を補強する。"],["銀冠","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 27-26 38-27 49-38","銀を冠のように玉の上に置く。"],["銀冠穴熊","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 27-26 38-27 49-38 17-16 19-18 28-19 38-28 47-48 48-38","銀冠から玉を隅へ移す。教材は振り飛車側の例。"],["木村美濃","28-68 59-48 48-38 38-28 39-38 17-16 47-46 38-47 49-38","３八金と４七銀で前方を支える。"],["金美濃","28-58 59-48 48-38 39-48 38-28 49-38 17-16","玉の隣に３八金、中央寄りに４八銀を置く。"],["左美濃","77-76 88-77 79-78 49-58 59-68 68-79 79-88","居飛車で玉を左辺の美濃に収める。"],["天守閣美濃","77-76 39-48 57-56 59-68 68-78 48-57 49-58 97-96 87-86 78-87 79-78","８八角の上に玉を置き、角筋から外す。"],["四枚美濃","77-76 39-48 57-56 59-68 68-78 48-57 49-58 97-96 87-86 78-87 79-78 57-66 88-79 66-77 67-66 58-67","天守閣美濃から７七銀と６七金を加える。"],["ダイヤモンド美濃","28-68 59-48 48-38 38-28 39-38 69-58 17-16 67-66 79-78 78-67 67-56 47-46 56-47","３八銀・４七銀・５八金・４九金がひし形に並ぶ。"],["坊主美濃","27-26 26-25 69-78","２筋の自分の歩がない形。玉頭の弱さに注意。"],["銀矢倉","77-76 79-68 67-66 69-78 68-77 57-56 39-48 48-57 57-68 68-67 88-79 79-68 59-69 69-79 79-88","金の代わりに銀を使い、斜めの利きを生かす。"],["片矢倉","77-76 79-68 67-66 68-77 49-58 58-67 69-68 59-69 69-78","玉を七八に置き、角の打ち込みを警戒する。"],["総矢倉","77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88 57-56 39-48 48-57","右銀も中央の守備に回す厚い矢倉。"],["矢倉穴熊","77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88 97-96 99-98 88-99 77-88","矢倉の上部の厚みを残して玉を隅へ移す。"],["カニ囲い","79-68 69-78 49-58 59-69","金銀を横に並べて矢倉への足場を作る。"],["雁木","77-76 67-66 79-68 68-67 69-78 57-56 39-48 48-57 49-58","二枚の銀を並べて中央を押さえる。"],["金無双","28-78 59-48 48-38 39-28 49-48 69-58","二枚の金を並べる相振り飛車の守り。"],["中住まい","59-58 69-78 49-38","玉を一段上げて左右の金を広げる。"],["中原囲い","77-76 69-78 39-48 59-69 49-59","６九玉と５九金を下段に置き、７八金と４八銀で支える。"],["エルモ囲い","77-76 27-26 39-48 57-56 59-68 68-78 26-25 48-57 97-96 79-68 69-79 49-59","７八玉の下を７九金、横を６八銀で守る。"],["居飛車穴熊","77-76 88-77 59-68 68-78 78-88 99-98 88-99 79-88 69-78","居飛車のまま左隅で玉を固める。"],["向かい飛車","77-76 88-77 28-88","相手の飛車と同じ筋に飛車を振る。"],["棒銀","27-26 26-25 39-38 38-27 27-26","飛車先に銀を進めて突破を狙う。"],["早繰り銀","37-36 39-38 38-37 37-46","銀を３七から４六へ進め、３五歩の仕掛けを狙う。"],["腰掛け銀","47-46 39-48 48-47 47-56","歩の上に銀を置いて左右に活用する。"],["袖飛車","37-36 28-38","飛車を三筋に移し、歩の前進を支える。"],["右四間飛車","47-46 28-48","四筋に飛車を回して一点突破を狙う。"],["石田流","77-76 76-75 28-78 78-76 97-96 88-97 89-77","七筋の位を取り、浮き飛車と桂を活用する。"],["ゴキゲン中飛車","57-56 28-58 77-76 56-55","角道を開け中央の位を取る積極策。"],["嬉野流","79-68 88-79 57-56 68-57","左銀を先に上げて角を引く。"],["早石田","77-76 76-75 28-78","角道を開けたまま七筋を急ぐ。"],["地下鉄飛車","17-16 19-18 37-36 29-37 28-29 29-19","下段を通して飛車を端へ送る。"],["四間飛車","77-76 67-66 28-68 79-78 78-67","六筋に飛車を振り、相手の攻めを受けて反撃する。"],["三間飛車","77-76 67-66 28-78 79-68 68-67","七筋から角と飛車を連携させる。"],["中飛車","57-56 28-58 79-68 68-57","中央の五筋に飛車を据える。"],["原始棒銀","27-26 26-25 39-38 38-27 27-26 26-15","囲いを後回しにして銀を急いで繰り出す。"]]);
 for(const [label,line] of castleDefs.slice(4))if(!plans.includes(label)){plans.push(label);lines.push(line)}
 const clocks=[[0,0],[600,0],[300,30],[0,30],[0,10]];
 const clean=p=>({clock:clocks[p.clock]&&Number.isInteger(p.clock)?p.clock:0,plan:Number.isInteger(p.plan)&&lines[p.plan]?p.plan:0,three:p.three===true,story:Number.isInteger(p.story)&&p.story>=1&&p.story<=36?p.story:0,left:[0,1].map(i=>Math.max(-(clocks[p.clock]?.[1]||0),Math.min(630,Number(p.left?.[i])||0)))});
@@ -393,204 +393,70 @@ for(const [a,b,c] of puzzleDefs.slice()){
  }
 }
 apply();
-const attacks={
- "向かい飛車": [
-  "角を上げて飛車を向かい合わせる",
-  [
-   "7776",
-   "3334",
-   "6766",
-   "8384",
-   "8877",
-   "8485"
-  ]
- ],
- "棒銀": [
-  "飛車の前に銀を出し、歩を交換して進む",
-  [
-   "2726",
-   "8384",
-   "2625",
-   "8485",
-   "3938",
-   "3334",
-   "3827",
-   "2233"
-  ]
- ],
- "早繰り銀": [
-  "銀を斜めに進めて３筋をこじ開ける",
-  [
-   "2726",
-   "8384",
-   "7776",
-   "3334",
-   "3736",
-   "4344"
-  ]
- ],
- "腰掛け銀": [
-  "銀を５六に据え、４筋の歩交換を支える",
-  [
-   "7776",
-   "3334",
-   "2726",
-   "4344",
-   "4746",
-   "8384",
-   "3948",
-   "7162",
-   "4847",
-   "5142"
-  ]
- ],
- "袖飛車": [
-  "飛車を３筋に回し、歩を交換して浮く",
-  [
-   "7776",
-   "3334",
-   "6766",
-   "8384",
-   "3736",
-   "7162"
-  ]
- ],
- "右四間飛車": [
-  "飛車と銀を重ねて４筋を突破する",
-  [
-   "7776",
-   "3334",
-   "4746",
-   "4344",
-   "3948",
-   "3132",
-   "4847",
-   "3243",
-   "4756",
-   "5142"
-  ]
- ],
- "石田流": [
-  "浮き飛車と角・桂を７筋に集める",
-  [
-   "7776",
-   "3334",
-   "7675",
-   "4344",
-   "2878",
-   "8384",
-   "7876",
-   "8485",
-   "9796",
-   "5142",
-   "8897",
-   "4232"
-  ]
- ],
- "ゴキゲン中飛車": [
-  "５筋の位を取り、銀を繰り出す",
-  [
-   "5756",
-   "3334",
-   "2858",
-   "8384",
-   "7776",
-   "4344"
-  ]
- ],
- "嬉野流": [
-  "引き角の斜線を生かして銀を進める",
-  [
-   "7968",
-   "3334"
-  ]
- ],
- "早石田": [
-  "７筋の歩を伸ばし、飛車を浮いて交換する",
-  [
-   "7776",
-   "3334",
-   "7675",
-   "8384"
-  ]
- ],
- "地下鉄飛車": [
-  "下段を通って１筋へ。香と飛車を重ねる",
-  [
-   "1716",
-   "3334",
-   "1615",
-   "1314"
-  ]
- ],
- "四間飛車": [
-  "角道を閉じて飛車と銀で６筋を攻める",
-  [
-   "7776",
-   "3334",
-   "6766",
-   "8384"
-  ]
- ],
- "三間飛車": [
-  "７筋に回った飛車で歩を取り返す",
-  [
-   "7776",
-   "3334",
-   "6766",
-   "8384"
-  ]
- ],
- "中飛車": [
-  "中央に飛車と銀を集めて歩を交換する",
-  [
-   "5756",
-   "3334"
-  ]
- ],
- "原始棒銀": [
-  "端から銀をぶつけ、２筋の飛車を通す",
-  [
-   "2726",
-   "8384",
-   "2625",
-   "8485",
-   "3938",
-   "3334",
-   "3827",
-   "2233"
-  ]
- ]
-};
+const attacks={"向かい飛車": ["相手の飛車と同じ筋に飛車を振る。", ["7776", "3334", "6766", "8384", "8877", "8485", "2888"]], "棒銀": ["飛車先に銀を進めて突破を狙う。", ["2726", "8384", "2625", "8485", "3938", "3334", "3827", "2233", "2726"]], "早繰り銀": ["銀を３七から４六へ進め、３五歩の仕掛けを狙う。", ["2726", "8384", "7776", "3334", "3736", "4344", "3938", "3132", "3837", "3243", "3746"]], "腰掛け銀": ["歩の上に銀を置いて左右に活用する。", ["7776", "3334", "2726", "4344", "4746", "8384", "3948", "7162", "4847", "5142", "4756"]], "袖飛車": ["飛車を三筋に移し、歩の前進を支える。", ["7776", "3334", "6766", "8384", "3736", "7162", "2838"]], "右四間飛車": ["四筋に飛車を回して一点突破を狙う。", ["7776", "3334", "4746", "4344", "3948", "3132", "4847", "3243", "4756", "5142", "2848"]], "石田流": ["七筋の位を取り、浮き飛車と桂を活用する。", ["7776", "3334", "7675", "4344", "2878", "8384", "7876", "8485", "9796", "5142", "8897", "4232", "8977"]], "ゴキゲン中飛車": ["角道を開け中央の位を取る積極策。", ["5756", "3334", "2858", "8384", "7776", "4344", "5655"]], "嬉野流": ["左銀を先に上げて角を引く。", ["7968", "3334", "8879"]], "早石田": ["角道を開けたまま七筋を急ぐ。", ["7776", "3334", "7675", "8384", "2878"]], "地下鉄飛車": ["下段を通して飛車を端へ送る。", ["1716", "3334", "1615", "1314", "1918", "8384", "3736", "8485", "2937", "5142", "2829", "4232", "2919"]], "四間飛車": ["六筋に飛車を振り、相手の攻めを受けて反撃する。", ["7776", "3334", "6766", "8384", "2868"]], "三間飛車": ["七筋から角と飛車を連携させる。", ["7776", "3334", "6766", "8384", "2878"]], "中飛車": ["中央の五筋に飛車を据える。", ["5756", "3334", "2858"]], "原始棒銀": ["囲いを後回しにして銀を急いで繰り出す。", ["2726", "8384", "2625", "8485", "3938", "3334", "3827", "2233", "2726", "7162", "2615"]]};
 function example(i){
  const [title,seq,tip]=castleDefs[i];
- if(!attacks[title])return {...castle(title,seq,tip),demo:true};
- const [aim,line]=attacks[title],states=[E.initial()],moves=[],notes=['開始局面までの例。'+aim];
+ const exchange=title==='坊主美濃';
+ if(!attacks[title]&&!exchange)return {...castle(title,seq,tip),demo:true,topic:i};
+ const [aim,line]=exchange?[tip,["2726", "8384", "2625", "8485", "6978", "4132", "2524", "2324", "2824", "P*23", "2426", "7172", "3938", "1314", "1716", "3334", "7776", "8586", "8786", "8286", "P*87", "8682", "5948", "6364", "4839", "7263", "3928"]]:attacks[title],states=[E.initial()],moves=[],notes=['局面例。'+aim];
  for(const token of line){
-  const s=states.at(-1),m=E.legal(s).find(v=>v.from===sq(token.slice(0,2))&&v.to===sq(token.slice(2))&&!v.promote);
+  const s=states.at(-1),m=E.legal(s).find(v=>(token.startsWith('P*')?v.from<0&&v.drop===1:v.from===sq(token.slice(0,2)))&&v.to===sq(token.slice(2))&&!v.promote);
   if(!m)throw Error(title+' '+token);
   moves.push(m);states.push(E.apply(s,m));
   notes.push((s.turn===1?'▲':'△')+notation(s,m)+'　'+aim);
  }
- return {kind:'castle',demo:true,branch:true,title,states,moves,index:0,notes};
+ return {kind:'castle',demo:true,branch:!exchange,topic:i,title,states,moves,index:0,notes};
 }
 function branchChoice(i){
+ lastTopic=i;
  const line=example(i);
  const options=line.states.map((s,k)=>s.turn===1?
   '<option value="'+k+'">'+(k?k+'手目の後　△'+notation(line.states[k-1],line.moves[k-1]):'初期局面')+'</option>':'').join('');
- modal(line.title+'・分岐練習','<p>'+esc(attacks[line.title][0])+'</p><p>あなたは先手です。どの合法手からでも続けられます。相手は毎回局面を読みます。別の手は「待った」で試せます。</p>'+
+ modal(line.title+'・分岐練習','<p>'+esc(attacks[line.title][0])+'</p><p>あなたは先手です。後手番の局面からは直前の先手番に戻ります。どの合法手からでも続けられます。相手は毎回局面を読みます。別の手は「待った」で試せます。</p>'+
  '<label for="branchStart">開始局面</label><select id="branchStart">'+options+'</select>'+
  '<label for="branchRank">相手の強さ</label><select id="branchRank">'+E.ordered.map(r=>'<option value="'+r.id+'">'+r.rank+'</option>').join('')+'</select>'+
- '<p>練習は成績に含みません。進行中の対局は棋譜に残ります。</p><button class="primary full" id="beginPractice">この局面から指す</button>'+btn('watchOpening','開始局面まで再生')+btn('backBranch','学ぶに戻る'));
- $('branchStart').value=String(line.moves.length);
+ '<p>練習は成績に含みません。進行中の対局は棋譜に残ります。</p><button class="primary full" id="beginPractice">この局面から指す</button>'+btn('watchOpening','形まで再生')+btn('backBranch','学ぶに戻る'));
+ $('branchStart').value=String(line.moves.length-line.moves.length%2);
  $('branchRank').value=String(game.level);
  bind('beginPractice',()=>startPractice(E.clone(line.states[+$('branchStart').value]),1,+$('branchRank').value));
- bind('watchOpening',()=>{
-  stopAutoplay();stopAI();coach=null;lesson=line;selected=null;hintLine=null;hintMarks=[];flipped=false;close();render();startAutoplay();
- });
+ bind('watchOpening',()=>watchTopic(i));
  bind('backBranch',studyHub);
 }
+let lastTopic=-1;
+function watchTopic(i,final=false){
+ const line=example(i);
+ stopAutoplay();stopAI();coach=null;lastTopic=i;lesson=line;
+ selected=null;hintLine=null;hintMarks=[];flipped=false;close();
+ if(final)lesson.index=lesson.moves.length;
+ render();if(!final)startAutoplay();
+}
+function topicBar(){
+ const bar=$('topicBar'),i=lesson?.topic;
+ bar.hidden=!Number.isInteger(i);
+ $('playDock').classList.toggle('learning',!bar.hidden);
+ if(bar.hidden){$('boardLast').title='';return}
+ const item=castleDefs[i];
+ $('topicPrev').disabled=i===0;$('topicNext').disabled=i===castleDefs.length-1;
+ $('topicPrev').onclick=()=>watchTopic(i-1);
+ $('topicNext').onclick=()=>watchTopic(i+1);
+ $('topicList').onclick=()=>studyHub();
+ const end=lesson.index===lesson.moves.length;
+ $('topicEnd').textContent=end?'解説':'形を見る';
+ $('topicEnd').onclick=()=>{
+  stopAutoplay();
+  if(!end){navigate(lesson.moves.length);return}
+  const shape=Scroll.lookup.get(item[0]).shapes.find(a=>a.every(([v,p])=>lesson.states.at(-1).b[sq(String(v))]===p));
+  const key=shape?.map(([v,p])=>coord(sq(String(v)))+E.names[Math.abs(p)]).join('・')||'';
+  modal(item[0],'<p>'+esc(item[2])+'</p><p>先手の目印　'+esc(key)+'</p><p>'+(i===14?'歩交換を含む配置例。末尾5手は資料の補足例です。':lesson.branch?'双方の着手例です。分岐では先手番から別の手も試せます。':'後手の着手を省いた組み方の例です。')+'</p>'+btn('resumeTopic','盤に戻る')+btn('nextTopicInfo','次の教材へ'));
+  bind('resumeTopic',close);$('nextTopicInfo').disabled=i===castleDefs.length-1;bind('nextTopicInfo',()=>watchTopic(i+1));
+ };
+ $(flipped?'selfName':'opponentName').textContent=lesson.branch||i===14?'後手の例':'手順省略';
+ $(flipped?'opponentName':'selfName').textContent=lesson.branch?'戦法の例':'囲いの例';
+ $('boardLast').title=item[2];
+ if(lesson.index===lesson.moves.length)$('boardLast').textContent='配置例 · '+notation(lesson.states.at(-2),lesson.moves.at(-1));
+}
 function studyHub(){
+ if(Number.isInteger(lesson?.topic))stopAutoplay();
  const section=(label,body)=>'<details><summary style="padding:14px 4px;color:inherit;cursor:pointer">'+label+'</summary><div class="choicegrid">'+body+'</div></details>';
  const catalog=[1,3,5].map(d=>{
  const group=puzzleDefs.map((c,i)=>({c,i})).filter(({c})=>(c[4]?.length||1)===d);
@@ -598,7 +464,7 @@ function studyHub(){
  const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
  return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›</button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
  }).join('');
- const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>分岐練習・導入を再生</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||line.split(' ').length)+'手 ▶ 自動再生</small></button>').join('');
+ const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>再生 ▶ 盤下で分岐</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||(name==='坊主美濃'?27:line.split(' ').length))+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();
  const nextHint=tr.due?'復習の時期が来た本棚（'+tr.due+'件）がおすすめです。':tr.depth?'今日の'+tr.depth+'手詰め（残り'+(3-tr.done)+'問）がおすすめです。':'戦術図鑑やクイズで次の技を覚えましょう。';
  const cats='<div class="studyCrumb" role="status"><span>現在地：<strong>学ぶ ＞ 一覧</strong></span><small>次のおすすめ：'+nextHint+'</small></div>'+
@@ -610,7 +476,7 @@ function studyHub(){
   '<button id="catLesson" class="outline">レッスン ('+lessons.length+')</button>'+
   '<button id="catProverb" class="outline">格言 ('+proverbsList.length+')</button>'+
   '</div>';
- modal('将棋を学ぶ',cats+btn('readNow','将棋の本棚 ・ 戦術図鑑')+btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+btn('proverbsBtn','将棋の格言集（実在の基本格言）')+'<h3 id="secCastle">お手本で覚える（囲い・戦法）</h3>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3 id="secPuzzle">詰将棋　全'+puzzleDefs.length+'問</h3>'+catalog);
+ modal('将棋を学ぶ',cats+btn('readNow','将棋の本棚 ・ 戦術図鑑')+btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+btn('proverbsBtn','将棋の格言集（実在の基本格言）')+'<h3 id="secCastle">囲い・戦法の配置例</h3><p>囲いは先手の手だけを示します。坊主美濃は歩交換を含む双方の例で、末尾5手は資料の補足例です。戦法は双方の一例です。定跡や最善手の保証はありません。</p>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3 id="secPuzzle">詰将棋　全'+puzzleDefs.length+'問</h3>'+catalog);
  $('modalBody').scrollTop=0;
  bind('readNow',shelf);bind('techQuiz',quizMenu);bind('proverbsBtn',()=>showProverbs());
  bind('catCastle',()=>{const d=$('modalBody').querySelectorAll('details')[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -619,8 +485,14 @@ function studyHub(){
  bind('catPuzzle',()=>$('secPuzzle')?.scrollIntoView({behavior:'smooth',block:'start'}));
  bind('catLesson',academy);
  bind('catProverb',()=>showProverbs());
- document.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>branchChoice(+b.dataset.branch));
- document.querySelectorAll('[data-castle]').forEach(b=>b.onclick=()=>{stopAutoplay();stopAI();coach=null;lesson=example(+b.dataset.castle);selected=null;hintLine=null;hintMarks=[];flipped=false;close();render();startAutoplay()});
+ document.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>watchTopic(+b.dataset.branch));
+ document.querySelectorAll('[data-castle]').forEach(b=>b.onclick=()=>watchTopic(+b.dataset.castle));
+ const active=$('modalBody').querySelector('[data-castle="'+lastTopic+'"],[data-branch="'+lastTopic+'"]');
+ if(active){
+  active.closest('details').open=true;
+  active.setAttribute('aria-current','true');
+  requestAnimationFrame(()=>{if(active.isConnected&&$('modal').open)active.scrollIntoView?.({block:'center',behavior:'instant'})});
+ }
  document.querySelectorAll('[data-puzzle]').forEach(b=>b.onclick=()=>openPuzzle(+b.dataset.puzzle));
 }
 function quizMenu(){
@@ -836,7 +708,7 @@ function shapeBoard(item,mini=false){
   const pc=p?'<span class="piece '+(p<0?'enemy':'')+' '+(Math.abs(p)>=9?'prom':'')+'">'+E.names[Math.abs(p)]+'</span>':'';
   cells+='<span class="'+cls+'">'+pc+'</span>';
  }
- return '<figure class="atlasBoardWrap"><figcaption>盤図（基本形・先手側）</figcaption><div class="board atlasBoard" role="img" aria-label="'+item.name+'の基本形盤図">'+cells+'</div></figure>';
+ return '<figure class="atlasBoardWrap"><figcaption>配置の目印（他の駒は省略）</figcaption><div class="board atlasBoard" role="img" aria-label="'+item.name+'の部分図">'+cells+'</div></figure>';
 }
 function atlas(group){
  const list=Scroll.rows.filter(x=>x.group===group);
@@ -847,11 +719,11 @@ function atlas(group){
 const guide=[["穴熊", "端に歩や香を集めるだけでなく、玉の斜め上の銀をどかす筋を探そう。金銀が離れる一瞬は攻める機会。"], ["銀冠", "銀が上がったぶん下段に隙間ができる。飛車を横から打たれたとき金で止められるか確認する。"], ["美濃", "横から金を一枚ずつ追うより、端の歩を突き捨てて玉の近くに空間を作る手が有力なこともある。"], ["矢倉", "銀を交換した後、角の斜線が玉まで通るかを確認。壁の金を歩で動かしてから仕掛ける手もある。"], ["カニ囲い", "中央の銀が上がると金同士の橋が切れる。玉を左に進める前に角の斜線を点検しよう。"], ["雁木", "銀は横に動けない。銀の真横を狙われたとき、どちらの金で補えるかを数える。"], ["金無双", "金二枚を横からまとめて狙われると窮屈になる。玉の隣の銀が逃げ道を塞がないか確認する。"], ["中住まい", "玉が広く逃げられる半面、近くに守り駒が少ない。飛車を打たれたときの退路を二方向探す。"], ["エルモ", "金銀を密着させて横から支え合う。相手の角が玉に通るラインを作ってから金を狙えるか調べる。"], ["ミレニアム", "桂が元いた場所に玉を入れる。桂を跳ねる前後で、守れなくなる地点を数えよう。"], ["アヒル", "下段の大駒の利きを遮らずに攻めを待つ。相手は無理に突っ込まず、中央の歩を伸ばして空間を取る。"], ["棒銀", "銀が端へ出たら端歩の交換を読む。相手は銀を前へ誘ってから、飛車との連絡を切る手を探す。"], ["腰掛け銀", "銀の斜め前は強いが横には動けない。銀の真横に歩を突き出されたら、桂や角の支えを確認する。"], ["早繰り銀", "銀が前に出た瞬間、背後に角を打たれる筋が生まれる。王手と飛車取りが重ならないかを見る。"], ["角換わり", "相手も角を持つ。桂や銀を動かす前に、空いた地点から王手飛車や両取りを受けないか読み直そう。"], ["横歩取り", "歩一枚を得ても飛車を追われる手数が代償になる。飛車の戻り道と相手の角の向きを確かめる。"], ["相掛かり", "歩を交換したあと、飛車を引くか浮くかで横の守りが変わる。相手が手にした歩の打ち場所にも注意。"], ["浮き飛車", "自分の歩で横の利きを閉じると、守っていた地点が急に弱くなる。角や桂からの当たりにも注意。"], ["ひねり飛車", "横移動には通路が必要。相手は飛車が通る段を歩で遮り、予定の筋への転換を遅らせる。"], ["右玉", "飛車と玉が近くなるので角の両取りが怖い。下段の飛車の横利きに自分の駒を置かないようにする。"], ["雀刺し", "飛車・香の縦の利きに桂や角が加わると端の数が逆転する。守る側は中央の反撃と速度を比べる。"], ["袖飛車", "飛車を横へ動かした直後は元の飛車先が薄い。先手なら３筋の歩交換と２筋の反撃を比較する。"], ["引き角", "角を下げるのは斜線を変えるため。歩をどかすと角が最初に当たる駒を双方の側から探す。"], ["鳥刺し", "右銀が前進する筋を角が後ろから支える。角の通り道を歩で止められた場合の銀の帰路も用意する。"], ["向かい飛車", "飛車交換の直前に互いの陣を比べる。交換後に先に飛車を打ち込めるのはどちらか。"], ["石田", "浮いた飛車を角で狙われる手に注意。桂が跳ねた後に角の頭を守る駒を数える。"], ["中飛車", "５筋に駒を集めると左右が薄くなる。中央の歩にすぐ応じず、相手の飛車先を攻め返す速さも比べよう。"], ["四間飛車", "角道を閉じた歩を再び突けば、角と飛車が同時に働く。相手はその瞬間の角交換に備えておく。"], ["三間飛車", "先手なら７筋の歩の位置が鍵。飛車が銀の通路を塞いでいないか、動かす順番を試してみよう。"], ["相振り飛車", "攻めが横から来るとは限らない。自玉の正面から敵の飛車が進んだとき、金銀を何枚使えるか調べよう。"], ["鬼殺し", "桂を跳ねると元には戻れない。受ける側は桂の次の二つの着地点を守り、角筋を止める手を探そう。"], ["嬉野流", "角を引いて銀の後方から利かせる。相手は角の前を歩で止めたあとに銀を追えるか確認しよう。"], ["パックマン", "ただで取れそうな歩でも、角がその地点から逃げられるかを先に見る。攻め手を急がせず玉を整える手も候補。"], ["地下鉄飛車", "飛車の通路にいた桂・銀がどいたことが合図。端に飛車が回る前に歩と香の数を数え直す。"], ["風車", "飛車は左右どちらへも転じられる。先に攻め筋を決めず、相手が歩を突いた側へ飛車を回す手を比べよう。"], ["一間飛車|九間飛車", "端は片側にしか逃げられない。香が走ったあとの飛車の成り込みを止められる地点を調べる。"], ["角頭歩", "歩を進めた後は角の真上が争点。相手の飛車と角が同時に来たとき、角を逃がせるか考える。"], ["角", "角の利きは斜め。打つ前に二本の斜線をたどり、片方の標的が逃げてももう片方が残るかを見る。"], ["桂", "桂の二つの着地点を逆算する。桂を取る手がなければ、先に標的の一枚を動かす受けもある。"], ["割り打ち", "銀の斜め後ろ二か所に相手の金が来る地点を探す。打った銀を別の駒で取れないか点検。"], ["十字飛車", "飛車を打つ交点に相手の利きがないか数える。守る側は逃げながらもう一方を守れる駒を先に動かす。"], ["歩", "歩を取らせた後の空きマスに注目。相手が取らずに無視した場合に歩が成れるかも確かめる。"], ["合い", "飛車や角の線を遮った直後、合駒が取られても取り返せるか読む。守りに使った駒が相手に渡る影響も大切。"], ["受け", "相手が同じ場所にもう一枚足したら守れるか数える。守り駒を足せない場合は玉の退路を優先する。"], ["千日手", "同じ盤面だけでは決まらない。手番と双方の持ち駒が一致するか、片方が連続王手をしているかも見る。"], ["入玉|宣言勝ち", "玉を敵陣へ入れただけでは決着しない。王手の有無、敵陣にある駒の枚数、点数を確認しよう。"], ["王手", "まず玉の移動先を数え、次に王手した駒を取れるか確認。離れた飛車・角・香には合駒も試す。"]];
 function article(item,next){
  const {name,group,tip}=item;
- const ref=pages.findIndex(r=>r[5]===name||r[0]===name);
+ const ref=pages.findIndex(r=>r[6]===name||r[0]===name);
  const more=ref<0?null:pages[ref];
  const hints=['玉の隣の金銀を一枚ずつ外したつもりで、どこから王手が通るかを探そう。','飛車先の歩を交換した直後に、相手がどこへ歩を打てるか数えよう。','飛車が動いた筋と反対側の玉の安全を確認し、角の利きが止まる瞬間を探そう。','狙いを受けた後も駒が働くかを確認。奇襲には、まず王手と両取りを防ごう。','狙いの手を指した後、相手が取る・逃げる・反撃する三通りを比べよう。','一度受けた後に同じ攻めが続かないか確認。持ち駒を渡す影響も調べよう。','王手なら取る・逃げる・合駒の順に調べ、王手でなければ次の詰み筋を探そう。'];
  leaf(name,btn('backList','‹ '+Scroll.groups[group]+'の一覧')+'<div class="bookCut" id="bookCut"></div>'+shapeBoard(item,false)+'<h3>特徴と狙い</h3><p>'+tip+'</p>'+(more?'<p>'+more[1]+'</p>':'')+'<h3>実戦の見方</h3><p>'+(more?more[2]:(guide.find(([re])=>new RegExp(re).test(name))?.[1]||hints[group]))+'</p>'+(ref>=0?btn('deepB','解説と確認問題へ'):'')+links(name)+btn('nextArt','次へ　'+next.name+' ›'));
- $('bookCut').append(Scroll.banner(item));forward(name);bind('deepB',()=>readPage(ref));bind('backList',()=>atlas(group));bind('nextArt',()=>{atlas(group);$('info'+next.id).click()})
+ $('bookCut').append(Scroll.banner(item));forward(name);bind('deepB',()=>readPage(ref));bind('backList',()=>{atlas(group);$('info'+item.id)?.scrollIntoView?.({block:'center'})});bind('nextArt',()=>{atlas(group);$('info'+next.id).click()})
 }
 
 const proverbsList=[
@@ -902,5 +774,5 @@ function showProverbs(cat='すべて'){
  bind('provBack',studyHub);
 }
 
-return {branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+return {topicBar,branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
 })();
