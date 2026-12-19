@@ -1,0 +1,20 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'jp.ken2799.nihonshogi'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'jp.ken2799.nihonshogi'
+        minSdk 26
+        targetSdk 34
+        versionCode 2150
+        versionName '2.15.0'
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}
