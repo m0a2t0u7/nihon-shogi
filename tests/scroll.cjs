@@ -20,7 +20,7 @@ for(const side of [1,-1]){
  const fork=S.detect(E,s,E.apply(s,n),n,[n]);
  for(const key of ['両取り','ふんどしの桂','王手飛車取り','王手'])assert(fork.has(key),key);
 }
-const data=new Map(),ctx={E,ranked:[],localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},standing:r=>r[0]||'未対局'};
+const data=new Map(),ctx={E,Scroll:S,window:{},ranked:[],localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},standing:r=>r[0]||'未対局'};
 vm.runInNewContext(fs.readFileSync('salon.js','utf8')+';this.api=Salon',ctx);
 for(let i=0;i<12;i++){
  ctx.ranked=[E.ladder[i].rank+'（暫定）'];ctx.api.unlock();

@@ -174,7 +174,7 @@
  $('salon').addEventListener('close',()=>{if(!home.hidden)draw(profile,true)});
  document.addEventListener('click',e=>{
   if(e.target.closest('#startGame'))started=true;
-  if(!home.hidden&&e.target.closest('#startGame,[data-puzzle],[data-castle],#beginPractice'))hide();
+  if(!home.hidden&&e.target.closest('#startGame,[data-puzzle],[data-castle],#beginPractice,#watchOpening'))hide();
  },true);
  document.addEventListener('shogi-record-opened',hide);
  const back=window.shogiBack||(()=>false);

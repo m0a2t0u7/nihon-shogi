@@ -41,8 +41,11 @@ const RecordReview=(()=>{
    const pos=trial?lesson.index:review??game.moves.length;
    const total=(trial?lesson:game).moves.length;
    el('reviewPrev').disabled=pos===0;
+   const live=!reading&&!game.result&&!pausedGame;
+   nav.classList.toggle('liveMatch',live);
+   el('reviewNext').hidden=live;
    el('reviewNext').disabled=pos===total;
-   el('reviewPosition').textContent=pos+' / '+total+' 手';
+   el('reviewPosition').textContent=live?'対局中 · '+pos+'手':pos+' / '+total+' 手';
    el('reviewPosition').setAttribute('aria-label',(trial?'試し指し ':'')+total+'手中の'+pos+'手目');
    const label=trial&&lesson.replay?(autoplay?'停止':pos===total?'再生':'続き'):trial?'読み筋':pending?'中止':report?'結果':'解析';
    analyze.querySelector('strong').textContent=label;
@@ -159,7 +162,7 @@ const RecordReview=(()=>{
      cancel();paint();toast('解析できませんでした。もう一度お試しください。');
    };
    try{
-     const worker=new Worker('review-worker.js?v=2141');
+     const worker=new Worker('review-worker.js?v=2160');
      pending={id,game,ply:review,worker,timer:setTimeout(fail,20000)};
      worker.onerror=worker.onmessageerror=fail;
      worker.onmessage=({data:r})=>{
@@ -182,8 +185,8 @@ const RecordReview=(()=>{
      if(pending)fail();else toast('この環境では解析を開始できません。');
    }
  }
- el('reviewPrev').onclick=()=>el('prev').click();
- el('reviewNext').onclick=()=>el('next').click();
+ el('reviewPrev').onclick=()=>{stopAutoplay();navigate((lesson?lesson.index:review??game.moves.length)-1)};
+ el('reviewNext').onclick=()=>{stopAutoplay();navigate((lesson?lesson.index:review??game.moves.length)+1,true)};
  el('boardReturn').onclick=el('reviewBack').onclick=()=>returnGame();
  analyze.onclick=start;
  return {cancel,paint,play,sameUnfinished};

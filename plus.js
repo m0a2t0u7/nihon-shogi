@@ -26,7 +26,7 @@ function apply(){
  $('resign').textContent=data.kids?'まけました':'投了';
 }
 function settings(done){
- modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.14.1')+'（更新日：2026-12-19）</p>'+btn('commitP','変更を保存'));
+ modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.0')+'（更新日：2026-12-20）</p>'+btn('commitP','変更を保存'));
  $('sizeP').value=String(Math.max(0,['標準','大','小'].indexOf(data.size)));
  bind('commitP',()=>{
   data.name=$('nickname').value.trim()||'あなた';
@@ -142,7 +142,8 @@ function paint(){
   const player=document.querySelectorAll('.table .player')[flipped===(game.human===1)?0:1];
   player.querySelector('strong').textContent=name();
   const label=player.querySelector('span:not(.turnmark)');
-  label.textContent=standing(ranked).replace('（暫定）','*');
+  label.title=standing(ranked);
+  label.textContent=!ranked.length?'未対局':label.title.replace('（暫定）','*').replace('データ不足','不足').replace('（初勝利から推定）','');
  }
  if(data.kids){$('coachStart').textContent='おてほん';$('hint').textContent='ヒント';$('openDetails').textContent='きろく';$('confirmMode').textContent=confirmMove?'かくにん○':'かくにん×';$('newGame').textContent=three()?'3たく':'せってい'}
  if(data.dots||data.kids){
@@ -196,17 +197,29 @@ function record(g){
 function finish(win){
  if(game.mode!=='ai'||game.practice||!game.moves.length)return;
  if(game.prefs?.story&&win===game.human&&!game.assisted&&!game.usedHelp)data.story=Math.max(+data.story||0,game.prefs.story);
- const r=record(game);data.records.unshift({...r,won:win===game.human,level:game.level});data.records.length=Math.min(200,data.records.length);store();
+ store();
 }
 function awards(){
- const rs=data.records, wins=rs.filter(r=>r.won).length;
- const title=data.story>=36?'峰の覇者':data.story>=24?'城攻めの達人':data.story>=12?'十二人抜き':wins>=10?'勝負師':points()>=5?'詰めの達人':wins?'初陣の星':'挑戦者';
- const total=k=>rs.reduce((a,r)=>a+(Number(r[k])||0),0),n=Math.max(1,total('turns'));
- const values=[total('checks')*10/n,total('caps')*4/n,total('prom')*20/n,total('guards')*12/n,wins/Math.max(1,rs.length)];
+ const rows=ranked, wins=rows.filter(r=>r.score===1).length;
+ const rs=rows.filter(r=>r.detail&&typeof r.detail.type==='string'&&['turns','caps','checks','prom','guards'].every(k=>Number.isSafeInteger(r.detail[k])&&r.detail[k]>=0)).map(r=>r.detail);
+ const title=wins>=10?'勝負師':wins?'初陣の星':'挑戦者';
+ const extra=data.story>=36?'峰の覇者':data.story>=24?'城攻めの達人':data.story>=12?'十二人抜き':'';
+ const total=k=>rs.reduce((a,r)=>a+r[k],0),n=Math.max(1,total('turns'));
+ const values=[total('checks')*10/n,total('caps')*4/n,total('prom')*20/n,total('guards')*12/n,wins/Math.max(1,rows.length)];
  const point=(i,v)=>[150+Math.sin(i*1.25664)*v,125-Math.cos(i*1.25664)*v];
  const poly=(vals,fill)=>'<polygon stroke="#edc17a" fill="'+fill+'" points="'+vals.map((v,i)=>point(i,Math.min(1,v)*87).join(',')).join(' ')+'"/>';
- const types=[...new Set(rs.map(r=>r.type))];
- modal('称号・棋風','<h3>'+title+'　'+esc(standing(ranked))+'</h3><p>初勝利で初陣の星、学び5件で詰めの達人、10勝で勝負師、物語の各章制覇で十二人抜き・城攻めの達人・峰の覇者。</p><svg viewBox="0 0 300 248" width="100%">'+poly(values.map(()=>1),'none')+poly(values,'#48c1a777')+['王手','駒取り','成り','王手回避','勝率'].map((t,i)=>'<text text-anchor="middle" fill="#fff" x="'+point(i,111)[0]+'" y="'+(point(i,111)[1]+5)+'">'+t+'</text>').join('')+'</svg><p>更新後の直近'+rs.length+'局の傾向。自分の10手あたり王手1回、駒取り2.5回、成り0.5回、王手回避0.83回、勝率100%で外周。</p>'+types.map(t=>{const a=rs.filter(r=>r.type===t);return '<p>'+esc(t)+'　'+a.filter(r=>r.won).length+'勝 / '+a.length+'局</p>'}).join('')+'<canvas id="cert" width="900" height="600" style="width:100%"></canvas>'+btn('pngP','画像を保存'));
+ const groups=new Map();
+ for(const r of rows){
+  const key=rs.includes(r.detail)?r.detail.type:'詳細なし（旧記録）';
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ }
+ const status=!rows.length?'データ不足':rows.length<5?'暫定':'';
+ const graph=rs.length!==rows.length||!total('turns')?'<p>グラフはデータ不足です。詳細あり '+rs.length+' / '+rows.length+'局。欠けた記録はゼロとして扱いません。</p>':
+ '<svg viewBox="0 0 300 248" width="100%">'+poly(values.map(()=>1),'none')+poly(values,'#48c1a777')+['王手','駒取り','成り','王手回避','勝率'].map((t,i)=>'<text text-anchor="middle" fill="#fff" x="'+point(i,111)[0]+'" y="'+(point(i,111)[1]+5)+'">'+t+'</text>').join('')+'</svg><p>自分の10手あたり王手1回、駒取り2.5回、成り0.5回、王手回避0.83回、勝率100%で外周。</p>';
+ modal('称号・棋風','<h3>'+title+'　'+esc(standing(rows))+'</h3><p>推定対象 '+rows.length+'局　'+wins+'勝　'+status+'</p><p>直近30局までの推定対象AI戦。待った・ヒント・解析・お手本の使用局、練習、物語などは除外。対象内で初勝利は初陣の星、10勝で勝負師。</p>'+graph+
+ '<h3>戦法別</h3>'+([...groups].map(([k,a])=>'<p>'+esc(k)+'　'+a.filter(r=>r.score===1).length+'勝 / '+a.length+'局'+(a.length<5?'（暫定）':'')+'</p>').join('')||'<p>データ不足</p>')+
+ '<h3>学習・物語の実績（対局集計外）</h3><p>'+([points()>=5?'詰めの達人':'',extra].filter(Boolean).join('・')||'未獲得')+'</p><canvas id="cert" width="900" height="600" style="width:100%"></canvas>'+btn('pngP','画像を保存'));
  const c=$('cert'),ctx=c.getContext('2d');ctx.fillStyle='#f8ebcc';ctx.fillRect(0,0,900,600);ctx.strokeStyle='#9e753a';ctx.lineWidth=6;ctx.strokeRect(26,26,848,548);ctx.textAlign='center';ctx.fillStyle='#372614';
  ['日本将棋　棋力認定証',name()+' 殿',standing(ranked),title,new Date().toLocaleDateString('ja-JP')+'　ゲーム内の推定棋力'].forEach((v,i)=>{ctx.font=[46,40,84,40,25][i]+'px serif';ctx.fillText(v,450,130+i*92,800)});
  bind('pngP',()=>c.toBlob(blob=>download(blob,'NihonShogi.png','image/png')));
@@ -380,18 +393,202 @@ for(const [a,b,c] of puzzleDefs.slice()){
  }
 }
 apply();
-const attacks={"向かい飛車": ["角を上げて飛車を向かい合わせる", ["7776", "3334", "6766", "8384", "8877", "8485", "2888", "7162", "7968", "5142", "6867", "4232", "5948", "6152", "4838", "5354", "8786", "8586", "7786"]], "棒銀": ["飛車の前に銀を出し、歩を交換して進む", ["2726", "8384", "2625", "8485", "3938", "3334", "3827", "2233", "2726", "3132", "7776", "4344", "2524", "2324", "2625", "5142", "2524"]], "早繰り銀": ["銀を斜めに進めて３筋をこじ開ける", ["2726", "8384", "7776", "3334", "3736", "4344", "3938", "3132", "3837", "3243", "3746", "5142", "3635", "3435", "4635"]], "腰掛け銀": ["銀を５六に据え、４筋の歩交換を支える", ["7776", "3334", "2726", "4344", "4746", "8384", "3948", "7162", "4847", "5142", "4756", "4232", "4645", "4445", "5645"]], "袖飛車": ["飛車を３筋に回し、歩を交換して浮く", ["7776", "3334", "6766", "8384", "3736", "7162", "2838", "5142", "5948", "4232", "3635", "3435", "3835"]], "右四間飛車": ["飛車と銀を重ねて４筋を突破する", ["7776", "3334", "4746", "4344", "3948", "3132", "4847", "3243", "4756", "5142", "2848", "4232", "4645", "4445", "5645", "5354", "4544"]], "石田流": ["浮き飛車と角・桂を７筋に集める", ["7776", "3334", "7675", "4344", "2878", "8384", "7876", "8485", "9796", "5142", "8897", "4232", "8977", "6152", "5948", "7162", "4838", "5354", "3828", "9394", "7574", "7374", "7674"]], "ゴキゲン中飛車": ["５筋の位を取り、銀を繰り出す", ["5756", "3334", "2858", "8384", "7776", "4344", "5655", "5142", "3948", "4232", "4857", "7162", "5756", "6152", "5645", "5354", "5554"]], "嬉野流": ["引き角の斜線を生かして銀を進める", ["7968", "3334", "8879", "8384", "5756", "5142", "6857", "4232", "5746", "4344", "3736", "7162", "3635", "3435", "4635"]], "早石田": ["７筋の歩を伸ばし、飛車を浮いて交換する", ["7776", "3334", "7675", "8384", "2878", "8485", "7574", "7374", "7874", "7162", "7476", "5142", "9796", "4232", "8897"]], "地下鉄飛車": ["下段を通って１筋へ。香と飛車を重ねる", ["1716", "3334", "1615", "1314", "1918", "8384", "3736", "8485", "2937", "5142", "2829", "4232", "2919", "7162", "1514", "1114", "1814"]], "四間飛車": ["角道を閉じて飛車と銀で６筋を攻める", ["7776", "3334", "6766", "8384", "2868", "8485", "8877", "7162", "7978", "5142", "7867", "4232", "5948", "6364", "4838", "6152", "6756", "9394", "6665", "6465", "6865"]], "三間飛車": ["７筋に回った飛車で歩を取り返す", ["7776", "3334", "6766", "8384", "2878", "8485", "8877", "7162", "7968", "5142", "6867", "4232", "7675", "6152", "7788", "9394", "7574", "7374", "7874"]], "中飛車": ["中央に飛車と銀を集めて歩を交換する", ["5756", "3334", "2858", "8384", "7968", "5142", "6857", "4232", "5746", "7162", "5655", "5354", "5554", "6152", "4655"]], "原始棒銀": ["端から銀をぶつけ、２筋の飛車を通す", ["2726", "8384", "2625", "8485", "3938", "3334", "3827", "2233", "2726", "7162", "2615", "5142", "1716", "4232", "1524", "2324", "2524", "3324", "2824"]]};
+const attacks={
+ "向かい飛車": [
+  "角を上げて飛車を向かい合わせる",
+  [
+   "7776",
+   "3334",
+   "6766",
+   "8384",
+   "8877",
+   "8485"
+  ]
+ ],
+ "棒銀": [
+  "飛車の前に銀を出し、歩を交換して進む",
+  [
+   "2726",
+   "8384",
+   "2625",
+   "8485",
+   "3938",
+   "3334",
+   "3827",
+   "2233"
+  ]
+ ],
+ "早繰り銀": [
+  "銀を斜めに進めて３筋をこじ開ける",
+  [
+   "2726",
+   "8384",
+   "7776",
+   "3334",
+   "3736",
+   "4344"
+  ]
+ ],
+ "腰掛け銀": [
+  "銀を５六に据え、４筋の歩交換を支える",
+  [
+   "7776",
+   "3334",
+   "2726",
+   "4344",
+   "4746",
+   "8384",
+   "3948",
+   "7162",
+   "4847",
+   "5142"
+  ]
+ ],
+ "袖飛車": [
+  "飛車を３筋に回し、歩を交換して浮く",
+  [
+   "7776",
+   "3334",
+   "6766",
+   "8384",
+   "3736",
+   "7162"
+  ]
+ ],
+ "右四間飛車": [
+  "飛車と銀を重ねて４筋を突破する",
+  [
+   "7776",
+   "3334",
+   "4746",
+   "4344",
+   "3948",
+   "3132",
+   "4847",
+   "3243",
+   "4756",
+   "5142"
+  ]
+ ],
+ "石田流": [
+  "浮き飛車と角・桂を７筋に集める",
+  [
+   "7776",
+   "3334",
+   "7675",
+   "4344",
+   "2878",
+   "8384",
+   "7876",
+   "8485",
+   "9796",
+   "5142",
+   "8897",
+   "4232"
+  ]
+ ],
+ "ゴキゲン中飛車": [
+  "５筋の位を取り、銀を繰り出す",
+  [
+   "5756",
+   "3334",
+   "2858",
+   "8384",
+   "7776",
+   "4344"
+  ]
+ ],
+ "嬉野流": [
+  "引き角の斜線を生かして銀を進める",
+  [
+   "7968",
+   "3334"
+  ]
+ ],
+ "早石田": [
+  "７筋の歩を伸ばし、飛車を浮いて交換する",
+  [
+   "7776",
+   "3334",
+   "7675",
+   "8384"
+  ]
+ ],
+ "地下鉄飛車": [
+  "下段を通って１筋へ。香と飛車を重ねる",
+  [
+   "1716",
+   "3334",
+   "1615",
+   "1314"
+  ]
+ ],
+ "四間飛車": [
+  "角道を閉じて飛車と銀で６筋を攻める",
+  [
+   "7776",
+   "3334",
+   "6766",
+   "8384"
+  ]
+ ],
+ "三間飛車": [
+  "７筋に回った飛車で歩を取り返す",
+  [
+   "7776",
+   "3334",
+   "6766",
+   "8384"
+  ]
+ ],
+ "中飛車": [
+  "中央に飛車と銀を集めて歩を交換する",
+  [
+   "5756",
+   "3334"
+  ]
+ ],
+ "原始棒銀": [
+  "端から銀をぶつけ、２筋の飛車を通す",
+  [
+   "2726",
+   "8384",
+   "2625",
+   "8485",
+   "3938",
+   "3334",
+   "3827",
+   "2233"
+  ]
+ ]
+};
 function example(i){
  const [title,seq,tip]=castleDefs[i];
  if(!attacks[title])return {...castle(title,seq,tip),demo:true};
- const [aim,line]=attacks[title],states=[E.initial()],moves=[],notes=[aim+'（相手の応手は形を示すための参考手順です）'];
+ const [aim,line]=attacks[title],states=[E.initial()],moves=[],notes=['開始局面までの例。'+aim];
  for(const token of line){
   const s=states.at(-1),m=E.legal(s).find(v=>v.from===sq(token.slice(0,2))&&v.to===sq(token.slice(2))&&!v.promote);
   if(!m)throw Error(title+' '+token);
   moves.push(m);states.push(E.apply(s,m));
   notes.push((s.turn===1?'▲':'△')+notation(s,m)+'　'+aim);
  }
- return {kind:'castle',demo:true,title,states,moves,index:0,notes};
+ return {kind:'castle',demo:true,branch:true,title,states,moves,index:0,notes};
+}
+function branchChoice(i){
+ const line=example(i);
+ const options=line.states.map((s,k)=>s.turn===1?
+  '<option value="'+k+'">'+(k?k+'手目の後　△'+notation(line.states[k-1],line.moves[k-1]):'初期局面')+'</option>':'').join('');
+ modal(line.title+'・分岐練習','<p>'+esc(attacks[line.title][0])+'</p><p>あなたは先手です。どの合法手からでも続けられます。相手は毎回局面を読みます。別の手は「待った」で試せます。</p>'+
+ '<label for="branchStart">開始局面</label><select id="branchStart">'+options+'</select>'+
+ '<label for="branchRank">相手の強さ</label><select id="branchRank">'+E.ordered.map(r=>'<option value="'+r.id+'">'+r.rank+'</option>').join('')+'</select>'+
+ '<p>練習は成績に含みません。進行中の対局は棋譜に残ります。</p><button class="primary full" id="beginPractice">この局面から指す</button>'+btn('watchOpening','開始局面まで再生')+btn('backBranch','学ぶに戻る'));
+ $('branchStart').value=String(line.moves.length);
+ $('branchRank').value=String(game.level);
+ bind('beginPractice',()=>startPractice(E.clone(line.states[+$('branchStart').value]),1,+$('branchRank').value));
+ bind('watchOpening',()=>{
+  stopAutoplay();stopAI();coach=null;lesson=line;selected=null;hintLine=null;hintMarks=[];flipped=false;close();render();startAutoplay();
+ });
+ bind('backBranch',studyHub);
 }
 function studyHub(){
  const section=(label,body)=>'<details><summary style="padding:14px 4px;color:inherit;cursor:pointer">'+label+'</summary><div class="choicegrid">'+body+'</div></details>';
@@ -401,7 +598,7 @@ function studyHub(){
  const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
  return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›</button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
  }).join('');
- const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||line.split(' ').length)+'手 ▶ 自動再生</small></button>').join('');
+ const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>分岐練習・導入を再生</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||line.split(' ').length)+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();
  const nextHint=tr.due?'復習の時期が来た本棚（'+tr.due+'件）がおすすめです。':tr.depth?'今日の'+tr.depth+'手詰め（残り'+(3-tr.done)+'問）がおすすめです。':'戦術図鑑やクイズで次の技を覚えましょう。';
  const cats='<div class="studyCrumb" role="status"><span>現在地：<strong>学ぶ ＞ 一覧</strong></span><small>次のおすすめ：'+nextHint+'</small></div>'+
@@ -411,17 +608,18 @@ function studyHub(){
   '<button id="catAtlas" class="outline">定石・図鑑 ('+Scroll.rows.length+')</button>'+
   '<button id="catPuzzle" class="outline">詰将棋 ('+puzzleDefs.length+')</button>'+
   '<button id="catLesson" class="outline">レッスン ('+lessons.length+')</button>'+
-  '<button id="catProverb" class="outline">格言 (15)</button>'+
+  '<button id="catProverb" class="outline">格言 ('+proverbsList.length+')</button>'+
   '</div>';
  modal('将棋を学ぶ',cats+btn('readNow','将棋の本棚 ・ 戦術図鑑')+btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+btn('proverbsBtn','将棋の格言集（実在の基本格言）')+'<h3 id="secCastle">お手本で覚える（囲い・戦法）</h3>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3 id="secPuzzle">詰将棋　全'+puzzleDefs.length+'問</h3>'+catalog);
  $('modalBody').scrollTop=0;
- bind('readNow',shelf);bind('techQuiz',quizMenu);bind('proverbsBtn',showProverbs);
+ bind('readNow',shelf);bind('techQuiz',quizMenu);bind('proverbsBtn',()=>showProverbs());
  bind('catCastle',()=>{const d=$('modalBody').querySelectorAll('details')[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
  bind('catAttack',()=>{const d=$('modalBody').querySelectorAll('details')[1];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
  bind('catAtlas',()=>atlas(0));
  bind('catPuzzle',()=>$('secPuzzle')?.scrollIntoView({behavior:'smooth',block:'start'}));
  bind('catLesson',academy);
- bind('catProverb',showProverbs);
+ bind('catProverb',()=>showProverbs());
+ document.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>branchChoice(+b.dataset.branch));
  document.querySelectorAll('[data-castle]').forEach(b=>b.onclick=()=>{stopAutoplay();stopAI();coach=null;lesson=example(+b.dataset.castle);selected=null;hintLine=null;hintMarks=[];flipped=false;close();render();startAutoplay()});
  document.querySelectorAll('[data-puzzle]').forEach(b=>b.onclick=()=>openPuzzle(+b.dataset.puzzle));
 }
@@ -570,7 +768,7 @@ const extraLinks={
 function forward(term){
  const resolved=term==='穴熊'?'振り飛車穴熊':term;
  const index=castleDefs.findIndex(([t])=>t===resolved);
- if(index>=0)bind('watchB',()=>{studyHub();document.querySelector('[data-castle="'+index+'"]')?.click()});
+ if(index>=0)bind('watchB',()=>{studyHub();document.querySelector('[data-castle="'+index+'"],[data-branch="'+index+'"]')?.click()});
  else if(extraLinks[term])bind('watchB',extraLinks[term][1]);
  const plan=plans.indexOf(term==='金矢倉'?'矢倉':term);
  if(plan>0)bind('versusB',()=>{newGameDialog();$('mode').value='ai';$('mode').onchange();$('planP').value=String(plan);$('startGame').scrollIntoView({block:'nearest'})});
@@ -656,9 +854,6 @@ function article(item,next){
  $('bookCut').append(Scroll.banner(item));forward(name);bind('deepB',()=>readPage(ref));bind('backList',()=>atlas(group));bind('nextArt',()=>{atlas(group);$('info'+next.id).click()})
 }
 
-return {nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
-})();
-
 const proverbsList=[
  ['駒','歩のない将棋は負け将棋','持ち歩は攻めにも受けにも不可欠。むやみに歩切れにならないようにする。'],
  ['駒','一歩千金','たった一枚の歩でも、攻めや受けの要所で千金に値する働きをする。'],
@@ -668,9 +863,9 @@ const proverbsList=[
  ['駒','金は斜めに誘え','金は斜め後ろに動けないため、斜めから絡んで崩すと効果的。'],
  ['駒','角の頭は丸い','斜めに強い角は真前へ進めない弱点がある。相手の角の頭を狙う手筋につながる。'],
  ['駒','飛車先の歩交換三つの得あり','飛車先の歩交換は、持ち歩が増える・歩のあったマスへ駒を進められる・飛車先が敵陣に直射するの三つの得がある。'],
- ['攻め','端歩は突け','端の歩を突いておくと、玉の逃げ道確保や端攻めの足掛かりになる。'],
+ ['攻め','手のない時は端歩を突け','急いで攻めたり受けたりする必要がなく、指す手に迷うときは、端歩を突いて玉の逃げ道や将来の攻めの足場を作る。'],
  ['攻め','開戦は歩の突き捨てから','歩を捨てて相手の駒を動かすと、攻めの突破口が生まれやすい。'],
- ['攻め','囲い崩しは端から','堅い囲いほど正面突破は難しく、端や斜めから絡むのが有効。'],
+
  ['攻め','攻めは飛車角銀桂','飛車・角・銀・桂の四種類で攻めを組み立て、金は守りに残すと均衡が取りやすい。'],
  ['攻め','三歩持ったら継ぎ歩に垂れ歩','持ち歩が三枚あれば、歩を継いで相手の守りを釣り上げ、垂れ歩で拠点を作る手筋が使える。'],
  ['攻め','五三のと金に負けなし','相手陣の五三（後手なら五七）にできると金は、攻防に絶大な威力を発揮する。'],
@@ -693,16 +888,19 @@ const proverbsList=[
  ['終盤','長い詰みより短い必至','読み切れず失敗しやすい長い詰みより、短い必至をかけるほうが勝ちにつながりやすい。'],
  ['終盤','中段玉寄せ難し','中段へ逃げ出した玉は退路が広く、捕まえにくい。'],
  ['終盤','大駒は離して打て','飛車や角は相手陣の近くへ打つより、離して打つと反撃を受けにくく長い利きを活かせる。'],
- ['終盤','打ち歩詰めに詰みあり','歩を打って詰まない局面は、その数手前の手順を変えると詰み筋が見つかることがある。']
+ ['終盤','打ち歩詰めに詰みの余地あり','打ち歩詰めになる形は別の手順で詰むことが多い。歩を打つ前の局面に戻り、手順を見直そう。']
 ];
 function showProverbs(cat='すべて'){
  const cats=['すべて','駒','攻め','守り','寄せ','終盤'];
  const rows=proverbsList.filter(p=>cat==='すべて'||p[0]===cat);
  modal('将棋の格言集',
-  '<p class="muted">古くから伝わる実在の将棋格言のみを収録しています。</p>'+
+  '<p class="muted">局面に応じた考え方を、格言と解説で紹介します。</p>'+
   '<div class="choicegrid">'+cats.map(c=>'<button class="'+(c===cat?'primary':'outline')+'" data-pcat="'+c+'">'+c+'</button>').join('')+'</div>'+
   rows.map(([c,t,d])=>'<article class="rankCard"><small>'+c+'</small><strong>'+t+'</strong><span>'+d+'</span></article>').join('')+
   btn('provBack','学ぶに戻る'));
  document.querySelectorAll('[data-pcat]').forEach(b=>b.onclick=()=>showProverbs(b.dataset.pcat));
  bind('provBack',studyHub);
 }
+
+return {branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+})();

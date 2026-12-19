@@ -5,7 +5,7 @@ const initial=E.initial();
 const fixture=E.initial();
 fixture.b.fill(0);
 fixture.b[4]=-8;fixture.b[22]=5;fixture.b[76]=8;fixture.h[1][5]=1;
-assert.equal(E.ladder.length,12);
+assert.equal(E.ladder.length,27);
 for(const [i,profile] of E.ladder.entries()){
  const level=i+1;
  const options={...profile,level,ladderGame:true,random:()=>0.25};
@@ -21,5 +21,5 @@ for(const [i,profile] of E.ladder.entries()){
  }
 }
 assert.equal(session.restore({mode:'ai',level:9,human:1,moves:[]}).rated,false);
-assert.throws(()=>session.restore({mode:'ai',level:13,human:1,moves:[]}));
-console.log('All 12 profiles: legal moves, session restore, forced mate and timeout fallback passed.');
+assert.throws(()=>session.restore({mode:'ai',level:28,human:1,moves:[]}));
+console.log('All 27 profiles: legal moves, session restore, forced mate and timeout fallback passed.');
