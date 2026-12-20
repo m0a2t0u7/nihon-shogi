@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['stable-signature.json']
+    paths: ['stable-signature.json', '.github/workflows/publish-stable.yml']
 permissions:
   contents: write
 jobs:
@@ -33,8 +33,10 @@ jobs:
         run: |
           set -euo pipefail
           tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
-          "$tools" verify --print-certs nihon-shogi.apk > cert.txt
-          grep -Fx 'Signer #1 certificate SHA-256 digest: d2a05ed24a227fa3132b542c8c44c16f9d30aba97a975340f788a53beac8052b' cert.txt
+          "$tools" verify --verbose --print-certs --print-certs-pem nihon-shogi.apk | tee cert.txt
+          test "$(grep -c 'BEGIN CERTIFICATE' cert.txt)" -eq 1
+          actual=$(openssl x509 -in cert.txt -outform DER | sha256sum | cut -d ' ' -f 1)
+          test "$actual" = d2a05ed24a227fa3132b542c8c44c16f9d30aba97a975340f788a53beac8052b
           "$(dirname "$tools")/aapt" dump badging nihon-shogi.apk > package.txt
           grep -F "package: name='jp.ken2799.nihonshogi.stable'" package.txt
       - uses: softprops/action-gh-release@v2
