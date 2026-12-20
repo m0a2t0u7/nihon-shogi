@@ -1,0 +1,45 @@
+name: Publish verified Japanese Shogi APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['stable-signature.json']
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Get the unsigned build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download signing-input -p signing-input.zip
+      - name: Reproduce the exact offline signed file
+        run: |
+          python3 - <<'PY'
+          import base64,hashlib,json,zlib,zipfile
+          from pathlib import Path
+          data=json.loads(Path('stable-signature.json').read_text())
+          raw=zipfile.ZipFile('signing-input.zip').read('app-release-unsigned.apk')
+          assert hashlib.sha256(raw).hexdigest()==data['raw']
+          apk=b''.join(raw[x[0]:x[0]+x[1]] if isinstance(x,list) else zlib.decompress(base64.b64decode(x)) for x in data['segments'])
+          assert hashlib.sha256(apk).hexdigest()==data['signed']
+          Path('nihon-shogi.apk').write_bytes(apk)
+          PY
+      - name: Verify signer and app ID before publishing
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$tools" verify --print-certs nihon-shogi.apk > cert.txt
+          grep -Fx 'Signer #1 certificate SHA-256 digest: d2a05ed24a227fa3132b542c8c44c16f9d30aba97a975340f788a53beac8052b' cert.txt
+          "$(dirname "$tools")/aapt" dump badging nihon-shogi.apk > package.txt
+          grep -F "package: name='jp.ken2799.nihonshogi.stable'" package.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: 日本将棋 新版 APK
+          body: 旧版と共存できます。新版同士の更新には同じ署名鍵を使用します。旧版のデータは自動移行しません。
+          files: nihon-shogi.apk
