@@ -3,6 +3,7 @@ name: Build APK
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - 'android/**'
       - '.github/workflows/build-apk.yml'
@@ -31,16 +32,16 @@ jobs:
           cp *.js *.css android/app/src/main/assets/www/
           cp -r assets android/app/src/main/assets/www/
 
-      - name: Build debug APK
+      - name: Build unsigned release for offline signing
         working-directory: android
-        run: gradle assembleDebug --stacktrace
+        run: gradle assembleRelease --stacktrace
 
-      - name: Prepare APK file
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk nihon-shogi.apk
+      - name: Package signing input
+        run: zip -j signing-input.zip android/app/build/outputs/apk/release/app-release-unsigned.apk
 
-      - name: Publish to release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-latest
-          name: 日本将棋 APK
-          files: nihon-shogi.apk
+          tag_name: signing-input
+          name: Offline signing input (not installable)
+          prerelease: true
+          files: signing-input.zip
