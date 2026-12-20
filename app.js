@@ -64,7 +64,7 @@ const last=lesson?lesson.moves?.[lesson.index-1]:game.moves[(review??game.moves.
 $('board').innerHTML=Array.from({length:81},(_,n)=>{let i=flipped?80-n:n,p=s.b[i],poss=selected&&legal.some(m=>m.to===i&&(selected.from<0?m.from<0&&m.drop===selected.drop:m.from===selected.from));return `<button class="cell ${last?.to===i?'lastmove':''} ${last?.from===i?'lastfrom':''} ${last?.to===i&&changed?'justmoved':''} ${checkedKing===i?'incheck':''} ${selected?.from===i?'selected':''} ${poss?'legal':''} ${hintMarks.includes(i)?'hinted':''}" role="gridcell" data-i="${i}" tabindex="${i===lastFocus?0:-1}" aria-label="${coord(i)} ${p?(p>0?'先手':'後手')+fullNames[E.type(p)]:'空き'}${poss?' 移動できます':''}" ${selected?.from===i?'aria-selected="true"':''}>${p?pieceHTML(p):''}</button>`}).join('');
 for(let [id,owner] of [['handTop',top],['handBottom',-top]]){let list=[],qtyTotal=0;for(let t of [7,6,5,4,3,2,1])if(s.h[owner][t]){qtyTotal+=s.h[owner][t];list.push(`<button data-drop="${t}" data-owner="${owner}" class="${selected?.drop===t&&owner===o?'selected':''}" ${owner!==o||!canSelectPiece()?'disabled':''} aria-label="${owner===1?'先手':'後手'}の持ち駒 ${E.names[t]} ${s.h[owner][t]}枚">${pieceHTML(owner*t,true)}<span class="qty">${s.h[owner][t]}</span></button>`)}const unusedOpp=id==='handTop'&&(lesson?.kind==='puzzle'||game.practice);if(unusedOpp){const kids=window.Plus?.kids?.();const lbl=lesson?.kind==='puzzle'?(kids?`あいての もちごま（${qtyTotal}まい・つかいません）`:`玉方の持ち駒（${qtyTotal}枚・この問題では使いません）`):(kids?`あいての もちごま（${qtyTotal}まい・おりたたみ）`:`相手の持ち駒（${qtyTotal}枚・折りたたむ）`);$(id).classList.add('hand-unused');$(id).innerHTML=`<details class="hand-collapse"><summary>${lbl}</summary><div class="hand-inner">${list.join('')||'<span class="none">持ち駒 なし</span>'}</div></details>`}else{$(id).classList.remove('hand-unused');$(id).innerHTML=list.join('')||`<span class="none">${window.Plus?.kids?.()?'もちごま なし':'持ち駒 なし'}</span>`}}
 function playerName(owner){return game.mode==='human'?(owner===1?'先手':'後手'):(owner===game.human?'あなた':'将棋AI')}
-$('opponentName').textContent=lesson?'玉方 / お手本':playerName(top);$('selfName').textContent=lesson?'練習局面':playerName(-top);$('opponentSub').textContent=(game.mode==='ai'&&top!==game.human&&!lesson?`${rankName(game.level)} · `:'')+(top===1?'先手':'後手');$('selfSub').textContent=(game.mode==='ai'&&-top!==game.human&&!lesson?`${rankName(game.level)} · `:'')+(-top===1?'先手':'後手');
+$('opponentName').textContent=lesson?'玉方':playerName(top);$('selfName').textContent=lesson?'練習局面':playerName(-top);$('opponentSub').textContent=lesson?'お手本':(game.mode==='ai'&&top!==game.human&&!lesson?`${rankName(game.level)} · `:'')+(top===1?'先手':'後手');$('selfSub').textContent=(game.mode==='ai'&&-top!==game.human&&!lesson?`${rankName(game.level)} · `:'')+(-top===1?'先手':'後手');
 $('topTurn').textContent=o===top&&(lesson||!game.result)?'手番':'';$('bottomTurn').textContent=o===-top&&(lesson||!game.result)?'手番':'';document.querySelector('.player').classList.toggle('current-player',o===top);document.querySelector('.player.bottom').classList.toggle('current-player',o===-top);
 const indicator=$('rankingStatus');
 if(indicator){
@@ -81,7 +81,7 @@ const curIdx=lesson?lesson.index:review??game.moves.length;const curPrev=last?(l
 if(boardFocus)$('board').querySelector(`[data-i="${lastFocus}"]`)?.focus({preventScroll:true});
 $('hint').disabled=!playable()||!!lesson;$('hint').title='ヒントを使うと、この対局は棋力推定の対象外になります';$('undo').disabled=!game.moves.length||!!game.result||!!lesson;$('undo').title='待ったを使うと、この対局は棋力推定の対象外になります';if($('analyzePosition'))$('analyzePosition').title='対局中に分析すると、この対局は棋力推定の対象外になります';$('resign').disabled=!!game.result||!!lesson||review!==null;$('undo').disabled ||= review!==null||(game.mode==='ai'&&game.human===-1&&game.moves.length===1);$('export').disabled=!!lesson;
 $('recordTitle').textContent=lesson?lesson.kind==='castle'?'手順のお手本':'詰みの練習':'棋譜';let moves=lesson?lesson.moves:game.moves,states=lesson?lesson.states:game.states,idx=lesson?lesson.index:review??moves.length;
-$('record').innerHTML=moves?.length?moves.map((m,i)=>`<button class="recordrow ${idx===i+1?'current':''}" data-ply="${i+1}"><small>${i+1}</small><span>${states[i].turn===1?'▲':'△'} ${notation(states[i],m)}</span></button>`).join(''):`<p class="empty">${lesson?'持ち駒も使えます。<br>玉の逃げ道をよく見ましょう。':'最初の一手から、<br>対局の記録がここに残ります。'}</p>`;
+$('record').innerHTML=moves?.length?moves.map((m,i)=>`<button class="recordrow ${idx===i+1?'current':''}" data-ply="${i+1}"><small>${i+1}</small><span><i class="moveSide">${states[i].turn===1?'▲':'△'}</i> ${notation(states[i],m)}</span></button>`).join(''):`<p class="empty">${lesson?'持ち駒も使えます。<br>玉の逃げ道をよく見ましょう。':'最初の一手から、<br>対局の記録がここに残ります。'}</p>`;
 $('position').textContent=lesson?`${idx} / ${moves?.length||0}`:review===null?'現在の局面':`${review} / ${moves.length}`;$('first').disabled=idx===0||lesson?.kind==='puzzle';$('prev').disabled=$('first').disabled;$('next').disabled=idx===(moves?.length||0)||lesson?.kind==='puzzle';$('last').disabled=$('next').disabled;$('returnGame').hidden=!lesson&&review===null;
 $('hintPanel').hidden=!hintLine&&!engineError;if(engineError){$('hintPanel').innerHTML='<span>AIの思考を完了できませんでした。</span><button id="retryAI">もう一度考える</button>';$('retryAI').onclick=()=>{engineError=false;render();if(game.state.turn!==game.human)maybeAI();else $('hint').click()}} if(hintLine?.length){const kids=window.Plus?.kids?.();$('hintPanel').innerHTML=`<div class="hint-head"><strong>${kids?'おすすめ：':'最善手候補：'}${notation(game.state,hintLine[0])}</strong><small class="enginecredit">${hintEngine==='yaneuraou'?'やねうら王・水匠Petite':'内蔵AI'}の読み</small></div><div class="hint-explain"><b>${kids?'かいせつ：':'解説：'}</b>${movePoint(game.state,hintLine[0])}</div><div class="hint-actions"><button id="showPV">${kids?'よみすじ':'読み筋を見る'}</button><button id="applyHint">${kids?'このてをさす':'この手を指す'}</button></div>`;$('showPV').onclick=showPV;$('applyHint').onclick=()=>{if(playable()&&hintOrigin===E.key(game.state)&&hintLine?.[0]){game.assisted=true;makeMove(hintLine[0])}}}
 $('sound').textContent=sound?(window.Plus?.kids?.()?'おと ON':'音 ON'):(window.Plus?.kids?.()?'おと OFF':'音 OFF');$('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');$('playNav').classList.toggle('active',!lesson);$('learnNav').classList.toggle('active',!!lesson);applyKidsMode();renderStudio();renderTutor();Salon.faces();window.Plus?.paint();window.Plus?.topicBar();
@@ -101,6 +101,7 @@ $('sound').textContent=sound?(window.Plus?.kids?.()?'おと ON':'音 ON'):(windo
  if(explanation)explanation.hidden=true;
  if(hintLine?.length && !panel.hidden && $('showPV')){
    const more=document.createElement('button');
+   if(matchMedia('(min-width:761px)').matches)requestAnimationFrame(()=>{if(!panel.hidden)panel.scrollIntoView({block:'nearest'})});
    more.id='hintMore';more.textContent='解説';
    $('showPV').before(more);
    more.onclick=()=>{
@@ -109,7 +110,7 @@ $('sound').textContent=sound?(window.Plus?.kids?.()?'おと ON':'音 ON'):(windo
        note=document.createElement('section');note.id='hintExplanation';
        $('studySidebar').prepend(note);
      }
-     note.textContent=panel.querySelector('strong').textContent+'　'+panel.querySelector('span').textContent+'（'+panel.querySelector('small').textContent+'）';
+     note.textContent=panel.querySelector('strong').textContent+'　'+panel.querySelector('.hint-explain').textContent+'（'+panel.querySelector('small').textContent+'）';
      note.hidden=false;
      $('openDetails').click();
      $('detailsDrawer').scrollTop=0;
@@ -125,6 +126,32 @@ try{
  const saved=JSON.parse(localStorage.getItem('nihon-shogi-ladder')||'[]');
  if(Array.isArray(saved)) ranked=saved.filter(r=>r&&Number.isInteger(r.level)&&E.ladder[r.level-1]&&[0,.5,1].includes(r.score)).slice(-30);
 }catch{}
+// Older builds excluded assisted games. Reconcile retained results once by game ID.
+function reconcileResults(){
+ const seen=new Map(), minimum={};
+ const before=JSON.stringify(stats);
+ for(const g of [...archive,game]){
+  if(!g?.started||!g.result||g.mode!=='ai'||!E.ladder[g.level-1]||
+     ![1,-1,0].includes(g.result.winner)||![1,-1].includes(g.human))continue;
+  if(!seen.has(g.started)||g.counted)seen.set(g.started,g);
+ }
+ for(const g of seen.values()){
+  const field=g.result.winner===0?'draw':g.result.winner===g.human?'win':'lose';
+  const row=stats[g.level]??={win:0,lose:0,draw:0};
+  if(!g.counted)row[field]++;
+  const floor=minimum[g.level]??={win:0,lose:0,draw:0};
+  row[field]=Math.max(row[field],++floor[field]);
+ }
+ const changed=[...archive,game].filter(g=>g?.result&&!g.counted&&seen.has(g.started));
+ if(!changed.length&&before===JSON.stringify(stats))return;
+ for(const g of changed)g.counted=true;
+ try{
+  localStorage.setItem('nihon-shogi-stats',JSON.stringify(stats));
+  localStorage.setItem('nihon-shogi-archive',JSON.stringify(archive));
+  if(changed.includes(game))localStorage.setItem('nihon-shogi-game',JSON.stringify(ShogiSession.compact(game)));
+ }catch{storageOkay=false}
+}
+reconcileResults();
 function totalGames(){return Object.values(stats).reduce((a,s)=>a+s.win+s.lose+s.draw,0)}
 function statsSummary(){
  const all=Object.values(stats).reduce((a,s)=>({win:a.win+s.win,lose:a.lose+s.lose,draw:a.draw+s.draw}),{win:0,lose:0,draw:0});
@@ -144,17 +171,18 @@ function standing(rows){
    const delta=rows.reduce((a,r,i)=>a+Math.pow(.96,rows.length-1-i)*(r.score-expected(E.lv(r.level))),.5-expected(high));
    if(delta>0)lo=x;else hi=x;
  }
- return rankName(E.orderIds[Math.round((lo+hi)/2)-1])+(rows.length<5?'（暫定）':'');
+ return rankName(E.orderIds[Math.min(Math.round((lo+hi)/2),badges.best+1)-1])+(rows.length<5?'（暫定）':'');
 }
 // Use ordinal strength, never the legacy storage id, for promotion thresholds.
 const badgeName=n=>n?rankName(E.orderIds[n-1]):'未認定';
 const required=n=>n<=5?2:n<=15?3:n<=20?4:n<=23?5:6;
 const marks=a=>a.filter(x=>x===1).length;
 function advance(log,row){
- for(let n=1;n<=E.lv(row.level);n++){
+ const next=log.best+1;
+ for(let n=1;n<=Math.min(next,E.lv(row.level));n++){
   const k=required(n),a=log.games[n-1];
   a.push(row.score);if(a.length>2*k-1)a.shift();
-  if(marks(a)>=k)log.best=Math.max(log.best,n);
+  if(n===next&&row.score===1&&marks(a)>=k)log.best=n;
  }
  return log;
 }
@@ -173,7 +201,7 @@ function target(n=badges.best+1){
  const a=badges.games[n-1],k=required(n),limit=2*k-1;
  if(!a)return '七段達成 ・ 最高段位';
  let need=0,trial=a.slice();
- while(marks(trial)<k){need++;trial=[...trial,1].slice(-limit)}
+ while(!need||marks(trial)<k){need++;trial=[...trial,1].slice(-limit)}
  return badgeName(n)+'以上にあと'+need+(need>1?'連勝':'勝');
 }
 function road(){
@@ -186,7 +214,7 @@ function rankDetails(){
   const n=i+1,k=required(n),rows=ranked.filter(r=>r.level===id),w=rows.filter(r=>r.score===1).length,l=rows.filter(r=>!r.score).length;
   return '<tr'+(n===badges.best+1?' class="nextGrade"':'')+'><td>'+rank+'</td><td>'+(rows.length?w+'勝'+l+'敗'+(rows.length-w-l? (rows.length-w-l)+'分':''):'データ不足')+'</td><td>'+(rows.length?Math.round(100*w/rows.length)+'%':'データ不足')+'</td><td>'+(n<=badges.best?'達成':marks(badges.games[i])+'/'+k+'勝')+'</td></tr>';
  }).join('');
- return '<p class="muted">認定は同じ級段以上への勝利を合算。連勝は最短の目安で、途中で負けても期間内の勝ちは残ります。飛び級あり、降級なし。○勝ち ●負け △引き分け</p>'+
+ return '<p class="muted">認定は同じ級段以上への勝利を合算。連勝は最短の目安で、途中で負けても期間内の勝ちは残ります。一度に上がるのは1段階まで。降級はありません。○勝ち ●負け △引き分け</p>'+
  '<p>20〜16級　直近3局で2勝<br>15〜6級　直近5局で3勝<br>5〜1級　直近7局で4勝<br>初〜三段　直近9局で5勝<br>四〜七段　直近11局で6勝</p>'+
  '<p class="muted">通常のAI戦で挑戦。練習や助言の利用、途中の段級位変更は対象外です。</p>'+
  '<details class="rankHistory"><summary>相手別の勝率と全'+E.ordered.length+'段階の進み具合</summary><p>成績・勝率は推定対象の直近30局から、各相手のみを集計。認定欄には格上戦も含みます。</p><table class="statstable"><thead><tr><th>相手</th><th>成績</th><th>勝率</th><th>認定</th></tr></thead><tbody>'+list+'</tbody></table></details>';
@@ -641,7 +669,7 @@ function makeMove(m){if(coach&&!coachApplying&&game.state.turn===game.human)coac
  if(!Plus.before(m))return;game.state=E.apply(game.state,m);game.moves.push(m);game.states.push(E.clone(game.state));selected=null;review=null;hintLine=null;hintMarks=[];finishCheck();save();render();markMove(game.states.at(-2),game.state,m,!!game.result&&E.check(game.state)&&!E.legal(game.state).length);$('record').scrollTop=$('record').scrollHeight;if(!game.result)maybeAI()}
 function paintRematch(){
  const previous=game,show=!!game.result&&!pausedGame&&!lesson&&review===null&&!game.practice;
- const advance=show&&!!Plus.nextStage(),tools=$('boardRematch').parentElement;
+ const advance=show&&!!window.Plus?.nextStage(),tools=$('boardRematch').parentElement;
  tools.classList.toggle('finished',show);
  tools.classList.toggle('withNext',advance);
  $('boardSettings').hidden=$('boardRematch').hidden=!show;
@@ -658,7 +686,7 @@ function quickMatch(previous,advance=false){
  fresh.left=Array(2).fill([0,600,300,0,0][fresh.clock]);
  beginMatch(fresh,previous.human,previous.mode,next?.lv??previous.level,previous.pace||'standard');
 }
-function result(text,winner,reason){const finishedGame=game;const before=badges.best;Plus.finish(winner);coach=null;game.result={text,winner,reason};Scroll.finish(reason);stopAI();if(!game.counted&&game.mode==='ai'&&!game.practice&&!game.assisted){let v=stats[game.level]??{win:0,lose:0,draw:0};v[winner===0?'draw':winner===game.human?'win':'lose']++;stats[game.level]=v;countRank(winner);game.counted=true}save();archiveCurrent();paintRematch();setTimeout(()=>{if($('modal').open||!game.result||game!==finishedGame||review!==null||lesson||document.body.classList.contains('inLobby'))return;modal(text,`<p class="eyebrow">終 局 · ${game.moves.length} 手</p><p class="fulltext">${esc(reason)}</p>${game.practice||pausedGame?'':(Plus.nextStage()?'<button class="primary full" id="advanceEnd">次の相手へ　›</button>':'')+'<button class="full '+(Plus.nextStage()?'outline':'primary')+'" id="rematchEnd">同じ条件でもう一局</button>'}${game.mode==="ai"&&!game.practice?(badges.best>before?'<h3>祝　'+badgeName(badges.best)+' 認定！</h3>':'')+rankCard()+(game.unrated||game.assisted||!game.rated||!game.moves.length?"<p>この対局は棋力推定の対象外です。</p>":""):""}<div class="choicegrid"><button class="outline" id="reviewEnd">棋譜を振り返る</button><button class="outline" id="newEnd">設定を変更</button></div>`);$('modalBody').insertAdjacentHTML('beforeend','<button id="fullReview" class="outline full">一局を解析する</button>');$('fullReview').onclick=Plus.analyze;Plus.postGame();
+function result(text,winner,reason){const finishedGame=game;const before=badges.best;Plus.finish(winner);coach=null;game.result={text,winner,reason};Scroll.finish(reason);stopAI();if(!game.counted&&game.mode==='ai'){let v=stats[game.level]??{win:0,lose:0,draw:0};v[winner===0?'draw':winner===game.human?'win':'lose']++;stats[game.level]=v;if(!game.practice&&!game.assisted)countRank(winner);game.counted=true}save();archiveCurrent();paintRematch();setTimeout(()=>{if($('modal').open||!game.result||game!==finishedGame||review!==null||lesson||document.body.classList.contains('inLobby'))return;modal(text,`<p class="eyebrow">終 局 · ${game.moves.length} 手</p><p class="fulltext">${esc(reason)}</p>${game.practice||pausedGame?'':(Plus.nextStage()?'<button class="primary full" id="advanceEnd">次の相手へ　›</button>':'')+'<button class="full '+(Plus.nextStage()?'outline':'primary')+'" id="rematchEnd">同じ条件でもう一局</button>'}${game.mode==="ai"&&!game.practice?(badges.best>before?'<h3>祝　'+badgeName(badges.best)+' 認定！</h3>':'')+rankCard()+(game.unrated||game.assisted||!game.rated||!game.moves.length?"<p>この対局は棋力推定の対象外です。</p>":""):""}<div class="choicegrid"><button class="outline" id="reviewEnd">棋譜を振り返る</button><button class="outline" id="newEnd">設定を変更</button></div>`);$('modalBody').insertAdjacentHTML('beforeend','<button id="fullReview" class="outline full">一局を解析する</button>');$('fullReview').onclick=Plus.analyze;Plus.postGame();
 if($('rematchEnd'))$('rematchEnd').onclick=()=>quickMatch(finishedGame);
 if($('advanceEnd'))$('advanceEnd').onclick=()=>quickMatch(finishedGame,true);
 $('reviewEnd').onclick=()=>{$('modal').close();review=game.moves.length;render()};$('newEnd').onclick=()=>{$('modal').close();newGameDialog()};},fx.enabled&&/詰み|千日手|同じ盤面|投了|宣言/.test(reason)?(fx.cutin?1550:1050):200)}
@@ -670,7 +698,14 @@ function askInternal(state,options,pv,callback){stopAutoplay();stopAI();busy=tru
 function maybeAI(){if(Plus.turn())return;if(game.mode!=='ai'||game.state.turn===game.human||game.result||lesson||review!==null)return;if(E.declaration(game.state)){result(`${game.state.turn===1?'先手':'後手'}の宣言勝ち`,game.state.turn,'入玉の宣言条件を満たしました。');render();return}const level=game.level,pace={fast:.5,standard:1,deep:2.1}[game.pace||'standard'];askEngine(game.state,{ms:Math.round(Math.min(E.ladder[level-1].ms*pace,game.prefs?.clock===4?7600:Infinity)),depth:E.ladder[level-1].depth,level,ladderGame:true,minReply:pace<1?260:pace>1?700:460},false,r=>{if(r.move&&E.legal(game.state).some(m=>JSON.stringify(m)===JSON.stringify(r.move)))makeMove(r.move);else finishCheck()})}
 $('hint').onclick=()=>{if(!playable())return;if(game.prefs?.story)game.assisted=true;game.unrated=true;save();askEngine(game.state,E.studyOptions(),true,r=>{hintLine=r.pv?.length?r.pv:null;hintEngine=r.engine||'internal';hintOrigin=E.key(game.state);hintMarks=r.move?[r.move.from,r.move.to]:[]})};
 function showPV(){if(!hintLine)return;stopAutoplay();analysisResult=null;let states=[E.clone(game.state)];for(let m of hintLine)states.push(E.apply(states.at(-1),m));lesson={kind:'castle',title:'AIの読み筋',states,moves:hintLine,index:0,notes:Array(6).fill('矢印で進めます。候補の一例で、最善手を保証するものではありません。')};hintLine=null;hintMarks=[];render()}
-$('undo').onclick=()=>{if(!game.moves.length||game.result||lesson||review!==null)return;let n=game.moves.length-1;if(game.mode==='ai')while(n>0&&game.states[n].turn!==game.human)n--;const back=game.moves.length-n;const msg=back+'手戻します。'+(game.mode==='ai'&&!game.unrated?'\n待ったを使うと、この対局は棋力推定の対象外になります。':'')+'よろしいですか？';if(typeof confirm==='function'&&!confirm(msg))return;coach=null;game.unrated=true;if(game.prefs?.story)game.assisted=true;stopAI();game.moves=game.moves.slice(0,n);game.states=game.states.slice(0,n+1);game.state=E.clone(game.states[n]);selected=null;review=null;hintLine=null;hintMarks=[];save();render();toast(game.mode==='ai'?'待ったを使用 · この局は棋力推定の対象外です':'指し手を戻しました');maybeAI()};
+$('undo').onclick=()=>{if(!game.moves.length||game.result||lesson||review!==null)return;let n=game.moves.length-1;if(game.mode==='ai')while(n>0&&game.states[n].turn!==game.human)n--;const back=game.moves.length-n;const msg=back+'手戻します。'+(game.mode==='ai'&&!game.unrated?'\n待ったを使うと、この対局は棋力推定の対象外になります。':'')+'よろしいですか？';const active=game;
+ modal('待った', '<p class="fulltext"></p><div class="choicegrid"><button id="undoCancel" class="outline">キャンセル</button><button id="undoAccept" class="primary">戻す</button></div>');
+ $('modalBody').querySelector('p').textContent=msg;
+ $('undoCancel').onclick=()=>$('modal').close();
+ $('undoAccept').onclick=()=>{
+ $('modal').close();
+ if(active!==game||game.result||lesson||review!==null)return;
+ coach=null;game.unrated=true;if(game.prefs?.story)game.assisted=true;stopAI();game.moves=game.moves.slice(0,n);game.states=game.states.slice(0,n+1);game.state=E.clone(game.states[n]);selected=null;review=null;hintLine=null;hintMarks=[];save();render();toast(game.mode==='ai'?'待ったを使用 · この局は棋力推定の対象外です':'指し手を戻しました');maybeAI()}};
 $('resign').onclick=()=>{if(game.result)return;const o=game.mode==='ai'?game.human:game.state.turn;modal('投了しますか？',`<p class="fulltext">${o===1?'先手':'後手'}が負けを認め、この対局を終えます。</p><div class="choicegrid"><button class="outline" id="cancelResign">続ける</button><button class="primary" id="confirmResign">投了する</button></div>`);$('cancelResign').onclick=()=>$('modal').close();$('confirmResign').onclick=()=>{$('modal').close();result(`${o===1?'後手':'先手'}の勝ち`,-o,'投了により終局しました。');render()}};
 function navigate(i,resumeAtEnd=false){
  if(resumeAtEnd&&!lesson&&!pausedGame&&!game.result&&i>=game.moves.length){
@@ -687,7 +722,7 @@ function newGameDialog(){modal('新しい対局',`<label for="mode">対局モー
  const mate=E.ordered[E.lv(+$('level').value)-1].mateDepth;
  $('levelNote').textContent='通常は最大'+p.depth+'手先と駒の取り合いを読みます。'+(mate?'王手の連続は最大'+mate+'手詰めまで調べます。':'')+'実際の読みは端末と持ち時間で変わります。級・段はゲーム内の目安です。最善手・待った・分析・お手本の使用局は推定対象外です。';
 };Plus.setup();$('level').onchange();$('mode').value=game.mode;$('aiOptions').hidden=game.mode==='human';$('mode').onchange=()=>$('aiOptions').hidden=$('mode').value==='human';$('startGame').onclick=()=>beginMatch(Plus.options(),+$('side').value||(Math.random()<.5?1:-1),$('mode').value,+$('level').value,$('pace').value)}
-function beginMatch(prefs,human,mode,level,pace){if(game.moves.length&&!game.result&&typeof confirm==='function'&&!confirm('進行中の対局を終了して新しい対局を始めますか？（元の対局は棋譜に残ります）'))return;coach=null;stopAI();stopAutoplay();if(pausedGame){game=pausedGame;pausedGame=null}archiveCurrent();analysisResult=null;game={prefs,state:E.initial(),moves:[],states:[E.initial()],mode,level,rated:true,human,result:null,started:new Date().toISOString(),counted:false,pace};if(prefs.three||prefs.plan||prefs.story)game.unrated=true;Plus.start();lesson=null;review=null;hintLine=null;hintMarks=[];selected=null;flipped=game.mode==='ai'&&human===-1;save();$('modal').close();render();maybeAI()}
+function beginMatch(prefs,human,mode,level,pace){coach=null;stopAI();stopAutoplay();if(pausedGame){game=pausedGame;pausedGame=null}archiveCurrent();analysisResult=null;game={prefs,state:E.initial(),moves:[],states:[E.initial()],mode,level,rated:true,human,result:null,started:new Date().toISOString(),counted:false,pace};if(prefs.three||prefs.plan||prefs.story)game.unrated=true;Plus.start();lesson=null;review=null;hintLine=null;hintMarks=[];selected=null;flipped=game.mode==='ai'&&human===-1;save();$('modal').close();render();maybeAI()}
 $('newGame').onclick=newGameDialog;
 function exportKIF(){let lines=['#KIF version=2.0 encoding=UTF-8','開始日時：'+new Date(game.started).toLocaleString('ja-JP'),'手合割：平手','先手：'+(game.mode==='ai'&&game.human!==1?'将棋AI '+rankName(game.level):'先手'),'後手：'+(game.mode==='ai'&&game.human!==-1?'将棋AI '+rankName(game.level):'後手'),'手数----指手---------消費時間--'];game.moves.forEach((m,i)=>lines.push(`${i+1} ${notation(game.states[i],m,true)} ( 0:00/00:00:00)`));if(game.result)lines.push(`${game.moves.length+1} ${game.result.reason.startsWith('投了')?'投了':game.result.winner===0?'千日手':game.result.reason.startsWith('連続')?'反則負け':game.result.text.includes('宣言')?'入玉勝ち':'詰み'}`);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download=`日本将棋_${game.started.slice(0,10)}.kif`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('KIF形式の棋譜を保存しました。')};
 function showStats(){const st=statsSummary(),all=st.all;modal('あなたの戦績',`${rankCard()}<button id="rankMatch" class="primary full">${badgeName(Math.min(E.orderIds.length,badges.best+1))}のAIに挑戦</button>${rankDetails()}${rankedHistory()}<p class="muted">推定対象 ${st.rTotal}局（勝率 ${st.rRate}）は直近30局の通常AI戦。対局累計 ${st.total}局（勝率 ${st.rate}）は旧版・待った・最善手・分析・お手本・練習を含みます。5局未満は暫定、0局はデータ不足と表示します。実際の段級位とは異なります。</p><div class="statsgrid" style="margin-top:20px"><div class="stat"><b>${all.win}</b><span>累計勝ち</span></div><div class="stat"><b>${all.lose}</b><span>累計負け</span></div><div class="stat"><b>${all.draw}</b><span>累計分け</span></div></div><table class="statstable"><thead><tr><th>強さ</th><th>勝ち</th><th>負け</th><th>分け</th></tr></thead><tbody>${E.ordered.map((p,i)=>{let v=stats[p.id]||{win:0,lose:0,draw:0};return `<tr><td>${p.rank}</td><td>${v.win}</td><td>${v.lose}</td><td>${v.draw}</td></tr>`}).join('')}</tbody></table><p class="muted" style="margin-top:16px">表は旧版と待った・ヒント使用局を含む累計です。ブラウザのデータを消すと記録も消えます。中断した対局は戦績に含めません。</p>`);

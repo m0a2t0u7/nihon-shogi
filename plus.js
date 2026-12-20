@@ -620,7 +620,7 @@ function leaf(title,body){
 }
 function shelf(){
  const pending=due(),next=pages.findIndex((_,i)=>!done(i)),at=pending[0]??(next<0?day()%36:next);
- leaf('将棋の本棚',journey()+btn('readDay',(pending.length?'復習 '+pending.length+'件':'今日の一章')+'　'+pages[at][0]+' ›')+btn('ency','絵で引く戦術図鑑　全155項目')+'<div class="volumes">'+volumes.map((v,i)=>'<button id="vol'+i+'" style="'+scene(i)+'"><small>第'+(i+1)+'巻　'+pages.slice(i*6,i*6+6).filter((_,k)=>done(i*6+k)).length+'/6</small>'+v+'</button>').join('')+'</div>'+btn('learnAll','詰将棋・お手本へ'));
+ leaf('将棋の本棚',journey()+btn('readDay',(pending.length?'復習 '+pending.length+'件':'今日の一章')+'　'+pages[at][0]+' ›')+btn('ency','絵で引く戦術図鑑　全'+Scroll.rows.length+'項目')+'<div class="volumes">'+volumes.map((v,i)=>'<button id="vol'+i+'" style="'+scene(i)+'"><small>第'+(i+1)+'巻　'+pages.slice(i*6,i*6+6).filter((_,k)=>done(i*6+k)).length+'/6</small>'+v+'</button>').join('')+'</div>'+btn('learnAll','詰将棋・お手本へ'));
  bind('readDay',()=>readPage(at));bind('learnAll',studyHub);bind('ency',()=>atlas(0));
  volumes.forEach((_,i)=>bind('vol'+i,()=>contents(i)))
 }
@@ -712,7 +712,7 @@ function shapeBoard(item,mini=false){
 }
 function atlas(group){
  const list=Scroll.rows.filter(x=>x.group===group);
- leaf('戦術図鑑',btn('tryThreat','詰めろを受ける ・ 盤面で体験')+choose('groupB','分野を選ぶ',Scroll.groups)+'<div class="volumes">'+list.map(r=>'<button id="info'+r.id+'" style="'+scene(r.id%12)+'">'+shapeBoard(r,true)+'<span>'+r.name+'</span></button>').join('')+'</div>'+btn('shelfBack','本棚に戻る'));
+ leaf('戦術図鑑',btn('tryThreat','詰めろを受ける ・ 盤面で体験')+choose('groupB','分野を選ぶ（全'+Scroll.rows.length+'項目）',Scroll.groups.map((g,i)=>g+' ('+Scroll.rows.filter(x=>x.group===i).length+')'))+'<div class="volumes">'+list.map(r=>'<button id="info'+r.id+'" style="'+scene(r.id%12)+'">'+shapeBoard(r,true)+'<span>'+r.name+'</span></button>').join('')+'</div>'+btn('shelfBack','本棚に戻る'));
  bind('tryThreat',()=>readPage(24));$('groupB').value=String(group);$('groupB').onchange=()=>atlas(+$('groupB').value);bind('shelfBack',shelf);
  list.forEach((item,j)=>bind('info'+item.id,()=>article(item,list[(j+1)%list.length])))
 }
@@ -766,7 +766,7 @@ function showProverbs(cat='すべて'){
  const cats=['すべて','駒','攻め','守り','寄せ','終盤'];
  const rows=proverbsList.filter(p=>cat==='すべて'||p[0]===cat);
  modal('将棋の格言集',
-  '<p class="muted">局面に応じた考え方を、格言と解説で紹介します。</p>'+
+  '<p class="muted">全'+proverbsList.length+'件のうち'+rows.length+'件を表示中。</p>'+
   '<div class="choicegrid">'+cats.map(c=>'<button class="'+(c===cat?'primary':'outline')+'" data-pcat="'+c+'">'+c+'</button>').join('')+'</div>'+
   rows.map(([c,t,d])=>'<article class="rankCard"><small>'+c+'</small><strong>'+t+'</strong><span>'+d+'</span></article>').join('')+
   btn('provBack','学ぶに戻る'));

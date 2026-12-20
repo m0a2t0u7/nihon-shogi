@@ -36,7 +36,7 @@ const RecordReview=(()=>{
    const trial=lesson?.kind==='trial', reading=trial||(!lesson&&review!==null);
    actions.hidden=!reading;
    room.classList.toggle('readingRecord',reading);
-   nav.hidden=!reading&&(!!lesson||!!selected||busy||!!hintLine||!!coach||engineError||focusMode);
+   nav.hidden=!reading&&(!!lesson||!!selected||busy||!!coach||engineError||focusMode);
    if(nav.hidden)return;
    const pos=trial?lesson.index:review??game.moves.length;
    const total=(trial?lesson:game).moves.length;

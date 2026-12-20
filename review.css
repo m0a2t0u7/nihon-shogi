@@ -107,3 +107,30 @@ dialog .modalhead .iconbtn{margin-inline-start:auto;box-sizing:border-box;width:
 .learncard[aria-current=true]{outline:2px solid #e8c680;outline-offset:-2px;background:#433821}
 #boardContext:not([hidden]):has(#demoPlay){display:flex;gap:3px;justify-content:space-between;min-width:0}
 #boardContext:has(#demoPlay) button{padding:0 2px;min-width:0;flex:1 1 auto;font-size:clamp(12px,3.45vw,15px)}
+
+/* Hidden dock children must never intercept the navigation row. */
+#playDock [hidden],#reviewNav[hidden],#reviewActions[hidden]{display:none!important}
+#playDock #hintPanel #hintMore{display:inline-block}
+#playDock #hintPanel:not([hidden]){height:auto;max-height:none;overflow:visible;min-width:0}
+#playDock #hintPanel .hint-actions button{white-space:nowrap;min-height:40px}
+#salon .modalhead,#codexBook header{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;width:100%;box-sizing:border-box;height:auto;min-height:54px;padding:6px 10px}
+#salon .modalhead h2,#codexBook header h2{min-width:0;white-space:normal;line-height:1.25}
+#salon .modalhead .closeLabel,#codexBook header .closeLabel{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:max-content!important;min-width:84px;height:44px;line-height:1;letter-spacing:normal;box-sizing:border-box;margin:0}
+#codexBook header span{min-width:0;flex:1;white-space:normal}
+#lobby .fujiTop #personal span,#lobby .fujiTop #personal small,#lobby .dailyCourt h2 small{white-space:normal;overflow:visible;line-height:1.35;letter-spacing:normal;padding-right:3px;box-sizing:border-box;overflow-wrap:anywhere}
+#lobby .fujiTop #personal small{display:block;font-size:clamp(10px,2.9vw,13px)}
+#lobby .fujiTop{height:auto;min-height:58px}
+#lobby .dailyCourt h2 small{flex:none;width:auto}
+.recordrow .moveSide{display:inline-block;width:1em;font:normal 400 1em/1 "Noto Sans CJK JP",sans-serif;transform:none;color:inherit}
+@media(max-width:1600px){
+ #studySidebar .replaytools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;width:100%}
+ #studySidebar .replaytools>*{width:100%;min-width:0;max-width:none;white-space:nowrap;min-height:44px;padding:4px;font-size:14px;margin:0}
+ #studySidebar #analyzePosition{grid-column:1/-1}
+}
+@media(max-width:760px) and (orientation:portrait){
+ .workspace .room:has(#hintPanel:not([hidden])){grid-template-rows:0 minmax(0,1fr) 46px auto 50px}
+ .room:has(#hintPanel:not([hidden])) #playDock .tools{grid-area:5/1}
+ .room #playDock #hintPanel:not([hidden]){grid-area:4/1;align-self:stretch;max-height:30dvh;overflow:auto}
+ .room #playDock .hint-actions{gap:3px}
+ .room #playDock .hint-actions button{padding:0 3px}
+}
