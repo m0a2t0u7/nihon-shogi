@@ -216,6 +216,50 @@
   if(!home.hidden&&e.target.closest('#startGame,[data-puzzle],[data-castle],[data-branch],#beginPractice,#watchOpening'))hide();
  },true);
  document.addEventListener('shogi-record-opened',hide);
+ // Native modal dialogs make the original dock inert. Give the top dialog
+ // its own controls, leaving the underlying game and its back stack intact.
+ icons.dismiss='M5 5L19 19M19 5L5 19';
+ const destinations=[['home','ホーム'],['record','棋譜'],['album','図鑑'],['profile','マイページ']];
+ function mountDock(d){
+  if(!d.open||!['modal','codexBook','salon','detailsDrawer','openingTip'].includes(d.id))return;
+  let bar=d.querySelector(':scope > .reachDock');
+  const page=d.id==='codexBook'?'album':d.id==='modal'&&d.querySelector('.libraryactions')?'record':'';
+  const nav=!!page&&!home.hidden&&!Array.from(document.querySelectorAll('dialog[open]')).some(x=>x!==d);
+  const mode=nav?page:'dismiss';
+  if(bar?.dataset.mode===mode)return;
+  if(!bar){
+   bar=document.createElement('div');
+   bar.className='reachDock';
+   bar.setAttribute('role','group');
+   d.append(bar);
+  }
+  bar.dataset.mode=mode;
+  bar.setAttribute('aria-label',nav?'ページ移動と閉じる':'画面を閉じる');
+  const items=nav?destinations.concat([['dismiss','閉じる']]):[['dismiss','閉じる']];
+  bar.innerHTML=items.map(([id,label])=>'<button type="button" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'>'+icon(id)+'<span>'+label+'</span></button>').join('');
+  bar.onclick=e=>{
+   const dest=e.target.closest('button')?.dataset.go;
+   if(!dest||!d.open)return;
+   if(dest===page){d.scrollTop=0;return}
+   const close=d.querySelector('#closeModal,#closeDetails,.modalhead .closeLabel,header .closeLabel,#openingTip>.modalhead button');
+   if(close)close.click();else d.close();
+   if(dest==='dismiss'||d.open)return;
+   if(dest==='home'||dest==='profile')draw(dest==='profile');
+   if(dest==='record')showLibrary();
+   if(dest==='album')$('bookLink').click();
+  };
+ }
+ const dockWatch=new MutationObserver(changes=>{
+  for(const change of changes){
+   const d=change.target.closest('dialog');
+   if(!d)continue;
+   if(d.open)mountDock(d);
+   else d.querySelector(':scope > .reachDock')?.remove();
+  }
+ });
+ dockWatch.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ dockWatch.observe($('modalBody'),{childList:true});
+ document.querySelectorAll('dialog[open]').forEach(mountDock);
  const back=window.shogiBack||(()=>false);
  window.shogiBack=()=>{
   if(document.querySelector('dialog[open]'))return back();

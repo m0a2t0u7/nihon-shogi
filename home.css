@@ -363,3 +363,42 @@ body .room #playDock .tools button:disabled{opacity:.62}
 #modalBody #fxPanel label:has(input[type=checkbox]){flex-wrap:nowrap}
 #modalBody .studyCats button:focus-visible{outline:3px solid #fbd17e}
 #modalBody :is(#readNow,#academy,#techQuiz,#proverbsBtn)[hidden]{display:none}
+
+/* Keep the bottom controls inside the active native dialog's top layer. */
+body:has(dialog[open]>.reachDock) #lobby .homeDock{visibility:hidden}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]:has(>.reachDock){
+ --reach:calc(66px + env(safe-area-inset-bottom));
+ position:fixed;inset:env(safe-area-inset-top) 0 var(--reach);margin:auto;
+ max-height:calc(100dvh - var(--reach) - env(safe-area-inset-top) - 12px)!important
+}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock{
+ position:fixed;inset:auto 0 0;margin:auto;width:min(100%,600px);height:var(--reach);
+ display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr 1fr;gap:2px;align-items:stretch;
+ padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
+ box-sizing:border-box;background:#10382f;border-top:1px solid #b4a06f;box-shadow:0 -4px 15px #0002;z-index:100
+}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock button{
+ min-width:0;min-height:44px;width:100%;margin:0;padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column;
+ gap:3px;background:none;border:none;border-radius:10px;font:600 clamp(11px,3.1vw,13px)/1.2 system-ui,sans-serif;
+ color:white;white-space:nowrap;letter-spacing:normal;touch-action:manipulation
+}
+.reachDock svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock button[aria-current]{background:#ffffff1c;color:#ffe19a;box-shadow:inset 0 3px #f3cf85}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock [data-go=dismiss]{background:#f6db9e;color:#1d3026}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock[data-mode=dismiss]{display:flex;justify-content:flex-end;background:transparent;box-shadow:none;border:0}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock[data-mode=dismiss] button{width:min(100%,184px);font-size:16px;flex-direction:row;gap:8px;box-shadow:0 3px 9px #0004}
+body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock button:active{filter:brightness(.84)}
+#codexBook[open] .entryNote{flex:none;height:auto}
+#codexBook[open] .scrollList{min-height:130px}
+@media(max-height:520px){
+ body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]:has(>.reachDock){--reach:calc(54px + env(safe-area-inset-bottom))}
+ body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock button{flex-direction:row;gap:5px}
+}
+body #codexBook[open]>header{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:auto auto;gap:0 5px;padding:0 2px;min-height:48px}
+body #codexBook[open]>header h2{font-size:16px;white-space:nowrap}
+body #codexBook[open]>header span{grid-area:2/1;font-size:11px;line-height:1.3;white-space:nowrap}
+body #codexBook[open]>header button{grid-row:1/3;grid-column:2;padding:0 6px}
+body #codexBook[open]>header button:last-child{grid-column:3}
+body #codexBook[open] .filters{flex:none}
+body #codexBook[open] .scrollList{flex:1 0 145px}
+body #codexBook[open]>.reachDock button{padding:0;font-size:clamp(11px,3.1vw,13px)}
