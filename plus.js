@@ -26,7 +26,7 @@ function apply(){
  $('resign').textContent=data.kids?'まけました':'投了';
 }
 function settings(done){
- modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.2')+'（更新日：2026-12-20）</p>'+btn('commitP','変更を保存'));
+ modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>({0:'<h3>遊び方</h3>',2:'<h3>見やすさ</h3>',4:'<h3>読み上げと振動</h3>'}[i]||'')+'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.2')+'（更新日：2026-12-22）</p>'+btn('commitP','変更を保存'));
  $('sizeP').value=String(Math.max(0,['標準','大','小'].indexOf(data.size)));
  bind('commitP',()=>{
   data.name=$('nickname').value.trim()||'あなた';
@@ -462,7 +462,7 @@ function studyHub(){
  const group=puzzleDefs.map((c,i)=>({c,i})).filter(({c})=>(c[4]?.length||1)===d);
  const cleared=group.filter(({c})=>solvedProblems[c[0]]).length;
  const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
- return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›</button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
+ return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›<progress aria-label="正解数" max="'+group.length+'" value="'+cleared+'"></progress></button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
  }).join('');
  const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>再生 ▶ 盤下で分岐</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||(name==='坊主美濃'?27:line.split(' ').length))+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();

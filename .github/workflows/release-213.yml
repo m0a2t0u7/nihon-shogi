@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.16.5
+name: Publish signed NihonShogi v2.16.6
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "1622c7b53d18964eb460c1bd6d41587e59b8bf7ade39704eb6c848a6341dcf40  NihonShogi-v2.16.5.apk" | sha256sum -c -
-          gh release create v2.16.5 NihonShogi-v2.16.5.apk --target "$GITHUB_SHA" --title '日本将棋 v2.16.5' --notes 'マイページを成績・着せ替え・設定の3タブに整理。指す前の確認とサウンドを直接切り替えられます。Android 8以上。既存の新版を削除せず更新してください。'
+          echo "7f03f20a8dc90cb9bb6b495c225be7feb6f4f83d903f4d979f49d46bc3990348  NihonShogi-v2.16.6.apk" | sha256sum -c -
+          gh release create v2.16.6 NihonShogi-v2.16.6.apk --target "$GITHUB_SHA" --title '日本将棋 v2.16.6' --notes 'マイページを3タブ化し、学ぶ・棋譜・対局・プロフィールの表示を改善。従来の新版を残したまま更新できます。'

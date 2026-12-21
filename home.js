@@ -112,7 +112,7 @@
   const kids=Plus.kids(),name=esc(Plus.name());
   const tabNames=kids?['せいせき','きせかえ','せってい']:['成績','着せ替え','設定'];
   const group=(title,items)=>'<section class="myGroup"><h2>'+title+'</h2><div>'+items+'</div></section>';
-  const toggle=(id,key,label,on)=>'<button id="'+id+'" role="switch" aria-checked="'+on+'">'+icon(key)+'<span>'+label+'</span><i aria-hidden="true"></i></button>';
+  const toggle=(id,key,label,on)=>'<button id="'+id+'" role="switch" aria-checked="'+on+'">'+icon(key)+'<span>'+label+'</span><small aria-hidden="true">'+(on?'ON':'OFF')+'</small><i aria-hidden="true"></i></button>';
   const st=statsSummary();
   const pages=[
    group(kids?'たいきょく':'対局の記録',row('profileRank','昇級条件と相手別の勝率',target(),'match')+row('scoreMe','棋譜と戦績','累計 '+st.total+'局　勝率 '+(st.total?st.rate:'—'),'record')+row('awardMe','称号・認定証・棋風','','medal'))+

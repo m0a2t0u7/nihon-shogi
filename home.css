@@ -283,3 +283,83 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 #lobby .myPage .homeDock button{color:white;font-size:12px;gap:3px;min-height:52px;padding:0;justify-content:center;flex-direction:column}
 #lobby .myPage .homeDock #myTop{color:#ffe4a0;background:#ffffff17;border-radius:10px}
 @media(max-height:500px){.myTabs{padding:4px 0}.myBanner{padding:8px 12px}#lobby .myPage .homeDock button{min-height:44px;flex-direction:row}}
+
+/* Shared visual cues. Keep shogi moves and the surface of the board unobstructed. */
+#lobby .myGroup button[role=switch] small{font-weight:750;font-size:12px}
+#lobby .myGroup button[aria-checked=true] small{color:#066441}
+#lobby .myGroup button[role=switch]{gap:8px}
+#lobby .fujiWrap .court button:not(#matchMe):not(#resumeMe) small{color:#ebe6cf;font-size:13px}
+#lobby .fujiWrap .court .paths button,#lobby .fujiWrap .dailyCourt>button:not(#drillMe){border-left:4px solid #cfad66}
+#lobby .dailyCourt #drillMe progress{accent-color:#116b4f}
+#lobby .fujiWrap .dailyCourt #latestMe{border-left-color:#75ccd1}
+#lobby .fujiWrap .dailyCourt #shelfMe{border-left-color:#a7dca3}
+#lobby .fujiWrap #topMe{background:#ffffff14;border-radius:10px}
+#modalBody .studyCats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 18px}
+#modalBody .studyCats button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#eaf2e9;color:#123d30;border:1px solid #dbe8dd;border-radius:13px;min-height:81px;font-size:15px;font-weight:700;white-space:normal;padding:6px 2px;line-height:1.35}
+#modalBody .studyCats button:nth-child(2n){background:#fbefda;color:#653e13}
+#modalBody .studyCats button:active{background:#c7dfce}
+#modalBody .studyCrumb{border-radius:8px;background:#30483e;border-color:#e6bc77;padding:11px 14px}
+#modalBody .studyCrumb small{font-size:14px;line-height:1.6;color:#ffefcb}
+#modalBody .learncard{min-height:64px;border-radius:10px;padding:9px;font-weight:650;white-space:normal;overflow-wrap:anywhere}
+#modalBody .learncard small{display:block;color:#e2cb98;margin-top:4px}
+#modalBody [data-puzzle] progress{display:block;width:100%;height:8px;margin:7px 0 1px;accent-color:#93dcb5}
+#modalBody :is(.savedgame,.rankCard,.studyCrumb,.reader){line-height:1.6}
+#modalBody .savedgame{border-left:4px solid #dbb46e;padding:13px;border-radius:10px;margin:8px 0}
+#modalBody .libraryactions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#modalBody .libraryactions button{white-space:normal;min-height:66px;line-height:1.5;padding:6px;font-weight:600}
+#modalBody :is(#openStats,#importRecord,#readKif,#bookmarks,#studyGame,#openBackup,#rankMatch,#readNow,#academy,#techQuiz,#proverbsBtn,#ency,#readDay,#galleryLink,#bookLink,#reviewEnd,#rematchEnd,#newEnd,#fullReview,#commitP,#againP,#reviewP,#memoP,#saveP,#extraP){display:flex;align-items:center;justify-content:flex-start;gap:11px;white-space:normal;text-align:left;font-size:15px;line-height:1.45;padding:12px 13px;min-height:50px;border-radius:11px;margin:6px 0;width:100%}
+#modalBody :is(#openStats,#importRecord){flex-direction:column;justify-content:center;text-align:center;gap:4px;margin:0;padding:7px 2px}
+#modalBody :is(#openStats,#readNow,#againP){background:#dceee5;color:#123f34;border-color:#afd6c4;font-weight:700}
+#modalBody #openBackup{background:#374338;color:#ffedc3}
+#modalBody:has(#nickname) h3,#modalBody:has(#startGame) label[for]{font-size:15px;color:#f5d294;font-weight:650;margin:15px 0 6px;display:block}
+#modalBody .toggleP,#modalBody #fxPanel label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;padding:10px 12px;background:#303d35;border-radius:9px;margin:5px 0;min-height:50px;font-size:15px;line-height:1.45;color:#f5f6ed}
+#modalBody .toggleP:has(:checked),#modalBody #fxPanel label:has(:checked){background:#18513e;box-shadow:inset 3px 0 #a6e1be}
+#modalBody :is(.toggleP,#fxPanel) input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:#9cdeba;margin:0}
+#modalBody .toggleP input{order:2;margin-left:auto!important}
+#modalBody #commitP{position:sticky;bottom:0;z-index:2;background:#f3d397;color:#263526;justify-content:center;font-weight:700;box-shadow:0 0 0 6px #202622}
+#modalBody #fxPanel .fxRow button[aria-pressed=true]{background:#f6d292;color:#232e23;font-weight:bold}
+#modalBody #fxPanel .fxRow{gap:6px}
+#modalBody #fxPanel{padding:4px 0}
+#salonBody :is(.faces,.landscapes) button[aria-pressed=true],#salonBody .selected{outline:3px solid #ffdf96;outline-offset:-3px}
+#modalBody select,#modalBody input[type=text],#modalBody #nickname{min-height:46px;font-size:16px;border-radius:10px}
+#modalBody select{border-color:#768e80}
+#modalBody .muted{line-height:1.65;color:#d6ddd5}
+body .room .boardstatus #boardState{font-weight:700;color:#fff0bd}
+body .room .boardstatus #boardState.warning{color:#ffb8ac}
+body .room .table .current-player{background:#194b3e;color:#fcf9dc;box-shadow:inset 4px 0 #f0cc7e}
+body .room #playDock .tools #undo:not(:disabled){background:#604523;border:1px solid #dfbf7e;color:#fff5df}
+body .room #playDock .tools #hint:not(:disabled){background:#165549;color:#eefff7;border-color:#72ae98}
+body .room #playDock .tools #resign:not(:disabled){background:#462c28;color:#ffdad1;border-color:#a67768}
+body .room #playDock .tools button:disabled{opacity:.62}
+#studySidebar .recordrow.current{border-left:4px solid #f7cd7f;background:#285142}
+#modalBody :is(.reader,.gamelist) button{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:360px){#modalBody .studyCats button{font-size:13px}#lobby .myGroup button{font-size:15px;padding-inline:10px}}
+#modalBody :is(#catCastle)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204V10L6%2013V21H18V13L21%2010V4H17V7H14V4H10V7H7V4Z%20M10%2021V16H14V21%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#catAttack)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2021L18%206%20M13%204L21%203L20%2011%20M3%2013L11%2021%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#catAtlas,#ency)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%205H10V12H2Z%20M14%205H22V12H14Z%20M2%2016H10V21H2Z%20M14%2016H22V21H14Z%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#catPuzzle,#againP,#rematchEnd)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202L20%206L22%2022H2L4%206Z%20M8%209H16%20M9%2013H15%20M7%2017H17%20M12%209V17%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#catLesson,#readNow,#readDay,#bookLink)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%206Q7%203%202%205V19Q7%2017%2012%2020Q17%2017%2022%2019V5Q17%203%2012%206V20%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#catProverb,#proverbsBtn)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%204H21V17H10L5%2021V17H3Z%20M7%209H17%20M7%2013H13%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#openStats,#studyGame,#fullReview,#reviewP)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%203V21H22%20M7%2016V12%20M13%2016V7%20M19%2016V4%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#importRecord,#readKif)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%2015V21H21V15%20M12%203V16%20M7%2011L12%2016L17%2011%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#openBackup,#saveP)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2018H6A4%204%200%200%201%206%2010A6%206%200%200%201%2018%209A4.5%204.5%200%200%201%2018%2018H17%20M12%2021V11%20M8%2015L12%2011L16%2015%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#rankMatch,#academy)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M17%208A5%205%200%201%201%207%208A5%205%200%201%201%2017%208%20M9%2012L6%2021L12%2018L18%2021%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#techQuiz)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M22%2012A10%2010%200%201%201%202%2012A10%2010%200%201%201%2022%2012%20M9%209C9%204%2017%206%2015%2010L12%2013V14%20M12%2017V17.5%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#newEnd,#extraP)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M2%207H6%20M10%207H22%20M2%2017H14%20M18%2017H22%20M8%205A2%202%200%201%200%208.1%205%20M16%2015A2%202%200%201%200%2016.1%2015%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#commitP)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%2012L10%2018L21%206%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#galleryLink)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%202Q13%2011%2022%2012Q13%2013%2012%2022Q11%2013%202%2012Q11%2011%2012%202Z%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modalBody :is(#reviewEnd,#bookmarks,#memoP)::before{content:"";width:23px;height:23px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M5%203H19V21H5Z%20M8%208H16%20M8%2012H16%20M8%2016H13%22/%3E%3C/svg%3E") center/contain no-repeat}
+#modal:has(#nickname){background:#f7f5ed;color:#153d32;color-scheme:light}
+#modal:has(#nickname) .modalhead{background:#123d31;color:white}
+#modalBody:has(#nickname) h3{color:#0d5340;border-left:4px solid #b98c4a;padding-left:9px}
+#modalBody:has(#nickname) :is(#nickname,#sizeP,.toggleP){color:#153b2d;background:white;border:1px solid #c8d6cc}
+#modalBody:has(#nickname) .toggleP:has(:checked){background:#deefe3;box-shadow:inset 4px 0 #15865a}
+#modalBody:has(#nickname) .toggleP input{accent-color:#126543}
+#modalBody:has(#nickname) .muted{color:#485d54}
+#modalBody:has(#nickname) #commitP{background:#10513f;color:white;box-shadow:0 0 0 6px #f7f5ed}
+#modalBody :is(#studyGame,#readKif,#bookmarks){color:#f7edd7}
+#modalBody #fxPanel label{flex-wrap:wrap}
+#modalBody #fxPanel input[type=range]{min-width:65px;flex:1}
+#modalBody #fxPanel label:has(input[type=checkbox]){flex-wrap:nowrap}
+#modalBody .studyCats button:focus-visible{outline:3px solid #fbd17e}
+#modalBody :is(#readNow,#academy,#techQuiz,#proverbsBtn)[hidden]{display:none}
