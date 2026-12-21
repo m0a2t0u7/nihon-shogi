@@ -101,6 +101,34 @@
    (resume?row('storyMe','物語対局','全3章 ・ 36局','match'):'')+
    '</div></section><div class="homeDock">'+menu('topMe','home','ホーム')+menu('navSide','record','棋譜')+menu('albumMe','album','図鑑')+menu('pageMe','profile','マイページ')+'</div>';
  }
+ let currentPage=0;
+ Object.assign(icons,{
+  medal:'M17 8A5 5 0 1 1 7 8A5 5 0 1 1 17 8 M9 12L6 21L12 18L18 21L15 12',
+  mountain:'M2 4H22V20H2Z M3 18L10 10L15 16L18 13L22 18 M17 8a1 1 0 1 1-2 0a1 1 0 1 1 2 0',
+  cloud:'M7 18H6A4 4 0 0 1 6 10A6 6 0 0 1 18 9A4.5 4.5 0 0 1 18 18H17 M12 21V11 M8 15L12 11L16 15',
+  pen:'M4 16L16 4L20 8L8 20L3 21Z M14 6L18 10'
+ });
+ function myPage(stages){
+  const kids=Plus.kids(),name=esc(Plus.name());
+  const tabNames=kids?['せいせき','きせかえ','せってい']:['成績','着せ替え','設定'];
+  const group=(title,items)=>'<section class="myGroup"><h2>'+title+'</h2><div>'+items+'</div></section>';
+  const toggle=(id,key,label,on)=>'<button id="'+id+'" role="switch" aria-checked="'+on+'">'+icon(key)+'<span>'+label+'</span><i aria-hidden="true"></i></button>';
+  const st=statsSummary();
+  const pages=[
+   group(kids?'たいきょく':'対局の記録',row('profileRank','昇級条件と相手別の勝率',target(),'match')+row('scoreMe','棋譜と戦績','累計 '+st.total+'局　勝率 '+(st.total?st.rate:'—'),'record')+row('awardMe','称号・認定証・棋風','','medal'))+
+   group(kids?'まなび':'学びと達成状況',row('shelfMe','将棋の本棚','読書と復習','study'))+Plus.journey(),
+   group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','ホームの背景',artNames[Plus.training().theme],'mountain'))+
+   group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
+   group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'サウンド',sound)+row('soundMe','演出・効果音・ボイス','','album'))+
+   group(kids?'じぶんとデータ':'プロフィールとデータ',row('moreMe','名前・表示・読み上げ',name,'settings')+row('copyMe','バックアップ・復元','','cloud'))
+  ];
+  return '<div class="myPage"><div class="myHeading"><h1>'+(kids?'じぶんのぺーじ':'マイページ')+'</h1></div>'+
+   '<div class="myBanner"><button id="personal"><i></i><span>'+name+'<small>'+esc(ranked.length?standing(ranked):'推定棋力　未判定')+'</small></span></button><button id="editName" aria-label="名前を編集">'+icon('pen')+'</button></div>'+
+   '<div class="myTabs" role="group" aria-label="マイページの切り替え">'+tabNames.map((text,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===currentPage)+'">'+text+'</button>').join('')+'</div>'+
+   pages.map((s,i)=>'<div class="myPanel"'+(i===currentPage?'':' hidden')+'>'+s+'</div>').join('')+
+   '<p class="myVersion">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]').content)+'　｜　級・段はゲーム内の目安です</p>'+
+   '<div class="homeDock">'+[['toFront','home','ホーム'],['myRecords','record','棋譜'],['albumMe','album','図鑑'],['myTop','profile','マイページ']].map(([id,k,label])=>'<button id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>').join('')+'</div></div>';
+ }
  function draw(mine,keep=false){
   const scroll=keep?home.scrollTop:0;
   profile=mine;
@@ -110,8 +138,8 @@
   const stages=esc($('stageSummary').textContent);
   const label=g.practice?'局面練習':g.mode==='ai'?'AI '+rankName(g.level):'ふたり対局';
 
-  home.innerHTML=mine?'<div class="lobbyWrap"><div class="lobbyTop"><button id="personal"><i></i><span>'+(mine?esc(Plus.name()):'マイページ')+'<small>'+standing(ranked)+'（対象 '+ranked.length+'／累計 '+totalGames()+'局）'+'</small></span></button><button id="navSide">'+(mine?'‹ ホーム':'棋譜・戦績')+'</button></div>'+
-   '<h1>'+(Plus.kids()?'じぶんのぺーじ':'マイページ')+'</h1>'+rankCard()+row('profileRank','昇級条件と相手別の勝率','挑戦する')+Plus.journey()+row('shelfMe','将棋の本棚','読書と復習')+row('moreMe','名前・表示・読み上げ',esc(Plus.name()))+row('awardMe','称号・認定証・棋風')+row('faceMe','自分のアイコン','選択・解放状況')+row('artMe','ホームの背景',artNames[Plus.training().theme])+row('roomMe','対局室',stages)+row('soundMe','演出・効果音・ボイス',sound?'音 ON':'音 OFF')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準')+row('confirmMe','指す前の確認',confirmMove?'ON':'OFF')+row('scoreMe','戦績と推定棋力')+row('copyMe','バックアップ・復元')+'<p class="localnote">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]').getAttribute('content'))+'　｜　級・段はゲーム内の目安です</p></div>':'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
+  if(mine&&!keep)currentPage=0;
+  home.innerHTML=mine?myPage(stages):'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
   if(Plus.kids()){
    const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'ものがたり',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id)?.querySelector('span'))$(id).querySelector('span').firstChild.textContent=t;
@@ -124,7 +152,18 @@
   const click=id=>()=>$(id).click();
   bind('personal',mine?Salon.myIcon:()=>draw(true));
   bind('quickSound',()=>{$('sound').click();draw(false,true)});
-  bind('quickSettings',()=>draw(true));
+  bind('quickSettings',()=>{currentPage=2;draw(true,true);home.scrollTop=0});
+  bind('toFront',()=>draw(false));
+  bind('myRecords',showLibrary);
+  bind('myTop',()=>home.scrollTop=0);
+  bind('editName',()=>Plus.settings(()=>draw(true,true)));
+  bind('mySound',()=>{$('sound').click();draw(true,true)});
+  home.querySelectorAll('[data-page]').forEach(tab=>tab.onclick=()=>{
+   currentPage=Number(tab.dataset.page);
+   home.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b===tab)));
+   home.querySelectorAll('.myPanel').forEach((p,i)=>p.hidden=i!==currentPage);
+   home.scrollTop=0;
+  });
   bind('topMe',()=>draw(false));
   bind('drillMe',()=>Plus.drill(Plus.training().done===3?'repeat':'today'));
   bind('retryMe',()=>Plus.drill('retry'));
@@ -146,7 +185,7 @@
   bind('albumMe',click('bookLink'));
   bind('faceMe',Salon.myIcon);
   bind('roomMe',click('stageButton'));
-  bind('rankMe',showStats);bind('profileRank',showStats);bind('scoreMe',showStats);bind('storyMe',Plus.story);bind('moreMe',()=>Plus.settings(()=>draw(true,true)));bind('awardMe',Plus.awards);
+  bind('rankMe',showStats);bind('profileRank',showStats);bind('scoreMe',showLibrary);bind('storyMe',Plus.story);bind('moreMe',()=>Plus.settings(()=>draw(true,true)));bind('awardMe',Plus.awards);
   bind('copyMe',()=>{showLibrary();$('openBackup').click()});
   bind('pieceMe',()=>{applyPieceStyle(pieceStyle==='simple'?'full':'simple');draw(true,true)});
   bind('confirmMe',()=>{$('confirmMode').click();draw(true,true)});

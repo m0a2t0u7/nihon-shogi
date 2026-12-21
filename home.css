@@ -246,3 +246,40 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
  .room .playdock,.room .boardstatus,.room .boardcontext,.room .boardhelp{max-width:1060px}
  #studySidebar{position:sticky;top:68px;max-height:calc(100dvh - 82px);overflow:auto}
 }
+
+/* My page: a portrait banner, three sections and a persistent home dock. */
+#lobby:has(.myPage){background:#f7f5ed;color:#182f28}
+#lobby .myPage{width:min(100%,600px);margin:auto;padding:env(safe-area-inset-top) 15px calc(86px + env(safe-area-inset-bottom));font:500 16px/1.5 system-ui,sans-serif}
+#lobby .myPage button{background:transparent;border:0;box-shadow:none;border-radius:0;margin:0;letter-spacing:normal}
+#lobby .myPage button:focus-visible{outline:3px solid #cc9133;outline-offset:-3px}
+#lobby .myPage h1{font:700 21px/1.4 var(--serif);text-align:center;color:#103d32;margin:0;padding:11px 0}
+.myBanner{display:flex;align-items:center;gap:8px;color:white;background:linear-gradient(95deg,#092e28 10%,#0b372fec 47%,#062b2340),url(assets/fuji.webp) center 44%/cover;border-radius:17px;padding:16px 12px;border:1px solid #b4995b;box-shadow:0 4px 12px #08322a18}
+#lobby .myBanner #personal{flex:1;font-size:22px;font-weight:700;line-height:1.35;gap:15px;padding:0;text-shadow:0 1px 5px #000}
+#lobby .myBanner #personal i{width:64px;height:64px;box-shadow:0 0 0 2px #f1d595}
+#lobby .myBanner small{color:#ffeba9;font-size:13px;letter-spacing:0;margin-top:4px}
+#lobby .myPage #editName{width:44px;min-height:44px;flex:none;justify-content:center;border:1px solid #eed191;border-radius:12px;background:#0a372ded;color:#fff1ca}
+#lobby .myPage button svg{width:23px;height:23px;stroke-width:1.8}
+.myTabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;background:#f7f5ed;padding:14px 0 9px}
+#lobby .myTabs button{background:#fffef9;border:1px solid #b4c3b9;border-radius:12px;justify-content:center;font-weight:700;min-height:46px;font-size:16px;padding:0 2px}
+#lobby .myTabs button[aria-pressed=true]{background:#0d503e;color:white;border-color:#0d503e;box-shadow:0 3px 7px #15493225}
+.myGroup{margin:10px 0 19px}
+#lobby .myGroup h2{font:700 15px/1.3 system-ui,sans-serif;color:#15513f;border-left:4px solid #b58b43;padding-left:9px;margin:0 0 9px 2px}
+.myGroup>div{background:#fff;border-radius:15px;box-shadow:0 2px 9px #213d2910;border:1px solid #dedfd4;overflow:hidden}
+#lobby .myGroup button{width:100%;min-height:59px;gap:12px;padding:12px 14px;color:#172f27;font-weight:600;font-size:16px;line-height:1.5;white-space:normal}
+#lobby .myGroup button+button{border-top:1px solid #e3e8e3}
+#lobby .myGroup button:is(:active,:hover){background:#ebf3eb}
+#lobby .myGroup svg{color:#19725a}
+#lobby .myGroup button span{flex:1;min-width:0;overflow-wrap:anywhere}
+#lobby .myGroup button b{color:#547667;font:400 24px/1 system-ui}
+#lobby .myGroup small{color:#52685f;font-size:13px;letter-spacing:0}
+.myGroup [role=switch] i{display:block;flex:none;width:48px;height:28px;padding:3px;border-radius:20px;background:#7c857f}
+.myGroup [role=switch] i:after{content:"";display:block;width:22px;height:22px;border-radius:50%;background:white}
+.myGroup [aria-checked=true] i{background:#08754e}
+.myGroup [aria-checked=true] i:after{margin-left:auto}
+#lobby .myPanel .rankCard{background:#e8eee3;border:0;color:#154737;padding:13px 16px;border-radius:14px}
+#lobby .myPanel .rankCard small,#lobby .myPanel .rankCard strong{color:#194b39}
+.myVersion{font-size:12px;text-align:center;color:#58675f;line-height:1.6}
+#lobby .myPage .homeDock{display:grid;position:fixed;top:auto;bottom:0;z-index:8;background:#10382f;width:min(100%,600px);left:50%;transform:translateX(-50%);grid-template-columns:repeat(4,1fr);padding:5px 4px calc(5px + env(safe-area-inset-bottom));gap:0}
+#lobby .myPage .homeDock button{color:white;font-size:12px;gap:3px;min-height:52px;padding:0;justify-content:center;flex-direction:column}
+#lobby .myPage .homeDock #myTop{color:#ffe4a0;background:#ffffff17;border-radius:10px}
+@media(max-height:500px){.myTabs{padding:4px 0}.myBanner{padding:8px 12px}#lobby .myPage .homeDock button{min-height:44px;flex-direction:row}}
