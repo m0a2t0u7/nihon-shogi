@@ -253,7 +253,7 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 #lobby .myPage button{background:transparent;border:0;box-shadow:none;border-radius:0;margin:0;letter-spacing:normal}
 #lobby .myPage button:focus-visible{outline:3px solid #cc9133;outline-offset:-3px}
 #lobby .myPage h1{font:700 21px/1.4 var(--serif);text-align:center;color:#103d32;margin:0;padding:11px 0}
-.myBanner{display:flex;align-items:center;gap:8px;color:white;background:linear-gradient(95deg,#092e28 10%,#0b372fec 47%,#062b2340),url(assets/fuji.webp) center 44%/cover;border-radius:17px;padding:16px 12px;border:1px solid #b4995b;box-shadow:0 4px 12px #08322a18}
+.myBanner{display:flex;align-items:center;gap:8px;color:white;position:relative;isolation:isolate;overflow:hidden;background:#092e28;border-radius:17px;padding:16px 12px;border:1px solid #b4995b;box-shadow:0 4px 12px #08322a18}
 #lobby .myBanner #personal{flex:1;font-size:22px;font-weight:700;line-height:1.35;gap:15px;padding:0;text-shadow:0 1px 5px #000}
 #lobby .myBanner #personal i{width:64px;height:64px;box-shadow:0 0 0 2px #f1d595}
 #lobby .myBanner small{color:#ffeba9;font-size:13px;letter-spacing:0;margin-top:4px}
@@ -419,3 +419,8 @@ body dialog:is(#modal,#codexBook)[open]>button.reachClose{
 }
 .reachClose svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8bf76}
+
+#lobby .myBanner .dawn{position:absolute;z-index:-2;top:50%;right:0;transform:translateY(-50%);width:100%;pointer-events:none}
+#lobby .myBanner .dawn:after{display:none}
+.myBanner:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#062820c9 0%,#072820b8 39%,#07282029 76%);pointer-events:none}
+#lobby .myBanner #personal span{text-shadow:0 1px 4px #001d15}

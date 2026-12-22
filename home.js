@@ -43,7 +43,7 @@
  const artNames=['月下の一手','紅葉の間','富士の夜明け',
  ...'春の対局 竹林の静寂 紅葉の京都 雪の城 月夜の棋士 黄金の龍 金屏風と双鶴 星空の対局 瀬戸内の夏 雨の京都 夏祭り 藤の庭園 荒波と王将 名人の書斎 蛍の夕べ 鳳凰 王将の風格 紺碧の王金銀 と金 盤上の攻防 蒔絵の駒箱 宿命の対決 黄金の王将 トイ将棋 飛車の一閃 和紙と桜 ドット王将 ジュエル 和風ポップ にゃんこ棋士'.split(' '),
  ...Scroll.rows.map(r=>r.name)];
- function decorate(node,i){
+ function decorate(node,i,showTitle=true){
   if(i<3)return;
   node.classList.add('illustrated');
   if(i<33){
@@ -55,11 +55,12 @@
    const art=Scroll.banner(Scroll.rows[i-33]).firstChild;
    node.append(art);
   }
+  if(!showTitle)return;
   const title=document.createElement('b');title.textContent='日本将棋';node.append(title);
  }
  function backgroundMenu(){
   const current=Plus.training().theme;
-  modal('ホームの背景　全'+artNames.length+'枚','<div id="artGrid"></div>');
+  modal('ホーム・マイページの背景　全'+artNames.length+'枚','<div id="artGrid"></div>');
   const grid=$('artGrid'),fragment=document.createDocumentFragment();
   artNames.forEach((name,i)=>{
    const b=document.createElement('button');
@@ -117,7 +118,7 @@
   const pages=[
    group(kids?'たいきょく':'対局の記録',row('profileRank','昇級条件と相手別の勝率',target(),'match')+row('scoreMe','棋譜と戦績','累計 '+st.total+'局　勝率 '+(st.total?st.rate:'—'),'record')+row('awardMe','称号・認定証・棋風','','medal'))+
    group(kids?'まなび':'学びと達成状況',row('shelfMe','将棋の本棚','読書と復習','study'))+Plus.journey(),
-   group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','ホームの背景',artNames[Plus.training().theme],'mountain'))+
+   group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','ホーム・マイページの背景',artNames[Plus.training().theme],'mountain'))+
    group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
    group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'サウンド',sound)+row('soundMe','演出・効果音・ボイス','','album'))+
    group(kids?'じぶんとデータ':'プロフィールとデータ',row('moreMe','名前・表示・読み上げ',name,'settings')+row('copyMe','バックアップ・復元','','cloud'))
@@ -147,7 +148,14 @@
   Salon.portrait($('personal').firstChild);
   if(mine)$('personal').setAttribute('aria-label',Plus.name()+'、'+standing(ranked)+'、アイコンを変更');
   home.scrollTop=scroll;
-  if(!mine)decorate(home.querySelector('.dawn'),Plus.training().theme);
+  const theme=Plus.training().theme;
+  if(mine){
+   const art=document.createElement('div');
+   art.className='dawn art'+theme;
+   art.setAttribute('aria-hidden','true');
+   home.querySelector('.myBanner').prepend(art);
+   decorate(art,theme,false);
+  }else decorate(home.querySelector('.dawn'),theme);
   const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
   const click=id=>()=>$(id).click();
   bind('personal',mine?Salon.myIcon:()=>draw(true));

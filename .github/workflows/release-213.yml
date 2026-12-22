@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.17.0
+name: Publish signed NihonShogi v2.17.1
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "47422fb3c02c3e3cd76ebfb6799a7161ead45d96e04c24a16cf77f702b9373d0  NihonShogi-v2.17.0.apk" | sha256sum -c -
-          gh release create v2.17.0 NihonShogi-v2.17.0.apk --target "$GITHUB_SHA" --title '日本将棋 v2.17.0' --notes '終局後の評価グラフで局面移動、1手詰め100問追加と手数別の連続練習、棋譜の記号とヒントの重なりを修正。'
+          echo "8df26722cd21e44c8a1c25c8d8b8fe3b62767098062cb7a4ff447af7d266c677  NihonShogi-v2.17.1.apk" | sha256sum -c -
+          gh release create v2.17.1 NihonShogi-v2.17.1.apk --target "$GITHUB_SHA" --title '日本将棋 v2.17.1' --notes 'ホームの背景をマイページのプロフィールにも反映。'
