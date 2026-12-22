@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.16.8
+name: Publish signed NihonShogi v2.17.0
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "f53ce3b64b1b66f4896288a1f0e34e218dfcf1b1933b72434e0c4ab5c7f6fe88  NihonShogi-v2.16.8.apk" | sha256sum -c -
-          gh release create v2.16.8 NihonShogi-v2.16.8.apk --target "$GITHUB_SHA" --title '日本将棋 v2.16.8' --notes '棋譜・図鑑の下部メニューを均等な4項目に戻し、閉じるボタンを右下に独立させました。既存の新版を残したまま更新できます。'
+          echo "47422fb3c02c3e3cd76ebfb6799a7161ead45d96e04c24a16cf77f702b9373d0  NihonShogi-v2.17.0.apk" | sha256sum -c -
+          gh release create v2.17.0 NihonShogi-v2.17.0.apk --target "$GITHUB_SHA" --title '日本将棋 v2.17.0' --notes '終局後の評価グラフで局面移動、1手詰め100問追加と手数別の連続練習、棋譜の記号とヒントの重なりを修正。'

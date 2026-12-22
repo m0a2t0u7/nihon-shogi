@@ -56,6 +56,8 @@ const RecordReview=(()=>{
    analyze.disabled=busy;
    analyze.classList.toggle('cancelReview',!!pending);
    el('boardReturn').hidden=trial;
+   el('graphReturn').hidden=trial||!reading||!game.result||!game.moves.length;
+   el('graphReturn').onclick=()=>Plus.analyze();
    el('reviewBack').hidden=!trial;
    if(!reading)return;
    const side=display().turn===1?'先手':'後手';

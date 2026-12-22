@@ -261,13 +261,28 @@ function notes(){
  function update(add){data.notes=data.notes.filter(x=>x.id!==k||x.n!==i);if(add)data.notes.unshift({id:k,n:i,text:$('memoText').value});data.notes.length=Math.min(300,data.notes.length);store();toast(add?'しおりを保存しました':'しおりを削除しました');notes()}
  bind('markP',()=>update(true));bind('delP',()=>{if(!rows.some(x=>x.n===i))return toast('この手目にしおりはありません');if(typeof confirm==='function'&&!confirm(i+'手目のしおりを削除しますか？'))return;update(false)});rows.forEach((r,j)=>bind('jumpP'+j,()=>go(r.n)));
 }
+const finalReviews=new WeakMap();
+function trend(g,scores){
+ const n=g.moves.length,flags=[],xy=[],points=[];
+ for(let i=0;i<=n;i++){
+  const x=5+90*i/n,y=50-scores[i]/80;
+  xy.push(x+','+y);
+  const loss=i?Math.round((scores[i-1]-scores[i])*g.states[i-1].turn):0;
+  const mark=loss>=350?'×':loss>=150?'?':'';
+  const label=i?i+'手目 '+notation(g.states[i-1],g.moves[i-1]):'初期局面';
+  if(mark)flags.push('<button data-flag="'+i+'">'+mark+' '+label+'　'+(loss>=350?'悪手':'疑問手')+' −'+loss+'</button>');
+  points.push('<button type="button" id="pt'+i+'" data-ply="'+i+'" aria-label="'+label+' 評価 '+scores[i]+'" style="left:'+x+'%;top:'+y+'%"><b class="'+(mark==='×'?'loss':mark?'warn':'')+'">'+mark+'</b><small>'+i+'</small></button>');
+ }
+ const overview=n<=6?'':'<svg id="overview" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100" stroke="#809488" vector-effect="non-scaling-stroke"/><polyline points="'+xy.join(' ')+'" stroke="#ffce86" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+ return '<section id="trend"><strong>先手優勢 ↑　↓ 後手優勢</strong><p>点を押すとその手の直後へ移動します。'+(overview?'上は全体、下は横にスクロールできます。':'')+'</p>'+overview+'<div class="plotScroll"><div class="plot" style="min-width:'+Math.max(300,n*44+48)+'px"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 50H100" stroke="#809488" vector-effect="non-scaling-stroke"/><polyline points="'+xy.join(' ')+'" stroke="#edcb87" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+points.join('')+'</div></div><p>× 悪手　? 疑問手　／　数字は手数</p><p>先手から見た評価　'+(review??n)+'手目　'+(scores[review??n]>0?'+':'')+scores[review??n]+'</p><div class="flags">'+(flags.join('')||'該当する手はありません')+'</div></section>';
+}
 async function analyze(){
  if(!game.moves.length||lesson)return modal('一括解析','棋譜を開いてから対局設定で解析してください。');
  if(!game.result){game.unrated=true;if(game.prefs?.story)game.assisted=true;save()}
  if(busy){toast('AIの応手後に解析してください');return}
  stopAI();modal('一括解析','<p id="progressP">端末内で解析中。閉じると中止します。</p>');
- const el=$('progressP'),g=game,scores=[],results=[];
- for(let i=0;i<g.states.length;i++){
+ const el=$('progressP'),g=game,cached=g.result&&finalReviews.get(g),scores=cached?.scores||[],results=cached?.results||[];
+ for(let i=scores.length;i<g.states.length;i++){
   if(!el.isConnected||!$('modal').open||game!==g)return;
   const s=g.states[i],r=E.search(s,{ms:260,depth:3,level:22,study:true});
   results.push(r);scores.push(Math.max(-3000,Math.min(3000,(r.move?r.score:E.check(s)?-3000:0)*s.turn)));
@@ -275,6 +290,8 @@ async function analyze(){
   await new Promise(ok=>setTimeout(ok,8));
  }
  if(!el.isConnected||!$('modal').open)return;
+ if(game!==g)return;
+ if(g.result)finalReviews.set(g,{scores,results});
  const lastCand={1:'',[-1]:''},reasonByPly={};
  for(let i=0;i<g.moves.length;i++){
   const st=g.states[i],r=results[i],mv=r?.move;
@@ -289,7 +306,22 @@ async function analyze(){
  const avgDepth=results.length?(results.reduce((a,r)=>a+(r.depth||0),0)/results.length).toFixed(1):'0';
  const rows=g.moves.map((m,i)=>({i,m,loss:Math.round((scores[i]-scores[i+1])*g.states[i].turn),r:results[i],why:reasonByPly[i]||''})).filter(v=>v.r.move&&(g.mode==='human'||g.states[v.i].turn===g.human)).sort((a,b)=>b.loss-a.loss);
  const graph=scores.map((v,i)=>i*300/g.moves.length+','+(60-v/52)).join(' ');
- modal('形勢と勝負どころ','<p>上が先手優勢、下が後手優勢</p><svg viewBox="0 0 300 120" width="100%" style="background:#101b17"><path d="M0 60H300" stroke="#899"/><polyline points="'+graph+'" stroke="#ecc27b" fill="none" stroke-width="2"/></svg><p class="muted">平均 '+avgDepth+'手読み・歩1枚≒100。評価低下150以上を疑問手、350以上を悪手とします。同じ候補が続く場合は理由を表示します。</p><div id="quizP"></div>'+rows.map(({i,m,loss,r,why})=>btn('pos'+i,(i+1)+'手目 '+notation(g.states[i],m)+'　'+(loss>=350?'悪手':loss>=150?'疑問手':'')+' '+(loss>0?'−':'+')+Math.abs(loss)+' ／ 候補 '+notation(g.states[i],r.move)+(why?' <small>（'+why+'）</small>':''))).join('')+btn('memoNext','しおりを見る'));
+ modal('形勢と勝負どころ',(g.result?trend(g,scores):'<p>上が先手優勢、下が後手優勢</p><svg viewBox="0 0 300 120" width="100%" style="background:#101b17"><path d="M0 60H300" stroke="#899"/><polyline points="'+graph+'" stroke="#ecc27b" fill="none" stroke-width="2"/></svg>')+'<p class="muted">平均 '+avgDepth+'手読み・歩1枚≒100。評価低下150以上を疑問手、350以上を悪手とします。同じ候補が続く場合は理由を表示します。</p><div id="quizP"></div>'+rows.map(({i,m,loss,r,why})=>btn('pos'+i,(i+1)+'手目 '+notation(g.states[i],m)+'　'+(loss>=350?'悪手':loss>=150?'疑問手':'')+' '+(loss>0?'−':'+')+Math.abs(loss)+' ／ 候補 '+notation(g.states[i],r.move)+(why?' <small>（'+why+'）</small>':''))).join('')+btn('memoNext','しおりを見る'));
+ if(g.result){
+  $('modalBody').scrollTop=0;
+  $('trend').onclick=e=>{
+   const b=e.target.closest('button');
+   if(b)go(Number(b.dataset.ply??b.dataset.flag));
+   else if(e.target.closest('#overview')){
+    const r=$('overview').getBoundingClientRect();
+    go(Math.max(0,Math.min(g.moves.length,Math.round(((e.clientX-r.left)/r.width-.05)*g.moves.length/.9))));
+   }
+  };
+  if(review!==null){
+   const pt=$('pt'+review);
+   if(pt){pt.setAttribute('aria-current','step');pt.parentNode.parentNode.scrollLeft=pt.offsetLeft-pt.parentNode.parentNode.clientWidth/2}
+  }
+ }
  bind('memoNext',notes);rows.forEach(({i})=>bind('pos'+i,()=>go(i)));
  let q=0;
  function quiz(){
@@ -432,8 +464,27 @@ function watchTopic(i,final=false){
 }
 function topicBar(){
  const bar=$('topicBar'),i=lesson?.topic;
+ const practice=lesson?.kind==='puzzle';
+ let strip=$('puzzleStrip');
+ if(!strip){
+  strip=document.createElement('div');strip.id='puzzleStrip';
+  strip.innerHTML='<button id="chooseDepth">問題一覧</button><button id="againPuzzle">もう一度</button><button id="sameDepth"></button>';
+  bar.after(strip);
+ }
+ strip.hidden=!practice;
+ if(practice){
+  const depth=lesson.depth,idx=lesson.problemIndex;
+  $('sameDepth').textContent='次の'+depth+'手詰め ›';
+  $('sameDepth').onclick=()=>nextPuzzle(true);
+  $('againPuzzle').onclick=()=>openPuzzle(idx);
+  $('chooseDepth').onclick=()=>{
+   studyHub();
+   const b=$('modalBody').querySelector('[data-puzzle="'+idx+'"].learncard');
+   if(b){b.closest('details').open=true;b.setAttribute('aria-current','true');requestAnimationFrame(()=>b.scrollIntoView({block:'center'}))}
+  };
+ }
  bar.hidden=!Number.isInteger(i);
- $('playDock').classList.toggle('learning',!bar.hidden);
+ $('playDock').classList.toggle('learning',practice||!bar.hidden);
  if(bar.hidden){$('boardLast').title='';return}
  const item=castleDefs[i];
  $('topicPrev').disabled=i===0;$('topicNext').disabled=i===castleDefs.length-1;
@@ -462,7 +513,7 @@ function studyHub(){
  const group=puzzleDefs.map((c,i)=>({c,i})).filter(({c})=>(c[4]?.length||1)===d);
  const cleared=group.filter(({c})=>solvedProblems[c[0]]).length;
  const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
- return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›<progress aria-label="正解数" max="'+group.length+'" value="'+cleared+'"></progress></button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
+ return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め連続　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›<progress aria-label="正解数" max="'+group.length+'" value="'+cleared+'"></progress></button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
  }).join('');
  const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>再生 ▶ 盤下で分岐</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||(name==='坊主美濃'?27:line.split(' ').length))+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();
@@ -476,7 +527,7 @@ function studyHub(){
   '<button id="catLesson" class="outline">レッスン ('+lessons.length+')</button>'+
   '<button id="catProverb" class="outline">格言 ('+proverbsList.length+')</button>'+
   '</div>';
- modal('将棋を学ぶ',cats+btn('readNow','将棋の本棚 ・ 戦術図鑑')+btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+btn('proverbsBtn','将棋の格言集（実在の基本格言）')+'<h3 id="secCastle">囲い・戦法の配置例</h3><p>囲いは先手の手だけを示します。坊主美濃は歩交換を含む双方の例で、末尾5手は資料の補足例です。戦法は双方の一例です。定跡や最善手の保証はありません。</p>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3 id="secPuzzle">詰将棋　全'+puzzleDefs.length+'問</h3>'+catalog);
+ modal('将棋を学ぶ',cats+btn('readNow','将棋の本棚 ・ 戦術図鑑')+btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+btn('proverbsBtn','将棋の格言集（実在の基本格言）')+'<h3 id="secCastle">囲い・戦法の配置例</h3><p>囲いは先手の手だけを示します。坊主美濃は歩交換を含む双方の例で、末尾5手は資料の補足例です。戦法は双方の一例です。定跡や最善手の保証はありません。</p>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3 id="secPuzzle">詰将棋　全'+puzzleDefs.length+'問</h3><p class="muted">手数を選んで連続練習。盤の下で同じ手数の次問へ進めます。</p>'+catalog);
  $('modalBody').scrollTop=0;
  bind('readNow',shelf);bind('techQuiz',quizMenu);bind('proverbsBtn',()=>showProverbs());
  bind('catCastle',()=>{const d=$('modalBody').querySelectorAll('details')[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -539,13 +590,117 @@ for(const [pieces,hand,line] of bank){
  const depth=line.length;
  puzzleDefs.push([depth+'手詰め・実戦形 '+(++num[depth]),pieces,hand,'逃げ道をふさぎましょう。',line]);
 }
+// Append only: old indices identify saved retry and daily entries.
+const dailyLimit=puzzleDefs.length;
+puzzleDefs.push(...[
+["一手の稽古 001",[["61",-8],["32",14],["63",1],["94",-2],["74",-4]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":12,"drop":5,"promote":false}]],
+["一手の稽古 002",[["41",-4],["11",-8],["22",2],["23",15],["34",-5]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":16,"to":7,"promote":true}]],
+["一手の稽古 003",[["92",-8],["82",4],["72",-2],["93",-5],["63",15],["95",-5]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":21,"to":18,"promote":false}]],
+["一手の稽古 004",[["91",-8],["82",-4],["62",6],["83",15],["84",1],["74",15]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":9,"drop":5,"promote":false}]],
+["一手の稽古 005",[["92",-8],["82",4],["73",14],["94",-5],["95",-4],["75",6],["65",-3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":10,"to":0,"promote":true}]],
+["一手の稽古 006",[["31",7],["22",-8],["53",15],["54",-1],["44",-2],["14",6],["45",-5],["15",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":35,"to":15,"promote":true}]],
+["一手の稽古 007",[["61",-8],["42",7],["83",4],["73",-1],["94",-5],["84",6]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":12,"drop":4,"promote":false}]],
+["一手の稽古 008",[["91",-4],["92",-8],["82",6],["72",4],["83",-5],["73",-4],["84",5],["74",7]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":28,"to":19,"promote":false}]],
+["一手の稽古 009",[["11",-4],["42",2],["12",-3],["23",4],["13",-8],["25",5],["46",-4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":43,"to":35,"promote":false}]],
+["一手の稽古 010",[["82",-2],["72",14],["93",-8],["63",1],["95",4],["85",5]],[[2,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":27,"drop":2,"promote":false}]],
+["一手の稽古 011",[["92",-8],["62",-1],["73",-2],["84",7],["85",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":28,"to":10,"promote":true}]],
+["一手の稽古 012",[["11",-8],["42",-3],["23",1],["24",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":25,"to":16,"promote":true}]],
+["一手の稽古 013",[["61",-8],["41",6],["42",7],["93",3],["43",-4],["33",5]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":12,"drop":5,"promote":false}]],
+["一手の稽古 014",[["91",-8],["71",14],["72",-1],["93",3],["84",-5],["74",7]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":2,"to":1,"promote":false}]],
+["一手の稽古 015",[["32",6],["12",-8],["33",3],["23",-5],["44",-2],["34",5],["45",-3],["25",3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":15,"to":7,"promote":true}]],
+["一手の稽古 016",[["41",6],["12",-8],["13",-2],["14",6],["35",-4],["25",2]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":16,"drop":5,"promote":false}]],
+["一手の稽古 017",[["31",-1],["11",4],["12",-8],["44",14],["24",-4],["15",1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":32,"to":16,"promote":false}]],
+["一手の稽古 018",[["61",6],["72",7],["62",7],["93",-8],["73",-3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":11,"to":10,"promote":true}]],
+["一手の稽古 019",[["41",6],["33",-3],["13",-8],["44",5],["24",3],["46",14],["16",-4]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":17,"drop":7,"promote":false}]],
+["一手の稽古 020",[["13",-8],["45",6],["35",3],["46",-5],["36",-5]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":41,"to":25,"promote":true}]],
+["一手の稽古 021",[["41",-3],["21",15],["13",-8],["25",5],["26",4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":43,"to":34,"promote":false}]],
+["一手の稽古 022",[["61",4],["92",-8],["82",4],["83",-1],["84",1],["75",7]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":18,"drop":4,"promote":false}]],
+["一手の稽古 023",[["51",-8],["62",2],["33",-3],["54",3],["44",2],["24",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":32,"to":14,"promote":true}]],
+["一手の稽古 024",[["31",5],["11",4],["12",-8],["43",-4],["45",4],["25",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":43,"to":16,"promote":false}]],
+["一手の稽古 025",[["61",7],["32",-8],["12",4],["53",7],["44",-3]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":24,"drop":4,"promote":false}]],
+["一手の稽古 026",[["92",-8],["73",3],["94",-4],["84",7],["74",3],["65",6]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":28,"to":10,"promote":true}]],
+["一手の稽古 027",[["41",6],["11",-8],["22",2],["12",-2],["43",2],["23",15],["14",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":16,"to":7,"promote":true}]],
+["一手の稽古 028",[["91",-8],["61",6],["83",2],["63",-5],["94",1],["84",4]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":10,"drop":5,"promote":false}]],
+["一手の稽古 029",[["41",-8],["72",-4],["62",4],["52",-2],["73",5],["43",3],["34",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":33,"to":6,"promote":false}]],
+["一手の稽古 030",[["71",6],["92",-8],["62",-3],["74",-4],["95",-5],["85",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":2,"to":10,"promote":true}]],
+["一手の稽古 031",[["71",-8],["82",-2],["72",-1],["52",6],["42",1],["83",6]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":3,"drop":7,"promote":false}]],
+["一手の稽古 032",[["81",-1],["92",-8],["62",14],["83",7],["73",7],["74",-3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":19,"to":18,"promote":true}]],
+["一手の稽古 033",[["22",-1],["23",6],["13",-8],["34",7],["35",-5],["25",-2],["15",3],["16",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":33,"to":35,"promote":false}]],
+["一手の稽古 034",[["72",-8],["53",-5],["84",15],["64",7]],[[2,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":20,"drop":2,"promote":false}]],
+["一手の稽古 035",[["51",6],["41",-4],["31",-2],["11",14],["32",-8],["53",-2],["64",1],["15",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":4,"to":24,"promote":true}]],
+["一手の稽古 036",[["81",-8],["61",5],["51",-2],["92",-1],["93",7],["73",7],["63",-4],["54",14]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":20,"to":2,"promote":true}]],
+["一手の稽古 037",[["51",-8],["63",-4],["53",-3],["43",6],["54",3]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":14,"drop":5,"promote":false}]],
+["一手の稽古 038",[["81",15],["62",1],["93",-8],["64",-5],["85",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":1,"to":19,"promote":false}]],
+["一手の稽古 039",[["92",-8],["93",-2],["83",3],["73",4],["74",4],["64",6],["85",-3],["65",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":20,"to":10,"promote":true}]],
+["一手の稽古 040",[["71",-8],["61",6],["73",-4],["94",-1],["64",4],["54",7]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":11,"drop":5,"promote":false}]],
+["一手の稽古 041",[["91",4],["92",-8],["72",-2],["62",-5],["73",14],["94",-4],["85",4],["75",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":20,"to":10,"promote":false}]],
+["一手の稽古 042",[["31",14],["11",-1],["12",-8],["13",3],["25",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":6,"to":16,"promote":false}]],
+["一手の稽古 043",[["11",-8],["42",-2],["32",4],["12",-5],["23",-3],["24",14]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":7,"drop":7,"promote":false}]],
+["一手の稽古 044",[["91",-8],["62",5],["83",-1],["73",5],["74",-5],["64",6]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":20,"to":10,"promote":false}]],
+["一手の稽古 045",[["31",-3],["13",-8],["14",3],["25",15],["46",2],["26",3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":43,"to":16,"promote":false}]],
+["一手の稽古 046",[["41",-5],["11",15],["32",-8],["53",6],["23",3],["34",-1],["24",5],["55",-3]],[[6,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":7,"drop":6,"promote":false}]],
+["一手の稽古 047",[["93",-8],["83",-3],["63",7],["84",-3],["74",5],["76",5],["66",7]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":21,"to":19,"promote":true}]],
+["一手の稽古 048",[["82",1],["62",-2],["93",-8],["84",-4],["95",3],["85",-1],["65",6],["86",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":39,"to":19,"promote":true}]],
+["一手の稽古 049",[["51",-8],["42",7],["53",-3],["84",3]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":13,"drop":5,"promote":false}]],
+["一手の稽古 050",[["21",-8],["52",15],["32",-5],["23",14],["13",-2],["44",6],["24",4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":13,"to":15,"promote":false}]],
+["一手の稽古 051",[["11",-2],["12",-8],["33",14],["23",1],["44",2],["34",7]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":24,"to":16,"promote":false}]],
+["一手の稽古 052",[["71",-8],["92",5],["62",-3],["84",3],["74",1],["44",5]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":11,"drop":4,"promote":false}]],
+["一手の稽古 053",[["82",-8],["52",6],["74",6],["95",7],["85",-1],["75",7],["65",-5]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":29,"to":9,"promote":true}]],
+["一手の稽古 054",[["41",-8],["31",-3],["72",-4],["62",5],["73",15],["23",1],["54",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":31,"to":13,"promote":false}]],
+["一手の稽古 055",[["81",-8],["61",-5],["72",2],["73",-3],["63",-2],["94",5],["74",3]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":10,"drop":5,"promote":false}]],
+["一手の稽古 056",[["91",-8],["92",6],["93",-5],["73",3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":9,"to":1,"promote":true}]],
+["一手の稽古 057",[["91",-8],["81",-4],["71",5],["61",14],["82",1],["72",14],["74",-2],["64",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":11,"to":1,"promote":false}]],
+["一手の稽古 058",[["51",-8],["82",-2],["42",2],["63",6],["84",2],["34",-4]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":13,"drop":5,"promote":false}]],
+["一手の稽古 059",[["61",-5],["51",-8],["64",6],["44",7]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":32,"to":14,"promote":true}]],
+["一手の稽古 060",[["92",4],["82",-8],["72",2],["53",-4],["94",5],["64",-2],["54",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":27,"to":19,"promote":false}]],
+["一手の稽古 061",[["81",-8],["71",4],["51",5],["93",-3],["94",1]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":10,"drop":5,"promote":false}]],
+["一手の稽古 062",[["71",5],["92",-8],["62",-2],["73",14],["95",-3],["75",3],["65",-2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":38,"to":19,"promote":true}]],
+["一手の稽古 063",[["21",14],["12",-1],["43",14],["33",4],["13",-8],["44",-3],["15",1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":7,"to":16,"promote":false}]],
+["一手の稽古 064",[["92",-8],["83",-3],["73",14],["74",7],["64",-3],["95",-1]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":0,"drop":7,"promote":false}]],
+["一手の稽古 065",[["31",7],["42",-2],["23",4],["13",-8],["24",3],["25",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":34,"to":17,"promote":true}]],
+["一手の稽古 066",[["71",-4],["61",-3],["92",-8],["82",1],["83",7],["84",4],["65",-4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":19,"to":18,"promote":true}]],
+["一手の稽古 067",[["11",-8],["42",5],["12",-3],["33",4],["23",-1]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":16,"drop":4,"promote":false}]],
+["一手の稽古 068",[["61",-8],["72",-5],["42",14],["32",6],["53",15],["74",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":22,"to":4,"promote":false}]],
+["一手の稽古 069",[["41",-8],["52",7],["12",-2],["53",1],["23",-2],["54",-2],["44",3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":32,"to":15,"promote":true}]],
+["一手の稽古 070",[["41",-8],["32",-4],["12",5],["33",14]],[[5,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":14,"drop":5,"promote":false}]],
+["一手の稽古 071",[["41",14],["11",-1],["12",-8],["25",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":43,"to":25,"promote":false}]],
+["一手の稽古 072",[["51",-8],["63",6],["53",-4],["74",14]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":21,"to":13,"promote":true}]],
+["一手の稽古 073",[["91",5],["93",-8],["83",-1],["94",-4],["74",4],["95",5]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":9,"drop":7,"promote":false}]],
+["一手の稽古 074",[["41",6],["33",5],["13",-8],["34",-2],["45",-2],["35",3],["16",-2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":5,"to":25,"promote":true}]],
+["一手の稽古 075",[["91",-4],["81",-8],["72",-5],["52",15],["83",14],["94",6],["64",-3]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":13,"to":11,"promote":false}]],
+["一手の稽古 076",[["91",-8],["61",5],["82",-1],["73",-2],["84",3]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":9,"drop":4,"promote":false}]],
+["一手の稽古 077",[["91",-1],["51",15],["92",1],["82",-8],["52",-4],["84",14],["74",7]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":4,"to":0,"promote":false}]],
+["一手の稽古 078",[["91",6],["71",7],["92",-8],["82",-1],["73",3],["94",4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":2,"to":1,"promote":true}]],
+["一手の稽古 079",[["81",-8],["61",6],["51",-3],["72",7],["64",-3]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":9,"drop":4,"promote":false}]],
+["一手の稽古 080",[["71",-4],["41",-8],["72",-1],["52",7],["22",5],["53",1],["74",-2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":16,"to":15,"promote":false}]],
+["一手の稽古 081",[["61",-3],["21",-4],["32",-8],["63",-4],["43",1],["44",2],["24",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":23,"to":14,"promote":true}]],
+["一手の稽古 082",[["21",-8],["43",-2],["33",-5],["23",4],["13",-1],["44",5],["24",6]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":16,"drop":4,"promote":false}]],
+["一手の稽古 083",[["31",14],["11",-8],["23",-3],["13",3],["34",4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":6,"to":7,"promote":false}]],
+["一手の稽古 084",[["81",6],["62",-1],["93",-8],["84",7],["85",2],["66",4]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":28,"to":19,"promote":true}]],
+["一手の稽古 085",[["41",5],["21",-8],["42",-1],["43",15],["23",4],["54",-3],["34",-3]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":6,"drop":7,"promote":false}]],
+["一手の稽古 086",[["61",-8],["63",-5],["53",6],["43",-5],["74",-3],["54",7],["44",6]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":22,"to":2,"promote":true}]],
+["一手の稽古 087",[["21",-8],["53",2],["23",-2],["13",14],["34",15]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":33,"to":6,"promote":false}]],
+["一手の稽古 088",[["71",14],["61",15],["92",-8],["72",-2],["63",-4],["95",-4]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":18,"drop":7,"promote":false}]],
+["一手の稽古 089",[["61",-8],["32",14],["83",-1],["63",5],["43",-3],["74",-5],["64",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":21,"to":12,"promote":false}]],
+["一手の稽古 090",[["51",4],["21",-8],["11",-2],["33",2],["13",14],["34",1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":24,"to":6,"promote":true}]],
+["一手の稽古 091",[["61",4],["92",-8],["72",14],["93",-5],["83",3],["84",-2],["74",1],["64",-2]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":1,"drop":4,"promote":false}]],
+["一手の稽古 092",[["91",-8],["71",-4],["62",2],["93",1],["94",2],["84",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":18,"to":9,"promote":true}]],
+["一手の稽古 093",[["81",-3],["61",6],["62",-2],["93",-8],["73",-4],["75",3],["65",5]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":3,"to":19,"promote":true}]],
+["一手の稽古 094",[["51",-1],["21",-8],["53",1],["23",5],["54",-2],["34",6]],[[4,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":16,"drop":4,"promote":false}]],
+["一手の稽古 095",[["91",-8],["81",-1],["71",6],["72",14],["73",5],["94",-2],["84",2],["64",-5]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":11,"to":1,"promote":false}]],
+["一手の稽古 096",[["11",-1],["13",-8],["35",5],["25",7],["26",2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":43,"to":25,"promote":true}]],
+["一手の稽古 097",[["42",-2],["33",14],["13",-8],["24",-2],["45",1],["25",6]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":35,"drop":7,"promote":false}]],
+["一手の稽古 098",[["61",-8],["72",-5],["42",14],["73",2],["74",7],["44",-2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":20,"to":11,"promote":true}]],
+["一手の稽古 099",[["61",14],["93",-8],["63",6],["75",3],["86",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":3,"to":19,"promote":false}]],
+["一手の稽古 100",[["22",-2],["13",-8],["34",15],["45",4]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":35,"drop":7,"promote":false}]]
+]);
 function todaySet(){
  const today=day();
  if(data.practiceDay!==today||!Array.isArray(data.todayWins)){
   data.practiceDay=today;data.todayWins=[];
  }
  const list=[1,3,5].map((depth,j)=>{
-  const pool=puzzleDefs.map((p,i)=>(p[4]?.length||1)===depth?i:-1).filter(i=>i>=0);
+  const pool=puzzleDefs.slice(0,dailyLimit).map((p,i)=>(p[4]?.length||1)===depth?i:-1).filter(i=>i>=0);
   return pool[Math.floor((today+2-j)/3)%pool.length];
  });
  const left=list.filter(i=>!data.todayWins.includes(i));
@@ -578,7 +733,8 @@ function training(){
 }
 function setArt(n){if((Number.isInteger(n)&&n>=0&&n<33+Scroll.rows.length)){data.homeArt=n;store()}}
 
-function nextPuzzle(){
+function nextPuzzle(same=false){
+ if(same)delete lesson.drill;
  if(lesson.drill==='repeat'){
   const list=todaySet().list,idx=list.indexOf(lesson.problemIndex);
   if(idx<0||idx===list.length-1)return document.querySelector('.brand').click();
