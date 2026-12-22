@@ -233,10 +233,20 @@
    bar.setAttribute('role','group');
    d.append(bar);
   }
+  d.querySelector(':scope > .reachClose')?.remove();
   bar.dataset.mode=mode;
-  bar.setAttribute('aria-label',nav?'ページ移動と閉じる':'画面を閉じる');
-  const items=nav?destinations.concat([['dismiss','閉じる']]):[['dismiss','閉じる']];
+  bar.setAttribute('aria-label',nav?'ページ移動':'画面を閉じる');
+  const items=nav?destinations:[['dismiss','閉じる']];
   bar.innerHTML=items.map(([id,label])=>'<button type="button" data-go="'+id+'"'+(page===id?' aria-current="page"':'')+'>'+icon(id)+'<span>'+label+'</span></button>').join('');
+  if(nav){
+   const dismiss=document.createElement('button');
+   dismiss.type='button';
+   dismiss.className='reachClose';
+   dismiss.dataset.go='dismiss';
+   dismiss.innerHTML=icon('dismiss')+'<span>閉じる</span>';
+   dismiss.onclick=()=>d.close();
+   bar.before(dismiss);
+  }
   bar.onclick=e=>{
    const dest=e.target.closest('button')?.dataset.go;
    if(!dest||!d.open)return;
@@ -254,7 +264,7 @@
    const d=change.target.closest('dialog');
    if(!d)continue;
    if(d.open)mountDock(d);
-   else d.querySelector(':scope > .reachDock')?.remove();
+   else d.querySelectorAll(':scope > .reachDock,:scope > .reachClose').forEach(el=>el.remove());
   }
  });
  dockWatch.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});

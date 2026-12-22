@@ -373,7 +373,7 @@ body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]:has(>.
 }
 body dialog:is(#modal,#codexBook,#detailsDrawer,#salon,#openingTip)[open]>.reachDock{
  position:fixed;inset:auto 0 0;margin:auto;width:min(100%,600px);height:var(--reach);
- display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr 1fr;gap:2px;align-items:stretch;
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;align-items:stretch;
  padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));
  box-sizing:border-box;background:#10382f;border-top:1px solid #b4a06f;box-shadow:0 -4px 15px #0002;z-index:100
 }
@@ -402,3 +402,20 @@ body #codexBook[open]>header button:last-child{grid-column:3}
 body #codexBook[open] .filters{flex:none}
 body #codexBook[open] .scrollList{flex:1 0 145px}
 body #codexBook[open]>.reachDock button{padding:0;font-size:clamp(11px,3.1vw,13px)}
+
+/* Four equal navigation destinations; dismiss is a separate action above them. */
+body dialog:is(#modal,#codexBook)[open]:has(>.reachClose){
+ --clearance:calc(var(--reach) + 56px);
+ bottom:var(--clearance);
+ max-height:calc(100dvh - var(--clearance) - env(safe-area-inset-top) - 12px)!important
+}
+body dialog:is(#modal,#codexBook)[open]>button.reachClose{
+ position:fixed;z-index:101;bottom:calc(var(--reach) + 6px);
+ right:max(12px,calc(50vw - 254px),calc(8px + env(safe-area-inset-right)));
+ display:flex;align-items:center;justify-content:center;gap:7px;
+ width:124px;height:44px;min-height:44px;margin:0;padding:0;
+ color:#17392e;background:#f9dfaa;border:1px solid #ffedc5;border-radius:14px;
+ font:700 15px/1.2 system-ui,sans-serif;box-shadow:0 2px 6px #0004;touch-action:manipulation
+}
+.reachClose svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8bf76}
