@@ -446,3 +446,13 @@ body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8b
 #studyStart .studyCats small{color:inherit;line-height:1.4}
 #lobby .pair #studyMe{font-size:clamp(14px,4.2vw,19px);gap:5px}
 #studyStart .studyJump{display:grid;grid-template-columns:2fr 3fr;gap:6px}#studyStart .studyJump button{padding:4px;min-height:44px;background:#155644;color:white;border:1px solid #98c5b1;border-radius:10px;font-size:14px;font-weight:bold}#studyStart .studyJump button:last-child{background:#fff3db;color:#3c311a}
+#lobby .resultsCard{margin:10px 0 18px;border:1px solid #d7c79c;background:#fffefa;border-radius:18px;overflow:hidden;color:#143b32;box-shadow:0 5px 16px #382e1010}
+.scoreTop{display:flex;align-items:center;gap:15px;padding:11px 16px;background:linear-gradient(110deg,#ffedbf,#fffbec);font-size:14px;font-weight:600}
+.scoreTop i{width:68px;height:68px;border-radius:50%;background:url(assets/heroes.webp) 100% 0 /610% 408%;box-shadow:0 0 0 2px #ca9740}
+.scoreTop strong{display:block;font-size:clamp(21px,6vw,29px);line-height:1.25;margin-top:4px}
+.scoreNums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin:10px 0 6px;font-size:13px;font-weight:600}
+.scoreNums b{font-size:22px}.scoreNums span:first-child{color:#097252}.scoreNums span+span{border-left:1px solid #e1decf;color:#505f77}.scoreNums span:last-child{color:#896118}
+.scoreBar{display:flex;margin:0 16px 12px;height:7px;border-radius:7px;overflow:hidden}
+.scoreBar i{background:#128261}.scoreBar i+i{background:#657792}.scoreBar i:last-child{background:#d5a33b}
+#lobby #goalMe{width:100%;background:#104c3e;color:white;padding:10px 15px;gap:12px;line-height:1.4;font-size:16px;text-align:left;font-weight:bold}
+#goalMe span{flex:1}#lobby #goalMe small{display:block;color:#ffe2a0;font-size:12px}#lobby #goalMe svg{color:#ffdc87;width:26px;height:26px}

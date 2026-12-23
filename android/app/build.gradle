@@ -10,8 +10,8 @@ android {
         applicationId 'jp.ken2799.nihonshogi.stable'
         minSdk 26
         targetSdk 34
-        versionCode 2180
-        versionName '2.18.0'
+        versionCode 2181
+        versionName '2.18.1'
     }
 }
 

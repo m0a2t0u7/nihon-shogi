@@ -100,7 +100,7 @@
    row('latestMe',last?'前の対局を振り返る':'棋譜と戦績を見る',last?last.moves.length+'手 ・ '+esc(last.result.text||'終局'):'','record')+
    '<div class="paths">'+row('shelfMe','解説を読む',t.due?'復習 '+t.due+'件':'戦術図鑑 ・ 読了 '+t.books+'/36','study')+
    (resume?row('storyMe','AI連戦','全36局','match'):'')+
-   '</div></section><div class="homeDock">'+menu('topMe','home','ホーム')+menu('navSide','record','棋譜')+menu('albumMe','album','図鑑')+menu('pageMe','profile','マイページ')+'</div>';
+   '</div></section><div class="homeDock">'+menu('topMe','home','ホーム')+menu('navSide','record','棋譜')+menu('dockLearn','study','学ぶ')+menu('pageMe','profile','マイページ')+'</div>';
  }
  let currentPage=0;
  Object.assign(icons,{
@@ -115,8 +115,14 @@
   const group=(title,items)=>'<section class="myGroup"><h2>'+title+'</h2><div>'+items+'</div></section>';
   const toggle=(id,key,label,on)=>'<button id="'+id+'" role="switch" aria-checked="'+on+'">'+icon(key)+'<span>'+label+'</span><small aria-hidden="true">'+(on?'ON':'OFF')+'</small><i aria-hidden="true"></i></button>';
   const st=statsSummary();
-  const pages=[
-   group(kids?'たいきょく':'対局の記録',row('profileRank','昇級条件と相手別の勝率',target(),'match')+row('scoreMe','棋譜と戦績','累計 '+st.total+'局　勝率 '+(st.total?st.rate:'—'),'record')+row('awardMe','称号・認定証・棋風','','medal'))+
+  const {win,lose,draw}=st.all;
+  const summary='<section class="resultsCard"><div class="scoreTop"><i aria-hidden="true"></i><div>AI対局　'+st.total+'局<strong>'+(st.total?'勝率 '+st.rate:'最初の一局へ')+'</strong></div></div>'+
+   '<div class="scoreNums"><span><b>'+win+'</b> 勝</span><span><b>'+lose+'</b> 敗</span><span><b>'+draw+'</b> 分け</span></div>'+
+   (st.total?'<div class="scoreBar" aria-hidden="true"><i style="flex:'+win+'"></i><i style="flex:'+lose+'"></i><i style="flex:'+draw+'"></i></div>':'')+
+   '<button id="goalMe">'+icon('medal')+'<span><small>'+(badges.games[badges.best]?'次の昇級・昇段まで':'達成した段位')+'</small>'+esc(target())+'</span>›</button></section>';
+  const pages=[summary+
+
+   group(kids?'きろく':'記録とコレクション',row('albumMe','演出図鑑','全'+Scroll.rows.length+'種の演出を見る','album')+row('profileRank','昇級条件と相手別の勝率','','match')+row('scoreMe','棋譜と戦績','','record')+row('awardMe','称号・認定証・棋風','','medal'))+
    group(kids?'まなび':'学びと達成状況',row('shelfMe','解説を読む','読書と復習','study'))+Plus.journey(),
    group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','ホーム・マイページの背景',artNames[Plus.training().theme],'mountain'))+
    group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
@@ -128,7 +134,7 @@
    '<div class="myTabs" role="group" aria-label="マイページの切り替え">'+tabNames.map((text,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===currentPage)+'">'+text+'</button>').join('')+'</div>'+
    pages.map((s,i)=>'<div class="myPanel"'+(i===currentPage?'':' hidden')+'>'+s+'</div>').join('')+
    '<p class="myVersion">将棋日和 v'+esc(document.querySelector('meta[name="application-version"]').content)+'　｜　級・段はゲーム内の目安です</p>'+
-   '<div class="homeDock">'+[['toFront','home','ホーム'],['myRecords','record','棋譜'],['albumMe','album','図鑑'],['myTop','profile','マイページ']].map(([id,k,label])=>'<button id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>').join('')+'</div></div>';
+   '<div class="homeDock">'+[['toFront','home','ホーム'],['myRecords','record','棋譜'],['dockLearn','study','学ぶ'],['myTop','profile','マイページ']].map(([id,k,label])=>'<button id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>').join('')+'</div></div>';
  }
  function draw(mine,keep=false){
   const scroll=keep?home.scrollTop:0;
@@ -142,7 +148,7 @@
   if(mine&&!keep)currentPage=0;
   home.innerHTML=mine?myPage(stages):'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
   if(Plus.kids()){
-   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'れんせん',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
+   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'えんしゅつずかん',dockLearn:'まなぶ',storyMe:'れんせん',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id)?.querySelector('span'))$(id).querySelector('span').firstChild.textContent=t;
   }
   Salon.portrait($('personal').firstChild);
@@ -190,10 +196,10 @@
   });
   bind('matchMe',newGameDialog);
   bind('shelfMe',Plus.shelf);bind('studyMe',click('learnNav'));
-  bind('albumMe',click('bookLink'));
+  bind('dockLearn',click('learnNav'));bind('albumMe',click('bookLink'));
   bind('faceMe',Salon.myIcon);
   bind('roomMe',click('stageButton'));
-  bind('rankMe',showStats);bind('profileRank',showStats);bind('scoreMe',showLibrary);bind('storyMe',Plus.story);bind('moreMe',()=>Plus.settings(()=>draw(true,true)));bind('awardMe',Plus.awards);
+  bind('rankMe',showStats);bind('goalMe',showStats);bind('profileRank',showStats);bind('scoreMe',showLibrary);bind('storyMe',Plus.story);bind('moreMe',()=>Plus.settings(()=>draw(true,true)));bind('awardMe',Plus.awards);
   bind('copyMe',()=>{showLibrary();$('openBackup').click()});
   bind('pieceMe',()=>{applyPieceStyle(pieceStyle==='simple'?'full':'simple');draw(true,true)});
   bind('confirmMe',()=>{$('confirmMode').click();draw(true,true)});
@@ -227,11 +233,11 @@
  // Native modal dialogs make the original dock inert. Give the top dialog
  // its own controls, leaving the underlying game and its back stack intact.
  icons.dismiss='M5 5L19 19M19 5L5 19';
- const destinations=[['home','ホーム'],['record','棋譜'],['album','図鑑'],['profile','マイページ']];
+ const destinations=[['home','ホーム'],['record','棋譜'],['study','学ぶ'],['profile','マイページ']];
  function mountDock(d){
   if(!d.open||!['modal','codexBook','salon','detailsDrawer','openingTip'].includes(d.id))return;
   let bar=d.querySelector(':scope > .reachDock');
-  const page=d.id==='codexBook'?'album':d.id==='modal'&&d.querySelector('.libraryactions')?'record':'';
+  const page=d.id==='codexBook'?'collection':d.id==='modal'&&d.querySelector('#studyStart')?'study':d.id==='modal'&&d.querySelector('.libraryactions')?'record':'';
   const nav=!!page&&!home.hidden&&!Array.from(document.querySelectorAll('dialog[open]')).some(x=>x!==d);
   const mode=nav?page:'dismiss';
   if(bar?.dataset.mode===mode)return;
@@ -258,13 +264,13 @@
   bar.onclick=e=>{
    const dest=e.target.closest('button')?.dataset.go;
    if(!dest||!d.open)return;
-   if(dest===page){d.scrollTop=0;return}
+   if(dest===page){d.scrollTop=0;if(d.id==='modal')$('modalBody').scrollTop=0;return}
    const close=d.querySelector('#closeModal,#closeDetails,.modalhead .closeLabel,header .closeLabel,#openingTip>.modalhead button');
    if(close)close.click();else d.close();
    if(dest==='dismiss'||d.open)return;
    if(dest==='home'||dest==='profile')draw(dest==='profile');
    if(dest==='record')showLibrary();
-   if(dest==='album')$('bookLink').click();
+   if(dest==='study')$('learnNav').click();
   };
  }
  const dockWatch=new MutationObserver(changes=>{
