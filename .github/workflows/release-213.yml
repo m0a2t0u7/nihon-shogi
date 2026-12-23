@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.18.1
+name: Publish signed NihonShogi v2.18.2
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "303a4b248ec81af07a70b6e69e8b3a7f4e369e44a4e4a8e1f39ad970261c607f  NihonShogi-v2.18.1.apk" | sha256sum -c -
-          gh release create v2.18.1 NihonShogi-v2.18.1.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.1' --notes '下部に学ぶを配置。マイページに演出図鑑と成績カードを追加。'
+          echo "5644c3b80889fb3bc0a076b1f377b4b332cafd8bcd20c6c077745320b2408056  NihonShogi-v2.18.2.apk" | sha256sum -c -
+          gh release create v2.18.2 NihonShogi-v2.18.2.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.2' --notes '下部メニューを本陣・棋譜・稽古・棋士帳に変更。'

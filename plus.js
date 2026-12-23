@@ -21,7 +21,7 @@ function apply(){
  for(const k of opt)document.body.classList.toggle('plus-'+k,!!data[k]);
  document.body.style.setProperty('--sizeP',data.kids?'1.12':data.size==='小'?'0.85':data.size==='大'?'1.1':'1');
  $('coachStart').textContent='お手本5手';$('hint').textContent='最善手';$('openDetails').textContent='棋譜・設定';$('confirmMode').textContent=confirmMove?'確認 ON':'確認 OFF';
- $('learnNav').textContent=data.kids?'まなぶ':'学ぶ';
+ $('learnNav').textContent=data.kids?'けいこ':'稽古';
  $('undo').textContent=data.kids?'もどす':'待った';
  $('resign').textContent=data.kids?'まけました':'投了';
 }
@@ -447,7 +447,7 @@ function branchChoice(i){
  modal(line.title+'・分岐練習','<p>'+esc(attacks[line.title][0])+'</p><p>あなたは先手です。後手番の局面からは直前の先手番に戻ります。どの合法手からでも続けられます。相手は毎回局面を読みます。別の手は「待った」で試せます。</p>'+
  '<label for="branchStart">開始局面</label><select id="branchStart">'+options+'</select>'+
  '<label for="branchRank">相手の強さ</label><select id="branchRank">'+E.ordered.map(r=>'<option value="'+r.id+'">'+r.rank+'</option>').join('')+'</select>'+
- '<p>練習は成績に含みません。進行中の対局は棋譜に残ります。</p><button class="primary full" id="beginPractice">この局面から指す</button>'+btn('watchOpening','形まで再生')+btn('backBranch','学ぶに戻る'));
+ '<p>練習は成績に含みません。進行中の対局は棋譜に残ります。</p><button class="primary full" id="beginPractice">この局面から指す</button>'+btn('watchOpening','形まで再生')+btn('backBranch','稽古に戻る'));
  $('branchStart').value=String(line.moves.length-line.moves.length%2);
  $('branchRank').value=String(game.level);
  bind('beginPractice',()=>startPractice(E.clone(line.states[+$('branchStart').value]),1,+$('branchRank').value));
@@ -520,7 +520,7 @@ function studyHub(){
  const nextFive=puzzleDefs.findIndex((x,i)=>i>=420&&i<470&&!solvedProblems[x[0]]);
  const pick=(id,title,sub)=>'<button id="'+id+'" class="learnChoice">'+title+'<small>'+sub+'</small></button>';
  const cats='<div class="studyCats">'+pick('catCastle','囲いを覚える','玉の守り方 26種類')+pick('catAttack','戦法を学ぶ','攻め方 '+(castleDefs.length-26)+'種類')+pick('catAtlas','戦術図鑑','全'+Scroll.rows.length+'項目')+pick('catLesson','ルール・基本','講座と局面練習')+pick('techQuiz','手筋クイズ',Scroll.rows.length+'問')+pick('catProverb','将棋の格言',proverbsList.length+'件')+pick('readNow','解説を読む','読了 '+tr.books+' / 36')+pick('academy','終盤練習','日替わり・盤面編集')+'</div>';
- modal('学ぶ','<div id="studyStart"><div class="studyJump"><button id="jumpMate">詰将棋</button><button id="jumpStudy">囲い・戦法・基本 ↓</button></div><div class="learnHead" id="secPuzzle">詰将棋 <small>全'+puzzleDefs.length+'問</small></div>'+catalog+
+ modal('稽古','<div id="studyStart"><div class="studyJump"><button id="jumpMate">詰将棋</button><button id="jumpStudy">囲い・戦法・基本 ↓</button></div><div class="learnHead" id="secPuzzle">詰将棋 <small>全'+puzzleDefs.length+'問</small></div>'+catalog+
  '<button id="fiveStart">実戦形の5手詰め　50問 <small>'+(nextFive<0?'復習する':nextFive===420?'始める':'続きから')+' ›</small></button>'+
  (tr.retry?'<button id="retryStudy">間違えた問題を解き直す　'+tr.retry+'問 ›</button>':'')+
  '<div id="learnGoals" class="learnHead">目的から選ぶ</div>'+cats+
@@ -551,7 +551,7 @@ function quizMenu(){
  modal('技の名前を当てよう',Scroll.groups.map((g,i)=>{
  const list=Scroll.rows.filter(r=>r.group===i);
  return btn('cat'+i,g+'　'+list.filter(r=>solvedProblems['技問'+r.name]).length+' / '+list.length);
- }).join('')+btn('toStudy','学ぶに戻る'));
+ }).join('')+btn('toStudy','稽古に戻る'));
  bind('toStudy',studyHub);
  Scroll.groups.forEach((g,i)=>bind('cat'+i,()=>{
  const list=Scroll.rows.filter(r=>r.group===i);
@@ -978,7 +978,7 @@ function showProverbs(cat='すべて'){
   '<p class="muted">全'+proverbsList.length+'件のうち'+rows.length+'件を表示中。</p>'+
   '<div class="choicegrid">'+cats.map(c=>'<button class="'+(c===cat?'primary':'outline')+'" data-pcat="'+c+'">'+c+'</button>').join('')+'</div>'+
   rows.map(([c,t,d])=>'<article class="rankCard"><small>'+c+'</small><strong>'+t+'</strong><span>'+d+'</span></article>').join('')+
-  btn('provBack','学ぶに戻る'));
+  btn('provBack','稽古に戻る'));
  document.querySelectorAll('[data-pcat]').forEach(b=>b.onclick=()=>showProverbs(b.dataset.pcat));
  bind('provBack',studyHub);
 }

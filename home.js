@@ -5,8 +5,8 @@
  document.body.append(home);
  const brand=document.querySelector('.brand');
  brand.href='#home';
- brand.setAttribute('aria-label','ホームに戻る');
- brand.querySelector('span').textContent='ホーム';
+ brand.setAttribute('aria-label','本陣に戻る');
+ brand.querySelector('span').textContent='本陣';
  const layers=[...document.querySelectorAll('body>main,body>header,body>footer')];
  let profile=false,started=false;
  try {started=!!localStorage.getItem('nihon-shogi-game')}catch{}
@@ -60,7 +60,7 @@
  }
  function backgroundMenu(){
   const current=Plus.training().theme;
-  modal('ホーム・マイページの背景　全'+artNames.length+'枚','<div id="artGrid"></div>');
+  modal('本陣・棋士帳の背景　全'+artNames.length+'枚','<div id="artGrid"></div>');
   const grid=$('artGrid'),fragment=document.createDocumentFragment();
   artNames.forEach((name,i)=>{
    const b=document.createElement('button');
@@ -92,7 +92,7 @@
    '<button id="quickSound" aria-label="'+(sound?'音をオフにする':'音をオンにする')+'">'+icon(sound?'audio':'mute')+'</button><button id="quickSettings" aria-label="設定">'+icon('settings')+'</button></div>'+
    '<div class="dawn art'+t.theme+'" role="img" aria-label="将棋日和　'+artNames[t.theme]+'"></div>'+
    '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI '+E.ordered.length+'段階 ・ ふたり対局','match')+
-   '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'れんせん':'AI連戦'))+menu('studyMe','study',kids?'まなぶ':'詰将棋・学ぶ')+'</div>'+
+   '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'れんせん':'AI連戦'))+menu('studyMe','study',kids?'けいこ':'詰将棋・稽古')+'</div>'+
    '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の詰将棋')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
    '<button id="drillMe"><i></i><span>'+(t.depth?t.depth+'手詰めに挑戦':'全問達成！もう一度')+'<small><progress max="3" value="'+t.done+'"></progress> '+t.done+' / 3</small></span><em>'+(t.depth?'挑戦':'復習')+'</em></button>'+
    (t.retry?row('retryMe','間違えた詰将棋　'+t.retry+'問','','resume'):'')+
@@ -100,7 +100,7 @@
    row('latestMe',last?'前の対局を振り返る':'棋譜と戦績を見る',last?last.moves.length+'手 ・ '+esc(last.result.text||'終局'):'','record')+
    '<div class="paths">'+row('shelfMe','解説を読む',t.due?'復習 '+t.due+'件':'戦術図鑑 ・ 読了 '+t.books+'/36','study')+
    (resume?row('storyMe','AI連戦','全36局','match'):'')+
-   '</div></section><div class="homeDock">'+menu('topMe','home','ホーム')+menu('navSide','record','棋譜')+menu('dockLearn','study','学ぶ')+menu('pageMe','profile','マイページ')+'</div>';
+   '</div></section><div class="homeDock">'+menu('topMe','home','本陣')+menu('navSide','record','棋譜')+menu('dockLearn','study','稽古')+menu('pageMe','profile','棋士帳')+'</div>';
  }
  let currentPage=0;
  Object.assign(icons,{
@@ -124,17 +124,17 @@
 
    group(kids?'きろく':'記録とコレクション',row('albumMe','演出図鑑','全'+Scroll.rows.length+'種の演出を見る','album')+row('profileRank','昇級条件と相手別の勝率','','match')+row('scoreMe','棋譜と戦績','','record')+row('awardMe','称号・認定証・棋風','','medal'))+
    group(kids?'まなび':'学びと達成状況',row('shelfMe','解説を読む','読書と復習','study'))+Plus.journey(),
-   group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','ホーム・マイページの背景',artNames[Plus.training().theme],'mountain'))+
+   group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','本陣・棋士帳の背景',artNames[Plus.training().theme],'mountain'))+
    group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
    group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'サウンド',sound)+row('soundMe','演出・効果音・ボイス','','album'))+
    group(kids?'じぶんとデータ':'プロフィールとデータ',row('moreMe','名前・表示・読み上げ',name,'settings')+row('copyMe','バックアップ・復元','','cloud'))
   ];
-  return '<div class="myPage"><div class="myHeading"><h1>'+(kids?'じぶんのぺーじ':'マイページ')+'</h1></div>'+
+  return '<div class="myPage"><div class="myHeading"><h1>'+(kids?'きしちょう':'棋士帳')+'</h1></div>'+
    '<div class="myBanner"><button id="personal"><i></i><span>'+name+'<small>'+esc(ranked.length?standing(ranked):'推定棋力　未判定')+'</small></span></button><button id="editName" aria-label="名前を編集">'+icon('pen')+'</button></div>'+
-   '<div class="myTabs" role="group" aria-label="マイページの切り替え">'+tabNames.map((text,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===currentPage)+'">'+text+'</button>').join('')+'</div>'+
+   '<div class="myTabs" role="group" aria-label="棋士帳の切り替え">'+tabNames.map((text,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===currentPage)+'">'+text+'</button>').join('')+'</div>'+
    pages.map((s,i)=>'<div class="myPanel"'+(i===currentPage?'':' hidden')+'>'+s+'</div>').join('')+
    '<p class="myVersion">将棋日和 v'+esc(document.querySelector('meta[name="application-version"]').content)+'　｜　級・段はゲーム内の目安です</p>'+
-   '<div class="homeDock">'+[['toFront','home','ホーム'],['myRecords','record','棋譜'],['dockLearn','study','学ぶ'],['myTop','profile','マイページ']].map(([id,k,label])=>'<button id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>').join('')+'</div></div>';
+   '<div class="homeDock">'+[['toFront','home','本陣'],['myRecords','record','棋譜'],['dockLearn','study','稽古'],['myTop','profile','棋士帳']].map(([id,k,label])=>'<button id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>').join('')+'</div></div>';
  }
  function draw(mine,keep=false){
   const scroll=keep?home.scrollTop:0;
@@ -148,7 +148,7 @@
   if(mine&&!keep)currentPage=0;
   home.innerHTML=mine?myPage(stages):'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
   if(Plus.kids()){
-   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'えんしゅつずかん',dockLearn:'まなぶ',storyMe:'れんせん',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
+   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほんじん':'きふ',resumeMe:'つづきから',studyMe:'けいこ',albumMe:'えんしゅつずかん',dockLearn:'けいこ',storyMe:'れんせん',pageMe:'きしちょう',topMe:'ほんじん',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほんじんの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id)?.querySelector('span'))$(id).querySelector('span').firstChild.textContent=t;
   }
   Salon.portrait($('personal').firstChild);
@@ -221,7 +221,7 @@
   });
  }
  brand.onclick=e=>{e.preventDefault();enter()};
- $('compactNav').textContent='ホーム';
+ $('compactNav').textContent='本陣';
  $('compactNav').onclick=enter;
  $('modal').addEventListener('close',()=>{if(!home.hidden&&!profile)draw(false,true)});
  $('salon').addEventListener('close',()=>{if(!home.hidden)draw(profile,true)});
@@ -233,7 +233,7 @@
  // Native modal dialogs make the original dock inert. Give the top dialog
  // its own controls, leaving the underlying game and its back stack intact.
  icons.dismiss='M5 5L19 19M19 5L5 19';
- const destinations=[['home','ホーム'],['record','棋譜'],['study','学ぶ'],['profile','マイページ']];
+ const destinations=[['home','本陣'],['record','棋譜'],['study','稽古'],['profile','棋士帳']];
  function mountDock(d){
   if(!d.open||!['modal','codexBook','salon','detailsDrawer','openingTip'].includes(d.id))return;
   let bar=d.querySelector(':scope > .reachDock');
