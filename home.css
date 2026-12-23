@@ -424,3 +424,8 @@ body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8b
 #lobby .myBanner .dawn:after{display:none}
 .myBanner:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#062820c9 0%,#072820b8 39%,#07282029 76%);pointer-events:none}
 #lobby .myBanner #personal span{text-shadow:0 1px 4px #001d15}
+/* The first three scenes share a sprite with baked-in lettering. */
+#lobby .dawn.classic,.artPick .dawn.classic{container-type:inline-size}
+#lobby .dawn.classic:after,.artPick .dawn.classic:after{content:"";display:block;position:absolute;inset:0;background:linear-gradient(90deg,#061c21 0%,#10272b 54%,transparent 71%);z-index:1}
+.dawn.classic>b{position:absolute;z-index:2;left:4%;top:50%;transform:translateY(-50%);color:#ffdf91;font:900 10.5cqw/1 var(--serif);letter-spacing:.04em;text-shadow:0 2px 4px #100800}
+#lobby .myBanner .dawn.classic>b{display:none}

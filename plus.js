@@ -26,7 +26,7 @@ function apply(){
  $('resign').textContent=data.kids?'まけました':'投了';
 }
 function settings(done){
- modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>({0:'<h3>遊び方</h3>',2:'<h3>見やすさ</h3>',4:'<h3>読み上げと振動</h3>'}[i]||'')+'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.2')+'（更新日：2026-12-22）</p>'+btn('commitP','変更を保存'));
+ modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>({0:'<h3>遊び方</h3>',2:'<h3>見やすさ</h3>',4:'<h3>読み上げと振動</h3>'}[i]||'')+'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">将棋日和 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.2')+'（更新日：2026-12-22）</p>'+btn('commitP','変更を保存'));
  $('sizeP').value=String(Math.max(0,['標準','大','小'].indexOf(data.size)));
  bind('commitP',()=>{
   data.name=$('nickname').value.trim()||'あなた';
@@ -221,7 +221,7 @@ function awards(){
  '<h3>戦法別</h3>'+([...groups].map(([k,a])=>'<p>'+esc(k)+'　'+a.filter(r=>r.score===1).length+'勝 / '+a.length+'局'+(a.length<5?'（暫定）':'')+'</p>').join('')||'<p>データ不足</p>')+
  '<h3>学習・物語の実績（対局集計外）</h3><p>'+([points()>=5?'詰めの達人':'',extra].filter(Boolean).join('・')||'未獲得')+'</p><canvas id="cert" width="900" height="600" style="width:100%"></canvas>'+btn('pngP','画像を保存'));
  const c=$('cert'),ctx=c.getContext('2d');ctx.fillStyle='#f8ebcc';ctx.fillRect(0,0,900,600);ctx.strokeStyle='#9e753a';ctx.lineWidth=6;ctx.strokeRect(26,26,848,548);ctx.textAlign='center';ctx.fillStyle='#372614';
- ['日本将棋　棋力認定証',name()+' 殿',standing(ranked),title,new Date().toLocaleDateString('ja-JP')+'　ゲーム内の推定棋力'].forEach((v,i)=>{ctx.font=[46,40,84,40,25][i]+'px serif';ctx.fillText(v,450,130+i*92,800)});
+ ['将棋日和　棋力認定証',name()+' 殿',standing(ranked),title,new Date().toLocaleDateString('ja-JP')+'　ゲーム内の推定棋力'].forEach((v,i)=>{ctx.font=[46,40,84,40,25][i]+'px serif';ctx.fillText(v,450,130+i*92,800)});
  bind('pngP',()=>c.toBlob(blob=>download(blob,'NihonShogi.png','image/png')));
 }
 function library(){

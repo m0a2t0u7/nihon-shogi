@@ -158,7 +158,7 @@ export function openBackup(){
    confirmBox.hidden=false;
    confirmBox.scrollIntoView({block:'nearest'});
   }catch(e){
-   status.textContent=e.message==='gzip'?'圧縮ファイルに対応する新しいブラウザで開いてください。':'復元できません。日本将棋の「まとめてバックアップ」で保存したファイルを選んでください。';
+   status.textContent=e.message==='gzip'?'圧縮ファイルに対応する新しいブラウザで開いてください。':'復元できません。将棋日和の「まとめてバックアップ」で保存したファイルを選んでください。';
   }finally{lock(false)}
  };
  apply.onclick=()=>{

@@ -44,19 +44,19 @@
  ...'春の対局 竹林の静寂 紅葉の京都 雪の城 月夜の棋士 黄金の龍 金屏風と双鶴 星空の対局 瀬戸内の夏 雨の京都 夏祭り 藤の庭園 荒波と王将 名人の書斎 蛍の夕べ 鳳凰 王将の風格 紺碧の王金銀 と金 盤上の攻防 蒔絵の駒箱 宿命の対決 黄金の王将 トイ将棋 飛車の一閃 和紙と桜 ドット王将 ジュエル 和風ポップ にゃんこ棋士'.split(' '),
  ...Scroll.rows.map(r=>r.name)];
  function decorate(node,i,showTitle=true){
-  if(i<3)return;
-  node.classList.add('illustrated');
-  if(i<33){
+  if(i<3)node.classList.add('classic');
+  if(i>=3)node.classList.add('illustrated');
+  if(i>=3&&i<33){
    const t=i-3;
    node.style.backgroundImage='url(assets/views'+Math.floor(t/5)+'.webp)';
    node.style.backgroundPosition='center '+(t%5*25)+'%';
    node.style.backgroundSize='100% 500%';
-  }else{
+  }else if(i>=33){
    const art=Scroll.banner(Scroll.rows[i-33]).firstChild;
    node.append(art);
   }
-  if(!showTitle)return;
-  const title=document.createElement('b');title.textContent='日本将棋';node.append(title);
+  if(!showTitle&&i>=3)return;
+  const title=document.createElement('b');title.textContent='将棋日和';node.append(title);
  }
  function backgroundMenu(){
   const current=Plus.training().theme;
@@ -90,7 +90,7 @@
   const last=archive.find(a=>a.result&&a.moves?.length);
   return '<div class="fujiTop"><button id="personal"><i></i><span>'+esc(Plus.name())+'<small>'+esc(standing(ranked))+'　対象 '+ranked.length+'局／累計 '+totalGames()+'局</small></span></button>'+
    '<button id="quickSound" aria-label="'+(sound?'音をオフにする':'音をオンにする')+'">'+icon(sound?'audio':'mute')+'</button><button id="quickSettings" aria-label="設定">'+icon('settings')+'</button></div>'+
-   '<div class="dawn art'+t.theme+'" role="img" aria-label="日本将棋　'+artNames[t.theme]+'"></div>'+
+   '<div class="dawn art'+t.theme+'" role="img" aria-label="将棋日和　'+artNames[t.theme]+'"></div>'+
    '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI '+E.ordered.length+'段階 ・ ふたり対局','match')+
    '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'ものがたり':'物語対局'))+menu('studyMe','study',kids?'まなぶ':'学ぶ')+'</div>'+
    '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の稽古')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
@@ -127,7 +127,7 @@
    '<div class="myBanner"><button id="personal"><i></i><span>'+name+'<small>'+esc(ranked.length?standing(ranked):'推定棋力　未判定')+'</small></span></button><button id="editName" aria-label="名前を編集">'+icon('pen')+'</button></div>'+
    '<div class="myTabs" role="group" aria-label="マイページの切り替え">'+tabNames.map((text,i)=>'<button data-page="'+i+'" aria-pressed="'+(i===currentPage)+'">'+text+'</button>').join('')+'</div>'+
    pages.map((s,i)=>'<div class="myPanel"'+(i===currentPage?'':' hidden')+'>'+s+'</div>').join('')+
-   '<p class="myVersion">日本将棋 v'+esc(document.querySelector('meta[name="application-version"]').content)+'　｜　級・段はゲーム内の目安です</p>'+
+   '<p class="myVersion">将棋日和 v'+esc(document.querySelector('meta[name="application-version"]').content)+'　｜　級・段はゲーム内の目安です</p>'+
    '<div class="homeDock">'+[['toFront','home','ホーム'],['myRecords','record','棋譜'],['albumMe','album','図鑑'],['myTop','profile','マイページ']].map(([id,k,label])=>'<button id="'+id+'">'+icon(k)+'<span>'+label+'</span></button>').join('')+'</div></div>';
  }
  function draw(mine,keep=false){

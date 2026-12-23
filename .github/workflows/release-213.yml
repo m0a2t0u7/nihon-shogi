@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.17.1
+name: Publish signed NihonShogi v2.17.2
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "8df26722cd21e44c8a1c25c8d8b8fe3b62767098062cb7a4ff447af7d266c677  NihonShogi-v2.17.1.apk" | sha256sum -c -
-          gh release create v2.17.1 NihonShogi-v2.17.1.apk --target "$GITHUB_SHA" --title '日本将棋 v2.17.1' --notes 'ホームの背景をマイページのプロフィールにも反映。'
+          echo "8f3239d0e25be3968516b0b3afa86dcde66c453bc352379f1c099f323db8a8d9  NihonShogi-v2.17.2.apk" | sha256sum -c -
+          gh release create v2.17.2 NihonShogi-v2.17.2.apk --target "$GITHUB_SHA" --title '日本将棋 v2.17.2' --notes '将棋日和に改名。ホーム全背景と選択画面のタイトルを統一。'
