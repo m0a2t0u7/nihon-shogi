@@ -172,8 +172,8 @@ function nextStage(){
 function story(){
  const cleared=Number(data.story)||0;
 
- const chapters=[['旅立ち','桜の町で十二人の棋士と腕試し。'],['城下の守り','城門を守る棋士たち。囲いが完成する前に攻めるか、弱点を探すか。'],['決戦の峰','山頂の道場へ。相手の得意戦法を受け切ろう。']];
- modal('物語対局　'+cleared+' / 36','<p>ヒント・待ったなしの勝利で次の局へ。相手は指定の序盤を優先します。</p>'+chapters.map(([title,intro],c)=>'<details '+(Math.min(2,Math.floor(cleared/12))===c?'open':'')+'><summary style="padding:15px 0">第'+(c+1)+'章　'+title+'</summary><p>'+intro+'</p>'+stages.slice(c*12,c*12+12).map(({lv,plan},j)=>{
+ const chapters=[['第1〜12局','相手を選んで対局しましょう。'],['第13〜24局','囲いが完成する前に攻めるか、弱点を探すか。'],['第25〜36局','相手の得意戦法を受け切ろう。']];
+ modal('AI連戦　'+cleared+' / 36','<p>ヒント・待ったなしの勝利で次の局へ。相手は指定の序盤を優先します。</p>'+chapters.map(([title,intro],c)=>'<details '+(Math.min(2,Math.floor(cleared/12))===c?'open':'')+'><summary style="padding:15px 0">'+title+'</summary><p>'+intro+'</p>'+stages.slice(c*12,c*12+12).map(({lv,plan},j)=>{
  const n=c*12+j+1;
  return '<button class="outline full" data-stage-p="'+n+'" '+(n>cleared+1?'disabled':'')+'>'+(n<=cleared?'✓ ':'')+n+'　'+esc(Salon.rivalName(lv-1))+' ・ '+E.ladder[lv-1].rank+(plan?'　'+plans[plan]:'')+'</button>'
  }).join('')+'</details>').join(''));
@@ -217,9 +217,9 @@ function awards(){
  const status=!rows.length?'データ不足':rows.length<5?'暫定':'';
  const graph=rs.length!==rows.length||!total('turns')?'<p>グラフはデータ不足です。詳細あり '+rs.length+' / '+rows.length+'局。欠けた記録はゼロとして扱いません。</p>':
  '<svg viewBox="0 0 300 248" width="100%">'+poly(values.map(()=>1),'none')+poly(values,'#48c1a777')+['王手','駒取り','成り','王手回避','勝率'].map((t,i)=>'<text text-anchor="middle" fill="#fff" x="'+point(i,111)[0]+'" y="'+(point(i,111)[1]+5)+'">'+t+'</text>').join('')+'</svg><p>自分の10手あたり王手1回、駒取り2.5回、成り0.5回、王手回避0.83回、勝率100%で外周。</p>';
- modal('称号・棋風','<h3>'+title+'　'+esc(standing(rows))+'</h3><p>推定対象 '+rows.length+'局　'+wins+'勝　'+status+'</p><p>直近30局までの推定対象AI戦。待った・ヒント・解析・お手本の使用局、練習、物語などは除外。対象内で初勝利は初陣の星、10勝で勝負師。</p>'+graph+
+ modal('称号・棋風','<h3>'+title+'　'+esc(standing(rows))+'</h3><p>推定対象 '+rows.length+'局　'+wins+'勝　'+status+'</p><p>直近30局までの推定対象AI戦。待った・ヒント・解析・お手本の使用局、練習、AI連戦などは除外。対象内で初勝利は初陣の星、10勝で勝負師。</p>'+graph+
  '<h3>戦法別</h3>'+([...groups].map(([k,a])=>'<p>'+esc(k)+'　'+a.filter(r=>r.score===1).length+'勝 / '+a.length+'局'+(a.length<5?'（暫定）':'')+'</p>').join('')||'<p>データ不足</p>')+
- '<h3>学習・物語の実績（対局集計外）</h3><p>'+([points()>=5?'詰めの達人':'',extra].filter(Boolean).join('・')||'未獲得')+'</p><canvas id="cert" width="900" height="600" style="width:100%"></canvas>'+btn('pngP','画像を保存'));
+ '<h3>学習・AI連戦の実績（対局集計外）</h3><p>'+([points()>=5?'詰めの達人':'',extra].filter(Boolean).join('・')||'未獲得')+'</p><canvas id="cert" width="900" height="600" style="width:100%"></canvas>'+btn('pngP','画像を保存'));
  const c=$('cert'),ctx=c.getContext('2d');ctx.fillStyle='#f8ebcc';ctx.fillRect(0,0,900,600);ctx.strokeStyle='#9e753a';ctx.lineWidth=6;ctx.strokeRect(26,26,848,548);ctx.textAlign='center';ctx.fillStyle='#372614';
  ['将棋日和　棋力認定証',name()+' 殿',standing(ranked),title,new Date().toLocaleDateString('ja-JP')+'　ゲーム内の推定棋力'].forEach((v,i)=>{ctx.font=[46,40,84,40,25][i]+'px serif';ctx.fillText(v,450,130+i*92,800)});
  bind('pngP',()=>c.toBlob(blob=>download(blob,'NihonShogi.png','image/png')));
@@ -510,36 +510,37 @@ function studyHub(){
  if(Number.isInteger(lesson?.topic))stopAutoplay();
  const section=(label,body)=>'<details><summary style="padding:14px 4px;color:inherit;cursor:pointer">'+label+'</summary><div class="choicegrid">'+body+'</div></details>';
  const catalog=[1,3,5].map(d=>{
- const group=puzzleDefs.map((c,i)=>({c,i})).filter(({c})=>(c[4]?.length||1)===d);
- const cleared=group.filter(({c})=>solvedProblems[c[0]]).length;
- const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
- return '<button class="outline full" data-puzzle="'+todo.i+'">'+d+'手詰め連続　'+cleared+' / '+group.length+'　'+(cleared===group.length?'復習':'続きから')+' ›<progress aria-label="正解数" max="'+group.length+'" value="'+cleared+'"></progress></button>'+section(d+'手詰めを選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''));
+  const group=puzzleDefs.map((c,i)=>({c,i})).filter(({c})=>(c[4]?.length||1)===d);
+  const cleared=group.filter(({c})=>solvedProblems[c[0]]).length;
+  const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
+  return '<div class="depthRow"><button class="depthGo" data-puzzle="'+todo.i+'"><span><strong>'+d+'手詰め</strong>　全'+group.length+'問<small>正解 '+cleared+'問　'+Math.floor(100*cleared/group.length)+'%</small><progress max="'+group.length+'" value="'+cleared+'"></progress></span><b>'+(cleared===group.length?'復習する':cleared?'続きから':'始める')+' ›</b></button>'+section('問題を選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''))+'</div>';
  }).join('');
  const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>再生 ▶ 盤下で分岐</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||(name==='坊主美濃'?27:line.split(' ').length))+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();
- const nextHint=tr.due?'復習の時期が来た本棚（'+tr.due+'件）がおすすめです。':tr.depth?'今日の'+tr.depth+'手詰め（残り'+(3-tr.done)+'問）がおすすめです。':'戦術図鑑やクイズで次の技を覚えましょう。';
- const cats='<div class="studyCrumb" role="status"><span>現在地：<strong>学ぶ ＞ 一覧</strong></span><small>次のおすすめ：'+nextHint+'</small></div>'+
-  '<div class="studyCats" aria-label="目的から探す">'+
-  '<button id="catCastle" class="outline">囲い ('+26+')</button>'+
-  '<button id="catAttack" class="outline">戦法・攻め ('+(castleDefs.length-26)+')</button>'+
-  '<button id="catAtlas" class="outline">定石・図鑑 ('+Scroll.rows.length+')</button>'+
-  '<button id="catPuzzle" class="outline">詰将棋 ('+puzzleDefs.length+')</button>'+
-  '<button id="catLesson" class="outline">レッスン ('+lessons.length+')</button>'+
-  '<button id="catProverb" class="outline">格言 ('+proverbsList.length+')</button>'+
-  '</div>';
- modal('将棋を学ぶ',cats+btn('readNow','将棋の本棚 ・ 戦術図鑑')+btn('academy','日替わり・ルール・終盤道場')+btn('techQuiz','囲い・戦法・手筋クイズ　'+Scroll.rows.length+'問')+btn('proverbsBtn','将棋の格言集（実在の基本格言）')+'<h3 id="secCastle">囲い・戦法の配置例</h3><p>囲いは先手の手だけを示します。坊主美濃は歩交換を含む双方の例で、末尾5手は資料の補足例です。戦法は双方の一例です。定跡や最善手の保証はありません。</p>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'<h3 id="secPuzzle">詰将棋　全'+puzzleDefs.length+'問</h3><p class="muted">手数を選んで連続練習。盤の下で同じ手数の次問へ進めます。</p>'+catalog);
+ const nextFive=puzzleDefs.findIndex((x,i)=>i>=420&&i<470&&!solvedProblems[x[0]]);
+ const pick=(id,title,sub)=>'<button id="'+id+'" class="learnChoice">'+title+'<small>'+sub+'</small></button>';
+ const cats='<div class="studyCats">'+pick('catCastle','囲いを覚える','玉の守り方 26種類')+pick('catAttack','戦法を学ぶ','攻め方 '+(castleDefs.length-26)+'種類')+pick('catAtlas','戦術図鑑','全'+Scroll.rows.length+'項目')+pick('catLesson','ルール・基本','講座と局面練習')+pick('techQuiz','手筋クイズ',Scroll.rows.length+'問')+pick('catProverb','将棋の格言',proverbsList.length+'件')+pick('readNow','解説を読む','読了 '+tr.books+' / 36')+pick('academy','終盤練習','日替わり・盤面編集')+'</div>';
+ modal('学ぶ','<div id="studyStart"><div class="studyJump"><button id="jumpMate">詰将棋</button><button id="jumpStudy">囲い・戦法・基本 ↓</button></div><div class="learnHead" id="secPuzzle">詰将棋 <small>全'+puzzleDefs.length+'問</small></div>'+catalog+
+ '<button id="fiveStart">実戦形の5手詰め　50問 <small>'+(nextFive<0?'復習する':nextFive===420?'始める':'続きから')+' ›</small></button>'+
+ (tr.retry?'<button id="retryStudy">間違えた問題を解き直す　'+tr.retry+'問 ›</button>':'')+
+ '<div id="learnGoals" class="learnHead">目的から選ぶ</div>'+cats+
+ '<div id="shapes"><h3 id="secCastle">囲い・戦法の配置例</h3><p>囲いは先手の手だけを示します。坊主美濃は歩交換を含む双方の例で、末尾5手は資料の補足例です。戦法は双方の一例です。定跡や最善手の保証はありません。</p>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'</div></div>');
  $('modalBody').scrollTop=0;
+ bind('jumpMate',()=>$('secPuzzle').scrollIntoView({block:'start'}));
+ bind('jumpStudy',()=>$('learnGoals').scrollIntoView({block:'start'}));
+ bind('fiveStart',()=>{if(home())document.dispatchEvent(new Event('shogi-record-opened'));openPuzzle(nextFive<0?420:nextFive)});
+ bind('retryStudy',()=>drill('retry'));
  bind('readNow',shelf);bind('techQuiz',quizMenu);bind('proverbsBtn',()=>showProverbs());
- bind('catCastle',()=>{const d=$('modalBody').querySelectorAll('details')[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
- bind('catAttack',()=>{const d=$('modalBody').querySelectorAll('details')[1];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
+ bind('catCastle',()=>{const d=$('shapes').querySelectorAll('details')[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
+ bind('catAttack',()=>{const d=$('shapes').querySelectorAll('details')[1];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
  bind('catAtlas',()=>atlas(0));
- bind('catPuzzle',()=>$('secPuzzle')?.scrollIntoView({behavior:'smooth',block:'start'}));
+
  bind('catLesson',academy);
  bind('catProverb',()=>showProverbs());
  document.querySelectorAll('[data-branch]').forEach(b=>b.onclick=()=>watchTopic(+b.dataset.branch));
  document.querySelectorAll('[data-castle]').forEach(b=>b.onclick=()=>watchTopic(+b.dataset.castle));
  const active=$('modalBody').querySelector('[data-castle="'+lastTopic+'"],[data-branch="'+lastTopic+'"]');
- if(active){
+ if(active&&lesson?.topic===lastTopic){
   active.closest('details').open=true;
   active.setAttribute('aria-current','true');
   requestAnimationFrame(()=>{if(active.isConnected&&$('modal').open)active.scrollIntoView?.({block:'center',behavior:'instant'})});
@@ -693,6 +694,58 @@ puzzleDefs.push(...[
 ["一手の稽古 098",[["61",-8],["72",-5],["42",14],["73",2],["74",7],["44",-2]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":20,"to":11,"promote":true}]],
 ["一手の稽古 099",[["61",14],["93",-8],["63",6],["75",3],["86",-1]],[],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":3,"to":19,"promote":false}]],
 ["一手の稽古 100",[["22",-2],["13",-8],["34",15],["45",4]],[[7,1]],"王手のあと、玉が逃げられる場所と王手を外す応手が残らないか考えましょう。",[{"from":-1,"to":35,"drop":7,"promote":false}]]
+]);
+puzzleDefs.push(...[
+["実戦形の5手詰め 01",[["81",-3],["41",9],["82",-8],["72",-4],["62",-5],["93",1],["83",-1],["73",-1],["63",-1],["95",7]],[[5,2]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":18,"to":9,"promote":true},{"from":10,"to":2,"promote":false},{"from":-1,"to":10,"drop":5,"promote":false},{"from":2,"to":3,"promote":false},{"from":-1,"to":4,"drop":5,"promote":false}]],
+["実戦形の5手詰め 02",[["91",-2],["81",-3],["51",4],["82",-8],["72",-4],["52",15],["42",4],["93",-1],["83",-1],["73",-1]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":13,"to":11,"promote":false},{"from":10,"to":11,"promote":false},{"from":-1,"to":12,"drop":7,"promote":false},{"from":11,"to":2,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 03",[["91",-2],["81",-3],["51",4],["82",-8],["72",-4],["42",15],["93",-1],["83",-1],["73",-1],["85",3]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":14,"to":11,"promote":false},{"from":10,"to":11,"promote":false},{"from":-1,"to":12,"drop":7,"promote":false},{"from":11,"to":2,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 04",[["91",-8],["81",-3],["92",-2],["82",-4],["72",14],["62",9],["93",-1],["83",-1],["73",-1]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":11,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":11,"drop":7,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 05",[["91",-2],["81",-3],["82",-8],["72",-4],["62",15],["93",-1],["83",-1],["73",-1],["53",4],["85",3]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":12,"to":11,"promote":false},{"from":10,"to":11,"promote":false},{"from":-1,"to":12,"drop":7,"promote":false},{"from":11,"to":2,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 06",[["61",-5],["72",-8],["93",-1],["83",-1],["63",-1],["64",15],["95",14]],[[2,1],[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":30,"to":20,"promote":false},{"from":11,"to":1,"promote":false},{"from":-1,"to":10,"drop":7,"promote":false},{"from":1,"to":0,"promote":false},{"from":-1,"to":9,"drop":2,"promote":false}]],
+["実戦形の5手詰め 07",[["41",15],["82",-8],["72",-5],["93",-1],["83",-4],["73",-5],["63",-1],["53",9],["64",9]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":1,"drop":5,"promote":false},{"from":10,"to":9,"promote":false},{"from":1,"to":0,"promote":false},{"from":9,"to":10,"promote":false},{"from":5,"to":1,"promote":false}]],
+["実戦形の5手詰め 08",[["81",-3],["71",-4],["61",-5],["41",7],["72",-8],["62",1],["93",-1],["73",-1],["63",-1],["74",4]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":5,"to":3,"promote":true},{"from":11,"to":10,"promote":false},{"from":-1,"to":19,"drop":5,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":9,"drop":5,"promote":false}]],
+["実戦形の5手詰め 09",[["91",-2],["81",-3],["71",-4],["61",-5],["72",-8],["93",-1],["73",-1],["63",-1],["43",9],["75",9],["65",6]],[[4,2]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":4,"promote":false},{"from":11,"to":12,"promote":false},{"from":-1,"to":22,"drop":4,"promote":false},{"from":12,"to":4,"promote":false},{"from":23,"to":14,"promote":false}]],
+["実戦形の5手詰め 10",[["81",-3],["71",-4],["61",-5],["51",7],["72",-8],["32",9],["93",-1],["73",-1],["63",-1],["85",15]],[[4,1],[6,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":4,"promote":false},{"from":11,"to":12,"promote":false},{"from":-1,"to":22,"drop":6,"promote":false},{"from":12,"to":4,"promote":false},{"from":15,"to":14,"promote":false}]],
+["実戦形の5手詰め 11",[["91",-8],["81",-3],["92",-2],["82",-4],["72",14],["62",14],["93",-1],["83",-1],["73",-1],["95",1]],[[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":11,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":2,"drop":4,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 12",[["91",-2],["81",-3],["31",7],["82",-8],["72",-4],["62",14],["52",-5],["83",-1],["73",-1]],[[4,1],[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":12,"to":2,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":18,"drop":4,"promote":false},{"from":1,"to":18,"promote":false},{"from":-1,"to":10,"drop":7,"promote":false}]],
+["実戦形の5手詰め 13",[["91",-2],["81",-3],["61",-5],["51",9],["82",-8],["52",-5],["93",-1],["63",-1],["84",14],["55",4]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":5,"promote":false},{"from":10,"to":2,"promote":false},{"from":4,"to":3,"promote":false},{"from":2,"to":3,"promote":false},{"from":-1,"to":11,"drop":5,"promote":false}]],
+["実戦形の5手詰め 14",[["91",-2],["81",-3],["71",-4],["61",-5],["31",14],["72",-8],["93",-1],["73",-1],["63",-1],["94",9]],[[5,2]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":5,"promote":false},{"from":11,"to":12,"promote":false},{"from":-1,"to":22,"drop":5,"promote":false},{"from":12,"to":4,"promote":false},{"from":6,"to":14,"promote":false}]],
+["実戦形の5手詰め 15",[["91",-2],["81",-3],["71",-4],["61",-5],["41",6],["72",-8],["93",-1],["73",-1],["63",-1],["74",4],["55",9]],[[3,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":5,"to":21,"promote":true},{"from":11,"to":10,"promote":false},{"from":-1,"to":19,"drop":1,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":28,"drop":3,"promote":false}]],
+["実戦形の5手詰め 16",[["91",-2],["71",-4],["61",-5],["41",5],["72",-8],["93",-1],["73",-1],["84",15],["95",1]],[[4,1],[6,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":1,"drop":6,"promote":false},{"from":11,"to":12,"promote":false},{"from":-1,"to":21,"drop":4,"promote":false},{"from":12,"to":22,"promote":false},{"from":28,"to":31,"promote":false}]],
+["実戦形の5手詰め 17",[["91",-8],["81",-3],["92",-2],["82",-4],["62",9],["93",15],["83",-1],["73",-1],["85",3]],[[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":18,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":2,"drop":4,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 18",[["91",-2],["81",-3],["71",-4],["61",-5],["72",-8],["93",-1],["63",-1],["43",15],["85",7]],[[3,1],[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":5,"promote":false},{"from":11,"to":12,"promote":false},{"from":-1,"to":31,"drop":3,"promote":false},{"from":12,"to":4,"promote":false},{"from":23,"to":14,"promote":false}]],
+["実戦形の5手詰め 19",[["91",-2],["81",-3],["51",15],["31",9],["72",-8],["62",4],["93",-1],["63",-1]],[[5,1],[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":4,"to":2,"promote":false},{"from":11,"to":19,"promote":false},{"from":-1,"to":10,"drop":7,"promote":false},{"from":19,"to":27,"promote":false},{"from":-1,"to":37,"drop":5,"promote":false}]],
+["実戦形の5手詰め 20",[["91",-8],["81",-3],["51",4],["92",-2],["93",-1],["73",-1],["94",15]],[[3,1],[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":3,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":2,"drop":4,"promote":false},{"from":10,"to":11,"promote":false},{"from":4,"to":12,"promote":true}]],
+["実戦形の5手詰め 21",[["91",-2],["81",-3],["71",-4],["61",-5],["51",15],["72",-8],["83",-1],["73",-1],["63",-1],["74",3],["64",9]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":10,"drop":7,"promote":false},{"from":2,"to":10,"promote":false},{"from":4,"to":3,"promote":false},{"from":11,"to":3,"promote":false},{"from":-1,"to":12,"drop":5,"promote":false}]],
+["実戦形の5手詰め 22",[["91",-2],["81",-3],["71",-4],["61",-5],["72",-8],["63",-1],["64",6],["54",9],["95",3]],[[4,1],[6,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":6,"promote":false},{"from":11,"to":12,"promote":false},{"from":31,"to":22,"promote":false},{"from":12,"to":4,"promote":false},{"from":-1,"to":14,"drop":4,"promote":false}]],
+["実戦形の5手詰め 23",[["91",-2],["81",-3],["61",-5],["82",-8],["72",6],["52",-5],["42",9],["93",-1],["73",-1],["63",-1],["55",4]],[[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":19,"drop":4,"promote":false},{"from":10,"to":2,"promote":false},{"from":11,"to":3,"promote":true},{"from":2,"to":3,"promote":false},{"from":-1,"to":11,"drop":5,"promote":false}]],
+["実戦形の5手詰め 24",[["91",-8],["81",-3],["92",-2],["72",-5],["93",-1],["83",14],["73",5]],[[3,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":19,"to":9,"promote":false},{"from":0,"to":9,"promote":false},{"from":-1,"to":28,"drop":3,"promote":false},{"from":9,"to":0,"promote":false},{"from":-1,"to":9,"drop":2,"promote":false}]],
+["実戦形の5手詰め 25",[["91",-2],["81",-3],["41",15],["82",-8],["83",-4],["73",-5],["63",-1],["53",14]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":22,"to":2,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":18,"drop":5,"promote":false},{"from":1,"to":18,"promote":false},{"from":2,"to":1,"promote":false}]],
+["実戦形の5手詰め 26",[["91",-8],["61",14],["92",-2],["82",-4],["93",-1],["73",-1],["43",4],["84",15]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":28,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":19,"drop":7,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 27",[["91",-8],["92",-2],["82",-4],["72",-5],["93",-1],["83",-1],["73",7],["74",15]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":1,"drop":5,"promote":false},{"from":0,"to":1,"promote":false},{"from":20,"to":11,"promote":true},{"from":1,"to":0,"promote":false},{"from":-1,"to":1,"drop":5,"promote":false}]],
+["実戦形の5手詰め 28",[["91",-2],["81",-3],["71",-4],["61",-5],["72",-8],["93",-1],["73",-1],["63",-1],["53",7],["74",9]],[[3,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":22,"to":21,"promote":true},{"from":11,"to":10,"promote":false},{"from":-1,"to":19,"drop":1,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":28,"drop":3,"promote":false}]],
+["実戦形の5手詰め 29",[["91",-8],["81",-3],["92",-2],["82",-4],["62",14],["93",9],["83",-1],["73",-1],["94",1]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":18,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":11,"drop":7,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 30",[["91",-8],["81",-3],["51",14],["92",-2],["82",-4],["72",-5],["93",-1],["94",9],["84",3]],[[3,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":28,"to":9,"promote":true},{"from":0,"to":9,"promote":false},{"from":-1,"to":28,"drop":3,"promote":false},{"from":9,"to":0,"promote":false},{"from":-1,"to":9,"drop":2,"promote":false}]],
+["実戦形の5手詰め 31",[["91",-2],["61",-5],["72",-8],["62",4],["93",-1],["83",-1],["73",-1],["74",7],["65",1]],[[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":29,"to":20,"promote":true},{"from":11,"to":1,"promote":false},{"from":-1,"to":10,"drop":1,"promote":false},{"from":1,"to":9,"promote":false},{"from":-1,"to":1,"drop":4,"promote":false}]],
+["実戦形の5手詰め 32",[["91",-2],["81",-3],["61",14],["82",-8],["62",-5],["93",-1],["83",-1],["63",-1],["75",7]],[[3,1],[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":38,"to":2,"promote":true},{"from":10,"to":9,"promote":false},{"from":-1,"to":28,"drop":3,"promote":false},{"from":19,"to":28,"promote":false},{"from":-1,"to":19,"drop":4,"promote":false}]],
+["実戦形の5手詰め 33",[["51",15],["82",-8],["72",-5],["93",-1],["83",-4],["63",-1],["65",3]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":1,"drop":5,"promote":false},{"from":10,"to":9,"promote":false},{"from":1,"to":0,"promote":false},{"from":9,"to":10,"promote":false},{"from":4,"to":1,"promote":false}]],
+["実戦形の5手詰め 34",[["31",15],["82",-8],["72",-5],["93",-1],["83",-4],["73",-5],["63",-1],["64",4],["65",9]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":1,"drop":5,"promote":false},{"from":10,"to":9,"promote":false},{"from":1,"to":0,"promote":false},{"from":9,"to":10,"promote":false},{"from":6,"to":1,"promote":false}]],
+["実戦形の5手詰め 35",[["91",-8],["92",-2],["82",-4],["72",-5],["32",9],["93",-1],["83",-1],["73",9],["74",7]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":1,"drop":7,"promote":false},{"from":0,"to":1,"promote":false},{"from":20,"to":11,"promote":false},{"from":1,"to":0,"promote":false},{"from":-1,"to":1,"drop":5,"promote":false}]],
+["実戦形の5手詰め 36",[["91",-8],["81",-3],["82",-4],["72",15],["62",9],["93",-1],["83",-1],["73",-1],["53",1]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":11,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":11,"drop":7,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":9,"drop":4,"promote":false}]],
+["実戦形の5手詰め 37",[["91",-8],["81",-3],["61",4],["92",-2],["82",-4],["62",15],["32",9],["93",-1],["83",-1]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":12,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":11,"drop":5,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 38",[["91",-8],["81",-3],["92",-2],["82",-4],["93",-1],["83",-1],["73",9],["75",15],["65",3]],[[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":20,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":2,"drop":4,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 39",[["81",-3],["71",-4],["61",-5],["72",-8],["93",-1],["73",-1],["74",9],["54",9],["95",6]],[[5,1],[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":31,"to":21,"promote":false},{"from":11,"to":10,"promote":false},{"from":-1,"to":19,"drop":5,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":9,"drop":7,"promote":false}]],
+["実戦形の5手詰め 40",[["91",-8],["81",-3],["82",-4],["93",-1],["83",-1],["43",9],["94",3],["75",15]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":27,"to":10,"promote":true},{"from":0,"to":10,"promote":false},{"from":-1,"to":11,"drop":7,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":9,"drop":4,"promote":false}]],
+["実戦形の5手詰め 41",[["91",-2],["81",-3],["61",14],["41",15],["82",-8],["72",-4],["62",-5],["83",-1],["73",-1],["63",-1],["55",1]],[[4,1],[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":3,"to":2,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":18,"drop":4,"promote":false},{"from":1,"to":18,"promote":false},{"from":-1,"to":10,"drop":5,"promote":false}]],
+["実戦形の5手詰め 42",[["81",-3],["71",-4],["61",-5],["72",-8],["93",-1],["84",15],["74",14]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":28,"to":19,"promote":false},{"from":11,"to":12,"promote":false},{"from":29,"to":21,"promote":false},{"from":12,"to":4,"promote":false},{"from":-1,"to":5,"drop":7,"promote":false}]],
+["実戦形の5手詰め 43",[["91",-2],["81",-3],["71",-4],["61",-5],["72",-8],["93",6],["83",-1],["73",-1],["43",15]],[[3,2]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":30,"drop":3,"promote":false},{"from":11,"to":12,"promote":false},{"from":-1,"to":31,"drop":3,"promote":false},{"from":12,"to":4,"promote":false},{"from":23,"to":14,"promote":false}]],
+["実戦形の5手詰め 44",[["91",-8],["81",-3],["92",-2],["72",6],["93",-1],["73",-1],["63",9],["64",4]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":11,"to":1,"promote":true},{"from":0,"to":1,"promote":false},{"from":-1,"to":11,"drop":5,"promote":false},{"from":1,"to":0,"promote":false},{"from":-1,"to":19,"drop":3,"promote":false}]],
+["実戦形の5手詰め 45",[["91",-8],["81",-3],["31",15],["92",-2],["32",9],["93",-1],["73",-1],["94",14]],[[5,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":6,"to":1,"promote":false},{"from":0,"to":1,"promote":false},{"from":-1,"to":11,"drop":5,"promote":false},{"from":1,"to":0,"promote":false},{"from":-1,"to":19,"drop":3,"promote":false}]],
+["実戦形の5手詰め 46",[["91",-8],["81",-3],["61",15],["31",4],["92",-2],["82",-4],["52",15],["93",-1],["83",-1],["73",-1]],[[4,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":13,"to":10,"promote":false},{"from":0,"to":10,"promote":false},{"from":-1,"to":2,"drop":4,"promote":false},{"from":10,"to":0,"promote":false},{"from":-1,"to":10,"drop":4,"promote":false}]],
+["実戦形の5手詰め 47",[["91",-2],["81",-3],["61",-5],["72",-8],["32",4],["93",-1],["83",-1],["63",-1],["53",3],["55",6]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":10,"drop":7,"promote":false},{"from":11,"to":2,"promote":false},{"from":22,"to":3,"promote":true},{"from":2,"to":3,"promote":false},{"from":-1,"to":12,"drop":5,"promote":false}]],
+["実戦形の5手詰め 48",[["91",-2],["81",-3],["82",-8],["72",-4],["52",-5],["93",-1],["83",-1],["73",-1],["63",5],["74",9],["54",14]],[[3,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":21,"to":11,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":28,"drop":3,"promote":false},{"from":19,"to":28,"promote":false},{"from":-1,"to":19,"drop":4,"promote":false}]],
+["実戦形の5手詰め 49",[["41",15],["82",-8],["72",-4],["83",-1],["73",-1],["63",-1],["94",1],["74",9]],[[2,1],[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":9,"drop":7,"promote":false},{"from":10,"to":9,"promote":false},{"from":-1,"to":18,"drop":2,"promote":false},{"from":9,"to":10,"promote":false},{"from":5,"to":0,"promote":false}]],
+["実戦形の5手詰め 50",[["91",-2],["81",-3],["61",-5],["82",-8],["52",-5],["42",6],["93",-1],["83",-1],["73",1],["63",-1],["74",15]],[[7,1]],"持ち駒を使い切り、連続王手で詰ませましょう。",[{"from":-1,"to":11,"drop":7,"promote":false},{"from":3,"to":11,"promote":false},{"from":20,"to":11,"promote":true},{"from":10,"to":9,"promote":false},{"from":-1,"to":10,"drop":5,"promote":false}]]
 ]);
 function todaySet(){
  const today=day();

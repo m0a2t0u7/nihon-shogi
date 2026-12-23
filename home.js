@@ -92,14 +92,14 @@
    '<button id="quickSound" aria-label="'+(sound?'音をオフにする':'音をオンにする')+'">'+icon(sound?'audio':'mute')+'</button><button id="quickSettings" aria-label="設定">'+icon('settings')+'</button></div>'+
    '<div class="dawn art'+t.theme+'" role="img" aria-label="将棋日和　'+artNames[t.theme]+'"></div>'+
    '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI '+E.ordered.length+'段階 ・ ふたり対局','match')+
-   '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'ものがたり':'物語対局'))+menu('studyMe','study',kids?'まなぶ':'学ぶ')+'</div>'+
-   '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の稽古')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
+   '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'れんせん':'AI連戦'))+menu('studyMe','study',kids?'まなぶ':'詰将棋・学ぶ')+'</div>'+
+   '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の詰将棋')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
    '<button id="drillMe"><i></i><span>'+(t.depth?t.depth+'手詰めに挑戦':'全問達成！もう一度')+'<small><progress max="3" value="'+t.done+'"></progress> '+t.done+' / 3</small></span><em>'+(t.depth?'挑戦':'復習')+'</em></button>'+
    (t.retry?row('retryMe','間違えた詰将棋　'+t.retry+'問','','resume'):'')+
    row('rankMe','棋力と昇級条件',target(),'record')+
    row('latestMe',last?'前の対局を振り返る':'棋譜と戦績を見る',last?last.moves.length+'手 ・ '+esc(last.result.text||'終局'):'','record')+
-   '<div class="paths">'+row('shelfMe','将棋の本棚',t.due?'復習 '+t.due+'件':'戦術図鑑 ・ 読了 '+t.books+'/36','study')+
-   (resume?row('storyMe','物語対局','全3章 ・ 36局','match'):'')+
+   '<div class="paths">'+row('shelfMe','解説を読む',t.due?'復習 '+t.due+'件':'戦術図鑑 ・ 読了 '+t.books+'/36','study')+
+   (resume?row('storyMe','AI連戦','全36局','match'):'')+
    '</div></section><div class="homeDock">'+menu('topMe','home','ホーム')+menu('navSide','record','棋譜')+menu('albumMe','album','図鑑')+menu('pageMe','profile','マイページ')+'</div>';
  }
  let currentPage=0;
@@ -117,7 +117,7 @@
   const st=statsSummary();
   const pages=[
    group(kids?'たいきょく':'対局の記録',row('profileRank','昇級条件と相手別の勝率',target(),'match')+row('scoreMe','棋譜と戦績','累計 '+st.total+'局　勝率 '+(st.total?st.rate:'—'),'record')+row('awardMe','称号・認定証・棋風','','medal'))+
-   group(kids?'まなび':'学びと達成状況',row('shelfMe','将棋の本棚','読書と復習','study'))+Plus.journey(),
+   group(kids?'まなび':'学びと達成状況',row('shelfMe','解説を読む','読書と復習','study'))+Plus.journey(),
    group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','ホーム・マイページの背景',artNames[Plus.training().theme],'mountain'))+
    group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
    group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'サウンド',sound)+row('soundMe','演出・効果音・ボイス','','album'))+
@@ -142,7 +142,7 @@
   if(mine&&!keep)currentPage=0;
   home.innerHTML=mine?myPage(stages):'<div class="fujiWrap '+(fx.enabled?'':'still')+'">'+front(g,resume,label)+'</div>';
   if(Plus.kids()){
-   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'ものがたり',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
+   const words={matchMe:resume?'あたらしく':'たいきょく',shelfMe:'しょうぎのほん',latestMe:'きふをみる',navSide:mine?'‹ ほーむ':'きふ',resumeMe:'つづきから',studyMe:'まなぶ',albumMe:'わざずかん',storyMe:'れんせん',pageMe:'じぶんのぺーじ',topMe:'ほーむ',rankMe:'きょくりょくと しょうきゅう',profileRank:'しょうきゅうじょうけんと しょうりつ',awardMe:'しょうごう・にんていしょう',artMe:'ほーむの はいけい',scoreMe:'せいせきと きょくりょく',copyMe:'ばっくあっぷ・ふくげん',faceMe:'かおをえらぶ',soundMe:'おととひかり',pieceMe:'こまのもじ',roomMe:'へやをえらぶ',confirmMe:'さすまえに かくにん',moreMe:'なまえと みえかた'};
    for(const [id,t] of Object.entries(words))if($(id)?.querySelector('span'))$(id).querySelector('span').firstChild.textContent=t;
   }
   Salon.portrait($('personal').firstChild);

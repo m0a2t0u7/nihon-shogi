@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.17.2
+name: Publish signed NihonShogi v2.18.0
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "8f3239d0e25be3968516b0b3afa86dcde66c453bc352379f1c099f323db8a8d9  NihonShogi-v2.17.2.apk" | sha256sum -c -
-          gh release create v2.17.2 NihonShogi-v2.17.2.apk --target "$GITHUB_SHA" --title '日本将棋 v2.17.2' --notes '将棋日和に改名。ホーム全背景と選択画面のタイトルを統一。'
+          echo "627449295953c6f1cc4f9ddc68745af549e956907a82eb07184c9995f7524a9f  NihonShogi-v2.18.0.apk" | sha256sum -c -
+          gh release create v2.18.0 NihonShogi-v2.18.0.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.0' --notes '実戦形の5手詰めを50問追加し、手数別の学習画面を改善しました。'

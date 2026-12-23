@@ -1,4 +1,4 @@
-"""Restore the signed v2.17.2 APK using byte-identical assets tracked in git."""
+"""Restore the signed v2.18.0 APK using byte-identical assets tracked in git."""
 import hashlib,json,zlib
 from pathlib import Path
 root=Path(__file__).resolve().parent
@@ -13,6 +13,6 @@ for n,path,level in json.loads((root/'parts.json').read_text()):
   raw=enc.compress(raw)+enc.flush()
  out.extend(raw)
 out.extend(data)
-if hashlib.sha256(out).hexdigest()!='8f3239d0e25be3968516b0b3afa86dcde66c453bc352379f1c099f323db8a8d9':
+if hashlib.sha256(out).hexdigest()!='627449295953c6f1cc4f9ddc68745af549e956907a82eb07184c9995f7524a9f':
  raise RuntimeError('APK checksum mismatch')
-Path('NihonShogi-v2.17.2.apk').write_bytes(out)
+Path('NihonShogi-v2.18.0.apk').write_bytes(out)

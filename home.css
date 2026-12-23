@@ -429,3 +429,20 @@ body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8b
 #lobby .dawn.classic:after,.artPick .dawn.classic:after{content:"";display:block;position:absolute;inset:0;background:linear-gradient(90deg,#061c21 0%,#10272b 54%,transparent 71%);z-index:1}
 .dawn.classic>b{position:absolute;z-index:2;left:4%;top:50%;transform:translateY(-50%);color:#ffdf91;font:900 10.5cqw/1 var(--serif);letter-spacing:.04em;text-shadow:0 2px 4px #100800}
 #lobby .myBanner .dawn.classic>b{display:none}
+#studyStart .learnHead{display:flex;align-items:center;justify-content:space-between;font-size:18px;font-weight:bold;border-left:4px solid #bb9448;padding-left:9px;margin:16px 0 10px}
+#studyStart .learnHead:first-child{margin-top:0}
+#studyStart small{font-size:12px;font-weight:500}
+#studyStart .depthRow{position:relative;margin:8px 0;border-radius:14px;overflow:hidden;background:#fffaf0;color:#173c32;border:1px solid #c6bda7}
+#studyStart .depthGo{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;padding:10px 12px;border:0;background:transparent;color:#133e32;font-size:13px}
+#studyStart .depthGo strong{font-size:18px}
+#studyStart .depthGo small{display:block;margin-top:4px}
+#studyStart .depthGo progress{display:block;height:7px;width:100%;accent-color:#106a52;margin-top:4px}
+#studyStart .depthGo b{background:#0e5847;color:white;padding:12px 10px;border-radius:10px;font-size:14px}
+#studyStart .depthRow details{margin:0;padding:0;border:0;background:transparent;color:inherit}
+#studyStart .depthRow summary{text-align:center;border-top:1px solid #dedacb;font-size:14px;font-weight:bold;padding:11px!important}
+#studyStart .depthRow .choicegrid{background:#1c312b;padding:6px}
+#studyStart :is(#fiveStart,#retryStudy){background:#fedb94;color:#332005;width:100%;padding:9px 4px;min-height:46px;border-radius:10px;margin:3px 0;font-weight:bold;font-size:14px}
+#studyStart .studyCats button{padding:10px 3px;font-size:15px;border-radius:12px}
+#studyStart .studyCats small{color:inherit;line-height:1.4}
+#lobby .pair #studyMe{font-size:clamp(14px,4.2vw,19px);gap:5px}
+#studyStart .studyJump{display:grid;grid-template-columns:2fr 3fr;gap:6px}#studyStart .studyJump button{padding:4px;min-height:44px;background:#155644;color:white;border:1px solid #98c5b1;border-radius:10px;font-size:14px;font-weight:bold}#studyStart .studyJump button:last-child{background:#fff3db;color:#3c311a}
