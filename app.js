@@ -285,9 +285,10 @@ function clickCell(i){
  ]))return;
  modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div><button class="outline full" id="promoteCancel">選び直す（やめる）</button>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))};$('promoteCancel').onclick=()=>{$('modal').close();selected=null;render()}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
 // Presentation is independent of the saved position and engine timing.
-const fx = {voice:true,voiceVolume:65,cutin:true,enabled:true, level:1, volume:55};
+const fx = {speaker:'male',voice:true,voiceVolume:65,cutin:true,enabled:true, level:1, volume:55};
 try {
   const saved = JSON.parse(localStorage.getItem('nihon-shogi-fx') || '{}');
+  if(saved.speaker==='female')fx.speaker='female';
   if(typeof saved.voice==='boolean')fx.voice=saved.voice;
   if(Number.isInteger(saved.voiceVolume))fx.voiceVolume=Math.max(0,Math.min(saved.voiceVolume,100));
   if(typeof saved.cutin==="boolean")fx.cutin=saved.cutin;
@@ -446,6 +447,7 @@ function setupEffects(){
 
   
   #fxPanel summary{cursor:pointer;line-height:44px;font-weight:600}
+  #fxPanel :is(#pickFemale,#pickMale){flex:1;min-height:46px;border-radius:10px}#fxPanel :is(#pickFemale,#pickMale)[aria-pressed=true]{background:#f5ce87;color:#241907;font-weight:bold}
   #fxPanel label,#fxPanel .fxRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:14px}
   #fxPanel input{accent-color:#af7025;min-width:0}
   #fxPanel input[type=checkbox]{width:22px;height:22px}
@@ -490,15 +492,17 @@ function setupEffects(){
     <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
     <label>音声・効果音の一括切替<input type="checkbox" id="fxSound"></label>
     <label>効果音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
-    <label>男性ボイス（技名）<input type="checkbox" id="maleOn"></label>
+    <label>技名の読み上げ<input type="checkbox" id="maleOn"></label>
+    <div class="fxRow" role="group" aria-label="ボイスの選択"><button id="pickMale">男性</button><button id="pickFemale">女性</button></div>
     <label>声の音量<input type="range" id="maleVolume" min="0" max="100"><output id="maleValue"></output></label>
-    <button id="maleTest" style="width:100%;min-height:44px">男性ボイスを試聴 · 王手</button>
+    <button id="maleTest" style="width:100%;min-height:44px">ボイスを試聴 · 王手</button>
     <div class="fxRow"><button id="fxTest" >王手を試聴</button><button id="demoStart">演出デモ</button></div>
     <p class="fxNote" id="fxNotice"></p>
     <div id="fxStage" hidden><span id="fxTile" aria-hidden="true"></span><span id="demoSeal" role="status"></span></div>
     <button id="fxAsk" hidden>対局の効果音もONにする</button>`
   }));
   const levels=[...document.querySelectorAll('#fxPanel .fxRow:first-of-type button')];
+  function sampleLabel(){return (fx.speaker==='female'?'女性':'男性')+'ボイスを試聴 · 王手'}
   function sync(){
     $('fxEnabled').checked=fx.enabled;
     $('fxCut').checked=fx.cutin;
@@ -507,6 +511,9 @@ function setupEffects(){
     $('fxSound').checked=sound;
     $('fxVolume').value=fx.volume;
     $('fxValue').textContent=fx.volume+'%';
+    $('pickMale').setAttribute('aria-pressed',String(fx.speaker==='male'));
+    $('pickFemale').setAttribute('aria-pressed',String(fx.speaker==='female'));
+    if(!$('maleTest').hasAttribute('aria-busy'))$('maleTest').textContent=sampleLabel();
     $('maleOn').checked=fx.voice;
     $('maleVolume').value=fx.voiceVolume;
     $('maleValue').textContent=fx.voiceVolume+'%';
@@ -530,10 +537,11 @@ function setupEffects(){
   $('fxEnabled').onchange=e=>{fx.enabled=e.target.checked;persist()};
   levels.forEach((btn,i)=>btn.onclick=()=>{fx.level=i;persist();if(btn.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){btn.style.position='relative';burst(btn,'drop',i,0);btn.animate([{boxShadow:'inset 0 0 '+[8,16,26][i]+'px #ffda79'},{boxShadow:'none'}],{duration:450})}});
   $('sound').addEventListener('click',()=>{if(!sound)Voices.stop();sync()});
+  for(const [id,voice] of [['pickMale','male'],['pickFemale','female']])$(id).onclick=()=>{Voices.stop();fx.speaker=voice;persist()};
   $('maleOn').onchange=e=>{fx.voice=e.target.checked;if(!fx.voice)Voices.stop();persist()};
   $('maleVolume').oninput=e=>{fx.voiceVolume=+e.target.value;$('maleValue').textContent=fx.voiceVolume+'%';Voices.volume()};
   $('maleVolume').onchange=persist;
-  $('maleTest').onclick=()=>{stopDemo();const btn=$('maleTest');btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='再生中…';$('fxNotice').textContent='読み上げを試聴中です…';Voices.say('王手',true,true);$('fxAsk').hidden=sound;setTimeout(()=>{btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent='男性ボイスを試聴 · 王手';$('fxNotice').textContent=sound?'声だけにするには効果音量を0%にします。':'対局音はOFFです。試聴・デモでは音が出ます。'},1600)};
+  $('maleTest').onclick=()=>{stopDemo();const btn=$('maleTest');btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='再生中…';$('fxNotice').textContent='読み上げを試聴中です…';Voices.say('王手',true,true);$('fxAsk').hidden=sound;setTimeout(()=>{btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=sampleLabel();$('fxNotice').textContent=sound?'声だけにするには効果音量を0%にします。':'対局音はOFFです。試聴・デモでは音が出ます。'},1600)};
   $('fxSound').onchange=()=>$('sound').click();
   // Retry on user activation if a mobile browser suspended audio.
   for(const type of ['pointerdown','touchend','keydown','click']){

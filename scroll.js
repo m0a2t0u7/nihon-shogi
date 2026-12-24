@@ -399,7 +399,7 @@ function init(){
   group.value='';filter.selectedIndex=0;search.value='';active=lookup.get('銀冠');d.showModal();draw();
  }
  const listen=document.createElement('button');
- listen.textContent='声を試聴';listen.setAttribute('aria-label','男性ボイスを試聴（音OFFでも再生）');
+ listen.textContent='声を試聴';listen.setAttribute('aria-label','選択中のボイスを試聴（音OFFでも再生）');
  listen.onclick=()=>{if(!fx.voiceVolume)return toast('声の音量が0%です');if(active)Voices.say(active.name,true,true)};
  q('header button').before(listen);
  d.addEventListener('close',Voices.stop);

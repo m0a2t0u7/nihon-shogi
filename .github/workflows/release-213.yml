@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.18.3
+name: Publish signed NihonShogi v2.18.4
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "a69ebefd64c18d22efb1cb5118f8d7eae39e8d26097c586043d249da276f26bc  NihonShogi-v2.18.3.apk" | sha256sum -c -
-          gh release create v2.18.3 NihonShogi-v2.18.3.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.3' --notes '詰将棋218問を差し替え、稽古の出題順とクイズを改善。'
+          echo "b3347acc6a23f1026aca40faeaa9190cb32f7fa36d988e43601243cf3aa677ef  NihonShogi-v2.18.4.apk" | sha256sum -c -
+          gh release create v2.18.4 NihonShogi-v2.18.4.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.4' --notes '技名155件の女性音声を追加。男性・女性の切り替えと試聴に対応。'
