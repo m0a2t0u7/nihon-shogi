@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.18.4
+name: Publish signed NihonShogi v2.18.5
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "b3347acc6a23f1026aca40faeaa9190cb32f7fa36d988e43601243cf3aa677ef  NihonShogi-v2.18.4.apk" | sha256sum -c -
-          gh release create v2.18.4 NihonShogi-v2.18.4.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.4' --notes '技名155件の女性音声を追加。男性・女性の切り替えと試聴に対応。'
+          echo "521bb159d8aaeb0fdcd8cd6206b8bf4acf26ac8434741ac271160ac405e29de4  NihonShogi-v2.18.5.apk" | sha256sum -c -
+          gh release create v2.18.5 NihonShogi-v2.18.5.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.5' --notes '男性1件・女性5件のボイスを更新。'
