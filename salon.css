@@ -122,3 +122,16 @@
 #salonBody .rewards button[aria-pressed=true]:after{border-radius:6px}
 #salonBody .rewards button:focus-visible{outline:2px solid #ffd282;outline-offset:-2px}
 @media(max-width:350px){.rewards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+body[data-theme] .workspace .room{background:var(--stage)}
+.roomClip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:-2;container-type:size}
+.roomArt{position:absolute;inset:0;transform:translateZ(0)}
+@media(min-width:761px){body .workspace .room{min-height:var(--room-floor,0px)}}
+@media(max-width:760px){.roomArt{height:100lvh}}
+@supports(width:1cqh){
+ .roomArt.panorama{width:max(100%,var(--art-height,100cqh));left:50%;right:auto;transform:translate3d(-50%,0,0);height:auto;aspect-ratio:1;bottom:auto}
+}
+@media(max-width:760px){
+ body[data-theme^="garden"] .room :is(.table .player,.table .hand,.boardstatus,.roomfoot){background:#07142091;text-shadow:0 1px 3px #000}
+ body[data-theme^="garden"] .room-overlay{background:linear-gradient(#06122244,transparent 27%,transparent 74%,#06122277)}
+}

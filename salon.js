@@ -133,6 +133,7 @@ const Salon=(()=>{
   else{node.style.backgroundSize='cover';node.style.backgroundPosition='center';node.style.backgroundImage=portraits[id]}
  }
  const groups=['和の趣','自然','幻想','ポップ','絵巻の旅'];
+ groups.push('四季の絶景');
  const rooms=[
  ['wood','木目',0,'452d1b','e3b678'],['stone','石畳',0,'333d40','b5d5ce'],['shrine','神殿',0,'17253d','abbfe9'],['sakura','夜桜',0,'44283e','f19cbd'],
  ['wave','藍の青海波',0,'122943','7ebfc9'],['hemp','麻の葉',0,'573043','efbc99'],['check','翡翠市松',0,'123e38','79c09c'],['fan','金箔扇',0,'31241d','e2b458'],['plum','紅白梅',0,'74202e','ffddae'],
@@ -158,7 +159,9 @@ const Salon=(()=>{
  const milestones=[0,0,0,0,1,2,3,4,5,7,10,12,15,20,25,30,40,50,60,75,100,125,150,200];
  const played=()=>Object.values(stats).reduce((n,r)=>n+r.win+r.lose+r.draw,0);
  '花の渓谷 竹林の光 秋の社 雪の城 月下の塔 黄金の宮 潮の鳥居 青の洞窟 星雲の富士 提灯小路 碧の滝 夕映えの船'.split(' ').forEach((n,i)=>rooms.push(['view'+i,n,4,'192838','f5ce86']));
+ '蛍の竹林 洛陽の紅葉 雪の湯宿 春の富士 青海の鳥居 星降る湖畔 宵の花街 銀杏の城'.split(' ').forEach((n,i)=>rooms.push(['garden'+i,n,5,'172535','ffe09c']));
  function surface([key,name,g,base,accent],index){
+  if(g===5)return 'linear-gradient(#07182422,#07182444),url(assets/'+key+'.webp) center top/cover no-repeat';
   if(index>=30)return 'linear-gradient(#07182444,#07182466),url("assets/scenes.webp") '+((index-30)%6*20)+'% '+(index<36?'0':'100')+'%/600% 200% no-repeat';
   if(index<4)return 'url("assets/'+key+'.webp") center/cover';
   const a='#'+accent,b='#'+base;
@@ -205,11 +208,43 @@ const Salon=(()=>{
   document.body.dataset.theme=key;
   document.body.classList.toggle('illustrated',current>=4);
   const room=document.querySelector('.room');
-  room.style.background=current>=4?paints[current]:'';
+  let art=room.querySelector('.roomArt');
+  if(!art){
+   const clip=document.createElement('div');
+   clip.className='roomClip';
+   clip.setAttribute('aria-hidden','true');
+   art=document.createElement('div');
+   art.className='roomArt';
+   clip.append(art);
+   room.prepend(clip);
+   // Keep the image scale stable as status lines appear and disappear.
+   let width=0,height=0,viewport=0;
+   const measure=()=>{
+    if(!room.clientWidth)return;
+    const reset=width!==room.clientWidth || (innerWidth>760 && viewport!==innerHeight);
+    width=room.clientWidth;
+    viewport=innerHeight;
+    if(reset){
+     room.style.removeProperty('--room-floor');
+     height=0;
+    }
+    const h=Math.ceil(room.getBoundingClientRect().height)-2;
+    if(!height && innerWidth>760)room.style.setProperty('--room-floor',Math.ceil(room.getBoundingClientRect().height)+'px');
+    if(h>height){
+     height=h;
+     art.style.minHeight=height+'px';art.style.setProperty('--art-height',height+'px');
+    }
+   };
+   new ResizeObserver(measure).observe(room);
+   window.addEventListener('resize',measure);
+   measure();
+  }
+  art.classList.toggle('panorama',g===4);
+  art.style.background=paints[current];
   document.body.style.setProperty('--stage','#'+b);
   document.body.style.setProperty('--trim','#'+a);
   el('roomLabel').textContent=name;
-  el('stageSummary').textContent=name+'　·　全42室';
+  el('stageSummary').textContent=name+'　·　全'+rooms.length+'室';
   el('stagePreview').style.background=paints[current];
   el('stageButton').title='対局室を変更 · '+name;
   save('nihon-shogi-theme',key);
@@ -247,7 +282,7 @@ const Salon=(()=>{
   preview.hidden=tab==='rooms'||tab==='rivals';
   preview.innerHTML='';
   if(tab==='rooms'){
-   body.innerHTML=groups.map((g,i)=>`<h3>${g}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
+   body.innerHTML=[5,0,1,2,3,4].map(i=>`<h3>${groups[i]}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
    body.querySelectorAll('[data-stage]').forEach(b=>{
     const i=+b.dataset.stage;b.firstChild.style.background=paints[i];
     b.onclick=()=>{apply(rooms[i][0]);d.close()}
