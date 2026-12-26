@@ -55,9 +55,9 @@
    node.style.backgroundSize='100% 500%';
   }else if(i>=sceneStart){
    const layer=document.createElement("i");
-   layer.className="fullScene"+(i===sceneStart+1?" hdScene":"");
+   layer.className="fullScene"+(i===sceneStart?" hdScene":"");
    layer.style.background=Salon.scenePaint(i-sceneStart);
-   if(i===sceneStart+1)layer.style.backgroundPosition="center 64%";
+   if(i===sceneStart)layer.style.backgroundPosition="center 64%";
    if(node.closest("#lobby"))node.append(layer);else node.style.background=layer.style.background;
   }else if(i>=33){
    const art=Scroll.banner(Scroll.rows[i-33]).firstChild;

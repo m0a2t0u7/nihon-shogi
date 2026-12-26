@@ -169,12 +169,12 @@ const Salon=(()=>{
  const played=()=>Object.values(stats).reduce((n,r)=>n+r.win+r.lose+r.draw,0);
  '花の渓谷 竹林の光 秋の社 雪の城 月下の塔 黄金の宮 潮の鳥居 青の洞窟 星雲の富士 提灯小路 碧の滝 夕映えの船'.split(' ').forEach((n,i)=>rooms.push(['view'+i,n,4,'192838','f5ce86']));
  '蛍の竹林 洛陽の紅葉 雪の湯宿 春の富士 青海の鳥居 星降る湖畔 宵の花街 銀杏の城'.split(' ').forEach((n,i)=>rooms.push(['garden'+i,n,5,'172535','ffe09c']));
- const scenes='春の湖 清流 紅の橋 雪の里 高嶺の花 竹と塔 錦秋 桜田 若葉の滝 逆さ富士 花の渓 鳥居の湖 秋の舞台 冬の川 夏山 鏡もみじ 雪の谷 藤の橋 青の淵 薄野 静寂 山里 桜島の松 紅葉の滝 夕雪 月と紅葉 山の参道 柳の宿 桜城 金閣 温泉街 京夕暮 茜鳥居 宵祭 枯山水 雪の門 丸窓 霧の楼 藤と橋 夜の門 桜の水辺 竹灯籠 花の塔 苔の階 茶屋 藤小路 松と城 雪灯り 朱の楼門 竹の窓 桜と月 土星の山 雲龍 大波 紅月の帆 海亀 流星群 木星 桜雲 大蛸 星の鳥居 日輪鶴 海月 極光 月の船 海の翼 天空庭 緋の雲 魚群 火の鳥 月の磯 銀河 星鯨 湖の宿 異世界 月桜 鳳の舞 折り鶴 藤扇 金の流れ 波しぶき 雲海 牡丹川 老松 蝶の舞 雪華 紅牡丹 月の菖蒲 蜻蛉 菊花 寒椿 金銀杏 紅葉川 亀甲 飾り紐 笹の葉 錦鯉 梅花 雀の庭 紫陽花'.split(' ');
- const sceneGroups=['山野の四季','古都の風景','星と水の世界','和の意匠'];
- const scenePaint=n=>'url("assets/biyori/scene'+n+'.webp?v=2215") center/cover no-repeat';
+ const scenes=['清流'];
+ const sceneGroups=['清流'];
+ const scenePaint=()=>'url("assets/biyori/scene1.webp?v=2215") center/cover no-repeat';
  const roomBase=rooms.length;
  groups.push(...sceneGroups);
- scenes.forEach((name,n)=>rooms.push(['scenery'+n,name,6+Math.floor(n/25),'172535','ffdc98']));
+ scenes.forEach((name,n)=>rooms.push(['scenery1',name,6+Math.floor(n/25),'172535','ffdc98']));
  function surface([key,name,g,base,accent],index){
   if(index>=roomBase)return 'linear-gradient(#07182422,#07182444),'+scenePaint(index-roomBase);
   if(g===5)return 'linear-gradient(#07182422,#07182444),url(assets/'+key+'.webp) center top/cover no-repeat';
@@ -219,6 +219,7 @@ const Salon=(()=>{
  const read=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw!==null&&/^\d+$/.test(raw)&&unlocked(+raw)?+raw:fallback}catch{return fallback}};
  const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{toast('端末に保存できませんでした')}};
  function apply(id){
+  if(/^scenery[0-9]{1,2}$/.test(id))id='scenery1';
   current=Math.max(0,rooms.findIndex(r=>r[0]===id));
   const [key,name,g,b,a]=rooms[current];
   document.body.dataset.theme=key;
@@ -355,12 +356,12 @@ const Salon=(()=>{
     showRoomSample(i);
    };
    el('useRoom').onclick=()=>{apply(rooms[pending][0]);d.close()};
-   body.innerHTML=[6,7,8,9,5,0,1,2,3,4].map(i=>`<h3 id="scenes${i}">${groups[i]}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
+   body.innerHTML=[6,5,0,1,2,3,4].map(i=>`<h3 id="scenes${i}">${groups[i]}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
    body.querySelectorAll('[data-stage]').forEach(b=>{
     const i=+b.dataset.stage;b.firstChild.style.background=paints[i];
     b.onclick=()=>inspectRoom(i)
    });
-   jump('背景を探す',[6,7,8,9,5,0,1,2,3,4].map(k=>[groups[k],'#scenes'+k]),'[data-stage="'+current+'"]');
+   jump('背景を探す',[6,5,0,1,2,3,4].map(k=>[groups[k],'#scenes'+k]),'[data-stage="'+current+'"]');
    inspectRoom(current);
   }else if(tab==='rivals'){
    body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');

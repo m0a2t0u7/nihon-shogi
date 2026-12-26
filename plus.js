@@ -1252,6 +1252,8 @@ function drill(mode='today',skip=-1){
  if(home())document.dispatchEvent(new Event('shogi-record-opened'));
  openPuzzle(idx);lesson.drill=mode;render();
 }
+// Former scenery selections, including the old 清流 index.
+if(Number.isInteger(data.homeArt)&&data.homeArt>=188&&data.homeArt<288)data.homeArt=188;
 function training(){
  const t=todaySet(),done=3-t.left.length;
  return {done,depth:t.left.length?puzzleDefs[t.left[0]][4]?.length||1:0,streak:t.streak,
