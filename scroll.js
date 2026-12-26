@@ -324,10 +324,46 @@ function banner(item){
  el.lastChild.lastChild.style.fontSize=Math.min(13,59/item.name.length)+'cqw';
  return el;
 }
+// Keep the gallery independent from the sequence used by games.
+function mateDeck(key){
+ let state;
+ if(key)try{state=JSON.parse(localStorage.getItem(key))}catch{}
+ const valid=n=>Number.isInteger(n)&&n>=0&&n<20;
+ if(!valid(state?.last)||!Array.isArray(state.left)||!state.left.every(valid)||
+    new Set([...state.left,state.last]).size!==state.left.length+1)state={left:[],last:-1};
+ return ()=>{
+  const a=state.left;
+  if(!a.length){
+   for(let i=0;i<20;i++)a.push(i);
+   for(let i=19;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+   }
+   if(a[19]===state.last){
+    const j=Math.floor(Math.random()*19);
+    [a[j],a[19]]=[a[19],a[j]];
+   }
+  }
+  state.last=a.pop();
+  if(key)try{localStorage.setItem(key,JSON.stringify(state))}catch{}
+  return state.last;
+ };
+}
+const nextMate=mateDeck('hiyori-mate-shuffle-v1'),sampleMate=mateDeck();
 function play(item,host,stay=false,duration=0,reduced=false){
  host.querySelector('.cutin')?.remove();
  host.querySelector('.scrollArt')?.remove();
  const el=banner(item);
+ if(item.name==='詰み'){
+  const n=(stay||host.id==='sceneBoard'?sampleMate:nextMate)();
+  el.dataset.mate=String(n);
+  if(n){
+   const k=n>=18?n:n-1;
+   Object.assign(el.firstChild.style,{backgroundImage:'url("assets/mate20.webp")',
+    backgroundSize:'510% 408%',backgroundPosition:((k%5*102+1)/410*100)+'% '+((Math.floor(k/5)*102+1)/308*100)+'%'});
+  }
+  if(stay)el.querySelector('small').textContent='詰み 全20種 · タップで次へ';
+ }
  if(!stay){el.style.cursor='pointer';el.title='タップで閉じる';el.onclick=()=>el.remove()}
  host.append(el);
  if(!reduced&&!document.body.classList.contains('plus-reduce')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -380,6 +416,13 @@ function init(){
  function preview(item,audio=true){
   active=item;updateWear();stage.replaceChildren();
   play(item,stage,true);
+  const shuffle=item.name==='詰み';
+  stage.onclick=shuffle?()=>preview(item,false):null;
+  stage.style.cursor=shuffle?'pointer':'';
+  if(shuffle){
+   use.textContent='詰みの基本絵をアイコンにする';
+   if(use.disabled)updateWear();
+  }
   if(audio&&sound)Voices.say(item.name);
   if(audio&&sound)playSound('move',item.group===0?'castle':item.name==='詰み'?'mate':item.r>1?'check':'');
   const info=data[item.name];
@@ -392,7 +435,7 @@ function init(){
   list.innerHTML=a.map(x=>'<button value="'+x.id+'" data-r="'+x.r+'"><small>'+groups[x.group]+' · '+ranks[x.r]+'</small><br>'+(data[x.name]?'✓ ':'')+x.name+'</button>').join('')||'<p>該当する技はありません</p>';
   list.scrollTop=0;
   if(a.length)preview(a.includes(active)?active:a[0],false);
-  else{active=null;updateWear();stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
+  else{active=null;stage.onclick=null;updateWear();stage.replaceChildren();q('.entryNote').textContent='検索条件を変えてください'}
  }
  function open(){
   data=history();q('header span').textContent='獲得 '+rows.filter(x=>data[x.name]).length+' / '+rows.length;

@@ -1185,7 +1185,7 @@ function bindBackup(){
  button.onclick=async()=>{
   button.disabled=true;
   try{
-   const backup=await import('./backup.js?v=2213');
+   const backup=await import('./backup.js?v=2214');
    if(button.isConnected && $('modal').open)backup.openBackup();
   }catch{
    button.textContent='読み込みに失敗しました。再試行';
@@ -1298,7 +1298,7 @@ try{
 
 function autoCopy(force=false){
  if(!force&&document.hidden)return;
- import('./backup.js?v=2213').then(m=>m.autoCopy(force)).catch(()=>{})
+ import('./backup.js?v=2214').then(m=>m.autoCopy(force)).catch(()=>{})
 }
 setInterval(()=>autoCopy(),300000);
 setTimeout(()=>autoCopy(),5000);

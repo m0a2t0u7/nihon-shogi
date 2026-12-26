@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.21.3
+name: Publish signed NihonShogi v2.21.4
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "7cda091c5d62f878ba52eae0715f4b4bc676c4dda5e3eceaba4d79b8ab63e3f2  NihonShogi-v2.21.3.apk" | sha256sum -c -
-          gh release create v2.21.3 NihonShogi-v2.21.3.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.3' --notes 'アイコンと背景を各100種類追加。'
+          echo "a8116be48c93c6bd0636921abeea30aa76399c28089a32d46fca28722d380ca5  NihonShogi-v2.21.4.apk" | sha256sum -c -
+          gh release create v2.21.4 NihonShogi-v2.21.4.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.4' --notes 'アイコンと背景を各100種類追加。'
