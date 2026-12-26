@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.21.0
+name: Publish signed NihonShogi v2.21.1
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "a6d1deb78c9be94b8fcf50e5466040ba76217adeaeabc2c2a5be7f236d1151c8  NihonShogi-v2.21.0.apk" | sha256sum -c -
-          gh release create v2.21.0 NihonShogi-v2.21.0.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.0' --notes 'AI師匠、実戦詰み、定跡帳、棋譜検索、着せ替え、端末内の自動バックアップを追加。'
+          echo "bc19e0f7d6bb64d8183d980171feaf557bc8912a04b814cb671d0e964c9e9731  NihonShogi-v2.21.1.apk" | sha256sum -c -
+          gh release create v2.21.1 NihonShogi-v2.21.1.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.1' --notes 'ヒント・感想戦、詰将棋の解説、盤面プレビュー、全棋譜バックアップとスマホ表示を改善。'

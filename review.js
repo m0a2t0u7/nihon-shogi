@@ -135,7 +135,7 @@ const RecordReview=(()=>{
    modal((review?review+'手目の局面':'初期局面')+' · '+(s.turn===1?'先手':'後手')+'番',
      '<section id="reviewResult">'+
      (r.move?'<div class="reviewLead"><div>推奨手<strong>'+esc(describe(s,r.move))+'</strong>'+esc(origin(s,r.move))+'</div><button class="primary" id="reviewTry">盤で試す</button></div>':'')+
-     '<p>'+esc(r.reason)+'</p>'+
+     '<p>'+esc(r.reason)+'</p><p>'+esc(comparePlay(s,r))+'</p>'+
      (seq?'<div class="reviewLine"><b>読み筋</b> '+seq+'</div>':'')+
      (seq?'<div class="reviewPlays"><button id="replayBest">推奨手を再生</button>'+
        (r.matePV?.length?'<button id="replayMate">詰みを再生</button>':'')+

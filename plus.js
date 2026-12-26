@@ -265,7 +265,7 @@ function library(){
    const f=e.target.files[0];if(!f)return;if(f.size>1000000)throw Error('1MBまでです');
    const buf=await f.arrayBuffer();let s=new TextDecoder().decode(buf);if(s.includes('�'))s=new TextDecoder('shift_jis').decode(buf);
    const g=parseKif(s);openSavedGame(g);
-   archive=[ShogiSession.compact(g),...archive].slice(0,20);localStorage.setItem('nihon-shogi-archive',JSON.stringify(archive));
+   archive=[ShogiSession.compact(g),...archive];localStorage.setItem('nihon-shogi-archive',JSON.stringify(archive));
   }catch(e){modal('読み込みエラー','<p>'+esc(e.message)+'</p><p>平手のKIF本譜に対応しています。</p>')}
  };
 }
@@ -348,7 +348,7 @@ async function analyze(){
    const cause=reply&&next.b[reply.to]?'直後に'+E.names[Math.abs(next.b[reply.to])]+'を取られました。':reply&&E.check(g.states[i+2])?'直後に王手を受けました。':'候補手との違いを盤上で比較しましょう。';
    const finish=g.result.winner!==0&&g.mode==='ai'&&g.result.winner!==g.human?'敗局の振り返り　'+esc(g.result.reason)+'<br>':'';
    const alt=r.pv?.[1],altText=alt?'　相手の応手例 '+notation(E.apply(st,r.move),alt):'';
-   $('modalBody').insertAdjacentHTML('afterbegin','<section class="hy">'+finish+'<h3>見直したい一手　'+(i+1)+'手目</h3><p>'+notation(st,m)+' で評価が約 '+loss+' 低下。'+cause+'</p><p>代わりの候補　'+notation(st,r.move)+altText+'</p><small>短時間の解析による目安です。</small>'+btn('retryHy','指す前の局面を見る')+'</section>');
+   $('modalBody').insertAdjacentHTML('afterbegin','<section class="hy">'+finish+'<h3>見直したい一手　'+(i+1)+'手目</h3><p>'+notation(st,m)+' で評価が約 '+loss+' 低下。'+cause+'</p><p>代わりの候補　'+notation(st,r.move)+altText+"　"+movePoint(st,r.move)+'</p><small>短時間の解析による目安です。</small>'+btn('retryHy','指す前の局面を見る')+'</section>');
    bind('retryHy',()=>go(i));
   }else $('modalBody').insertAdjacentHTML('afterbegin','<p>今回の解析では評価が150以上下がり、別の候補がある手はありません。</p>');
   coachReview(g,rows,scores,go);
@@ -695,7 +695,7 @@ function topicBar(){
   const depth=lesson.depth,idx=lesson.problemIndex;
   $('sameDepth').textContent='次の'+depth+'手詰め ›';
   $('sameDepth').onclick=()=>nextPuzzle(true);
-  $('againPuzzle').onclick=()=>openPuzzle(idx);
+  $('againPuzzle').onclick=()=>{if(lesson.feedback&&!lesson.solved){delete lesson.feedback;render()}else openPuzzle(idx)};
   $('chooseDepth').onclick=()=>{
    studyHub();
    const b=$('modalBody').querySelector('[data-puzzle="'+idx+'"].learncard');
@@ -732,7 +732,7 @@ function studyHub(){
   const group=practiceIds[d].map(i=>({c:puzzleDefs[i],i}));
   const cleared=group.filter(({c})=>solvedProblems[c[0]]).length;
   const todo=group.find(({c})=>!solvedProblems[c[0]])||group[0];
-  return '<div class="depthRow"><button class="depthGo" data-puzzle="'+todo.i+'"><span><strong>'+d+'手詰め</strong>　全'+group.length+'問<small>正解 '+cleared+'問　'+Math.floor(100*cleared/group.length)+'%</small><progress max="'+group.length+'" value="'+cleared+'"></progress></span><b>'+(cleared===group.length?'復習する':cleared?'続きから':'始める')+' ›</b></button>'+section('問題を選ぶ',group.map(({c,i},j)=>'<button class="learncard" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''))+'</div>';
+  return '<div class="depthRow"><button class="depthGo" data-puzzle="'+todo.i+'"><span><strong>'+d+'手詰め</strong>　全'+group.length+'問<small>正解 '+cleared+'問　'+Math.floor(100*cleared/group.length)+'%</small><progress max="'+group.length+'" value="'+cleared+'"></progress></span><b>'+(cleared===group.length?'復習する':cleared?'続きから':'始める')+' ›</b></button>'+section('問題を選ぶ',group.map(({c,i},j)=>'<button class="learncard '+(solvedProblems[c[0]]?"cleared":"")+'" data-puzzle="'+i+'">'+(solvedProblems[c[0]]?'✓ ':'')+'第'+(j+1)+'問<small>'+esc(c[0])+'</small></button>').join(''))+'</div>';
  }).join('');
  const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>再生 ▶ 盤下で分岐</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||(name==='坊主美濃'?27:line.split(' ').length))+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();
@@ -804,7 +804,7 @@ function playLine(m){
  if(!E.check(next)||!E.legal(next).length)return false;
  selected=null;hintMarks=[];
  if(m.from!==match.from||m.to!==match.to||m.drop!==match.drop||m.promote!==match.promote||at+1>=seq.length){
-  attempt(false);toast('この手では指定手数で詰みません。もう一度。');render();return true
+  attempt(false);puzzleFeedback(next,m);render();return true
  }
  const reply=seq[at+1],end=E.apply(next,reply);
  lesson.moves.push(m,reply);lesson.states.push(next,end);lesson.index+=2;lesson.hintShown=false;

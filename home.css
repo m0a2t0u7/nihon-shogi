@@ -572,3 +572,39 @@ body[data-form=slim] #board .piece{scale:.82 1}
 body[data-material=black] #board .piece[data-dir]:after{color:#fff2bc}
 body[data-material=black] .hand .piece,body[data-material=ivory] .hand .piece{border-radius:2px}
 body.hy-eco .seasonLab,body.plus-reduce .seasonLab{display:none}
+
+/* Leave a separate row for dismissal inside the native dialog. */
+body dialog#modal[open]:has(>.reachDock){
+ display:flex!important;flex-direction:column;overflow:hidden!important;
+ bottom:var(--reach)!important;max-height:calc(100dvh - var(--reach) - env(safe-area-inset-top) - 14px)!important
+}
+body #modal[open]>.modalhead{flex:none}
+body #modal[open]>#modalBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:18px;scroll-padding-block:10px}
+body dialog#modal[open]>button.reachClose{position:static!important;align-self:flex-end;flex:none;margin:8px 0 0}
+body #lobby #drillMe span,body #lobby #drillMe small{color:#103e30!important;opacity:1!important;font-weight:750;text-shadow:none}
+body #lobby #drillMe{background-color:#fff5d9!important}
+body #modalBody button.learncard.cleared,body #modalBody button.learncard.cleared small{background:#08523e!important;color:white!important;opacity:1!important}
+body #modalBody .hy:has(#gameQuery){display:grid;grid-template-columns:minmax(0,1fr);gap:7px;overflow:visible}
+body #modalBody .hy:has(#gameQuery) label,body label:has(>#readRate){display:grid!important;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;width:100%;height:auto!important;box-sizing:border-box;padding:4px 6px;overflow:visible!important}
+body #modalBody :is(#gameQuery,#gameOutcome,#gameCount),body #readRate{width:100%!important;max-width:100%;min-width:0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.55;height:auto}
+body #modalBody #gameCount{display:block;padding-inline:6px;color:#e3eae4}
+body #codexBook[open]>header button[aria-label*="試聴"]{white-space:nowrap;width:auto!important;min-width:78px!important;font-size:14px;height:44px;min-height:44px;line-height:1.25;padding-inline:6px}
+body #codexBook[open]>header{grid-template-columns:minmax(0,1fr) auto auto}
+#board .cell.mate-escape{box-shadow:inset 0 0 0 3px #0059b2}
+#board .cell.mate-capture{box-shadow:inset 0 0 0 3px #ad1913}
+#board .cell.mate-block{box-shadow:inset 0 0 0 3px #7326a7}
+#board .cell.mate-sealed{box-shadow:inset 0 0 0 3px #00694a}
+#board .mateArrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+body #puzzleStrip #mateInfo{grid-column:1/-1;width:100%;height:52px;overflow:auto;white-space:normal;font:600 14px/1.45 system-ui;color:#fff;background:#103d32;border-color:#ffdc97;padding:4px 8px;text-align:left}
+body #puzzleStrip button{color:white}
+body .room:has(#mateInfo) .roomfoot{display:none!important}
+@media(max-width:760px) and (orientation:portrait){
+ body .workspace .room:has(#mateInfo){grid-template-rows:32px minmax(0,1fr) 46px 108px!important}
+}
+body #roomSample{height:clamp(130px,26dvh,245px)}
+body #modalBody .depthRow button.learncard:not(.cleared){color:#fff!important;background:#233d35!important;border:1px solid #627e73}
+body #modalBody .depthRow button.learncard:not(.cleared) small{color:#ffdf9f!important}
+body #modalBody .depthRow button.learncard:focus-visible{outline:3px solid #fbd375;outline-offset:-3px}
+body #modalBody{overflow-x:hidden}
+body #puzzleStrip #mateInfo{font-size:clamp(13px,3.6vw,15px);line-height:1.38}
+body #boardContext #saveWeak{color:#ffe5a1;min-height:40px;white-space:nowrap}

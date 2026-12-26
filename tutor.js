@@ -1,14 +1,51 @@
 'use strict';
 let coach=null,coachApplying=false,hintEngine='internal',hintOrigin=null,strongFailed=false;
 function strongAvailable(){return !strongFailed&&globalThis.crossOriginIsolated&&typeof SharedArrayBuffer!=='undefined'}
-function movePoint(s,m){
- const notes=[],n=E.apply(s,m),t=m.from<0?m.drop:E.type(s.b[m.from]);
- if(s.b[m.to])notes.push(`${E.names[E.type(s.b[m.to])]}を取り、持ち駒を増やします。`);
- if(m.promote)notes.push(`${E.names[E.base(t)]}を成り、利きを増やします。`);
- if(E.check(n))notes.push('王手をかける手です。相手の玉の逃げ道にも注目。');
- else if(E.check(s))notes.push('相手からの王手を解除します。');
- if(m.from<0&&!notes.length)notes.push(`持ち駒の${E.names[m.drop]}を${coord(m.to)}に打ちます。打った後の利きを確認しましょう。`);
- return notes.join(' ')||`${E.names[t]}を${coord(m.to)}へ動かす候補です。読み筋で相手の応手と、その次の一手を見比べましょう。`;
+function verifiedLine(s,r){
+ const line=[];
+ for(const step of (r.pv?.length?r.pv:[r.move])){
+  const m=step&&E.legal(s).find(x=>x.from===step.from&&x.to===step.to&&!!x.promote===!!step.promote&&x.drop===step.drop);
+  if(!m)break;
+  line.push(m);s=E.apply(s,m)
+ }
+ return line
+}
+function gain(s,m){
+ const n=E.apply(s,m),newSquares=[];
+ for(let i=0;i<81;i++)if(E.attacks(n.b,m.to,i)&&(m.from<0||!E.attacks(s.b,m.from,i)))newSquares.push(i);
+ return newSquares
+}
+function movePoint(s,m,line=[]){
+ const notes=[],n=E.apply(s,m),t=E.names[Math.abs(n.b[m.to])];
+ if(E.check(s))notes.push('王手を解除します。');
+ if(s.b[m.to])notes.push(E.names[Math.abs(s.b[m.to])]+'を取って持ち駒にします。');
+ if(m.promote)notes.push(t+'に成ります。');
+ if(E.check(n))notes.push(E.legal(n).length?'王手で応手を迫ります。':'王手に対する合法手がなく詰みです。');
+ const squares=gain(s,m);
+ for(const [side,verb] of [[-1,'を狙います。'],[1,'を支えます。'],[0,'に利きます。']]){
+  const a=squares.filter(i=>Math.sign(n.b[i])*s.turn===side&&Math.abs(n.b[i])!==8);
+  if(a.length){notes.push(t+'が新たに'+a.slice(0,3).map(i=>coord(i)+(side?'の'+E.names[Math.abs(n.b[i])]:'')).join('・')+verb);break}
+ }
+ if(!notes.length){
+  const reach=n.b.map((_,i)=>i).filter(i=>E.attacks(n.b,m.to,i));
+  if(reach.length)notes.push(coord(m.to)+'の'+t+'は'+reach.slice(0,4).map(coord).join('・')+'に利きます。')
+ }
+ if(line.length>1&&line[0]===m)notes.push('読み筋の例　相手が'+notation(n,line[1])+(line[2]?'なら、次は'+notation(E.apply(n,line[1]),line[2]):'')+'。');
+ return notes.join(' ')
+}
+function comparePlay(s,r){
+ const line=verifiedLine(s,r),best=line[0];
+ if(!best)return '';
+ const idx=review??game.moves.length,actual=game.moves[idx];
+ let text='候補の狙い　'+movePoint(s,best,line);
+ if(!actual||E.key(s)!==E.key(game.states[idx]))return text;
+ const after=E.apply(s,actual),alt=E.apply(s,best),v=x=>E.evaluate(x,1)*x.turn*s.turn;
+ text+='　実戦 '+notation(s,actual)+' ／ 候補 '+notation(s,best)+'。手番側の静的評価（先読みなし） '+v(s)+' → 実戦 '+v(after)+' ・候補 '+v(alt)+'。';
+ const reply=game.moves[idx+1];
+ if(reply&&line[1])text+='　相手の応手後（同じ基準） 実戦 '+notation(after,reply)+'で '+v(game.states[idx+2])+' ／ 候補の読み筋では '+notation(alt,line[1])+'で '+v(E.apply(alt,line[1]))+'。';
+ if(reply&&after.b[reply.to])text+='実戦では直後に'+notation(after,reply)+'で'+E.names[Math.abs(after.b[reply.to])]+'を取られました。';
+ if(reply&&E.check(game.states[idx+2]))text+='実戦では次に王手を受けました。';
+ return text
 }
 function askEngine(state,options,pv,callback){
  if(options.study||!pv||!strongAvailable()||!state.b.includes(8)||!state.b.includes(-8)){askInternal(state,options,pv,r=>callback({...r,engine:'internal'}));return}

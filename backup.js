@@ -1,14 +1,15 @@
 // Loaded only when the player opens the backup panel. No account or server.
-const prefix='nihon-shogi-', limit=2*1024*1024;
-const structured=['game','archive','stats','learning','ladder','promotion','fx','scroll-v1','extra','workbook'];
-const keys=[...structured,'mine','other','best-rank','sound','confirm','piece-style','theme'];
+const prefix='nihon-shogi-', limit=16*1024*1024;
+const structured=['game','archive','stats','learning','ladder','promotion','fx','scroll-v1','extra','workbook','options'];
+const keys=[...structured,'mine','other','best-rank','sound','confirm','piece-style','theme','upright','autoplay-speed'];
+const storageKey=k=>k==='options'?'hiyori-options-v1':prefix+k;
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 function requireValid(ok){if(!ok)throw Error('invalid backup')}
 function read(){
  const data={};
  for(const key of keys){
-  const raw=localStorage.getItem(prefix+key);
+  const raw=localStorage.getItem(storageKey(key));
   if(raw!==null)data[key]=structured.includes(key)?JSON.parse(raw):raw;
  }
  return data;
@@ -54,7 +55,7 @@ async function unpack(file){
  requireValid(body?.format==='nihon-shogi'&&body.version===1&&integer(body.saved)&&body.saved<8640000000000000);
  const d=body.data;
  requireValid(object(d)&&Object.keys(d).every(k=>keys.includes(k)));
- requireValid(Array.isArray(d.archive)&&d.archive.length<=20);
+ requireValid(Array.isArray(d.archive));
  if('promotion' in d){
   const s=d.promotion;
   const ok27=integer(s?.best)&&s.best<=27&&Array.isArray(s.games)&&s.games.length===27&&s.games.every((a,i)=>Array.isArray(a)&&a.length<=(i<5?3:i<15?5:i<20?7:i<23?9:11)&&a.every(x=>[0,.5,1].includes(x)));
@@ -65,6 +66,7 @@ async function unpack(file){
  requireValid(object(d.stats)&&Object.entries(d.stats).every(([k,v])=>/^\d{1,2}$/.test(k)&&object(v)&&[v.win,v.lose,v.draw].every(integer)));
  requireValid(object(d.learning)&&Object.values(d.learning).every(v=>v===true));
  if(d.extra!==undefined)requireValid(object(d.extra)&&JSON.stringify(d.extra).length<300000);
+ if('options' in d)requireValid(object(d.options)&&!Object.hasOwn(d.options,'__proto__')&&['favorites','sets','days'].every(k=>!(k in d.options)||Array.isArray(d.options[k])));
  if('workbook' in d){
   const w=d.workbook;
   requireValid(object(w)&&object(w.rivals)&&Array.isArray(w.titles)&&w.titles.every(t=>typeof t==='string'));
@@ -104,7 +106,7 @@ async function unpack(file){
  return body;
 }
 function replace(data){
- const updates=keys.filter(k=>k!=="workbook"||k in data).map(k=>[prefix+k,localStorage.getItem(prefix+k),
+ const updates=keys.filter(k=>k in data).map(k=>[storageKey(k),localStorage.getItem(storageKey(k)),
   k in data?(structured.includes(k)?JSON.stringify(data[k]):data[k]):null]);
  // Free space first. On failure restore exactly the previous strings.
  const length=v=>v?.length||0;
@@ -125,11 +127,11 @@ function count(d){
  return d.archive.length+Number(!!d.game.moves.length&&!d.archive.some(g=>g.started===d.game.started));
 }
 function describe(d){
- return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア';
+ return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア'+(d.stats?'　戦績 '+Object.keys(d.stats).length+'区分・図鑑 '+Object.keys(d['scroll-v1']||{}).length+'件・称号 '+(d.workbook?.titles.length||0)+'件・教材 '+['lines','mates','positions'].reduce((a,k)=>a+(d.workbook?.[k].length||0),0)+'件・アイコン '+['mine','other'].filter(k=>k in d).length+'件・設定 '+['options','theme','sound','fx','piece-style','upright','autoplay-speed','confirm'].filter(k=>k in d).length+'項目':'');
 }
 export function openBackup(){
  modal('バックアップ・復元',`
- <p class="muted">ログイン不要。進行中の対局と最近20局、戦績・棋力、学習記録、自分の教材、図鑑、アイコン、基本設定を1ファイルにまとめます。</p>
+ <p class="muted">ログイン不要。進行中の対局と保存済みの全棋譜、戦績・棋力、学習記録、自分の教材、図鑑、アイコン、基本設定を1ファイルにまとめます。</p>
  <div class="rankCard"><small>この端末</small><b id="backupInfo"></b></div>
  <button class="primary full" id="backupSave">端末に保存</button>
  <p class="muted">画像・音声は含みません。機種変更に備えてファイルを別の端末にも保管してください。</p>
@@ -138,7 +140,7 @@ export function openBackup(){
  <input type="file" hidden id="backupFile">
  <p id="backupMessage" class="fulltext" role="status"></p>
  <div id="backupConfirm" hidden>
- <p class="muted">現在の対局・戦績・設定などをすべて置き換えます。残したい場合は、先に「端末に保存」を押してください。</p>
+ <p class="muted">復元前の状態を端末内に自動保存し、対象データを置き換えます。残したい場合は、先に「端末に保存」を押してください。</p>
  <button class="primary full" id="backupApply">置き換えて再読み込み</button>
  <button class="outline full" id="backupCancel">キャンセル</button></div>`);
  const status=$('backupMessage'),saveBtn=$('backupSave'),loadBtn=$('backupLoad'),input=$('backupFile');
@@ -188,11 +190,17 @@ export function openBackup(){
    status.textContent=e.message==='gzip'?'圧縮ファイルに対応する新しいブラウザで開いてください。':'復元できません。将棋日和の「まとめてバックアップ」で保存したファイルを選んでください。';
   }finally{lock(false)}
  };
- apply.onclick=()=>{
+ apply.onclick=async()=>{
   if(!incoming||!active())return;
   if(busy){status.textContent='AIの処理が終わってから、もう一度ファイルを選んでください。';confirmBox.hidden=true;return}
-  try{replace(incoming)}
-  catch{status.textContent='復元できませんでした。端末の空き容量とブラウザの保存許可をご確認ください。';confirmBox.hidden=true;return}
+  lock(true);
+  try{
+   const old=snapshot();
+   await accessCopies({file:await pack(old),saved:old.saved});
+   if(!active()||!incoming){lock(false);return}
+   replace(incoming)
+  }
+  catch{lock(false);status.textContent='復元できませんでした。端末の空き容量とブラウザの保存許可をご確認ください。';confirmBox.hidden=true;return}
   lock(true);location.reload();
  };
 }

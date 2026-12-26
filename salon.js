@@ -289,22 +289,23 @@ const Salon=(()=>{
   };
   block(document.querySelector('.roomArt').getBoundingClientRect(),paints[index]);
   block(r,'linear-gradient(#07122166,transparent 26%,transparent 74%,#07122199)');
-  for(const node of room.querySelectorAll('.player,.hand,.boardstatus,.roomfoot,.tools')){
-   const rect=node.getBoundingClientRect();
-   if(rect.width)block(rect,'#08191dcc').style.borderRadius='7px';
-  }
-  const board=block(el('board').getBoundingClientRect(),'#edbe72 url(assets/board-kaya.webp) center/cover');
-  board.style.cssText+=';display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);box-shadow:0 0 0 6px #f5ca89,0 0 0 9px #473216';
-  for(const cell of el('board').querySelectorAll('.cell')){
-   const square=document.createElement('div');
-   square.style.cssText='border:1px solid #593713;display:grid;place-items:center';
-   if(cell.querySelector('.piece')){
-    const piece=document.createElement('div');
-    piece.style.cssText='width:73%;height:84%;background:radial-gradient(#513216 18%,#ffdf99 28%,#bc782c);clip-path:polygon(50% 0,90% 15%,100% 100%,0 100%,10% 15%)';
-    if(board.children.length<36)piece.style.transform='rotate(180deg)';
-    square.append(piece);
+  // Mirror the live pieces and plates without IDs, events or interactive controls.
+  frame.inert=true;
+  function mirror(src){
+   const copy=document.createElement('div'),css=getComputedStyle(src);
+   for(const prop of ['display','position','inset','width','height','boxSizing','gridTemplateColumns','gridTemplateRows','padding','margin','alignItems','justifyContent','gap','flex','flexDirection','background','borderTop','borderLeft','borderRight','borderBottom','scale','borderRadius','boxShadow','clipPath','color','font','lineHeight','writingMode','transform','overflow','textAlign','textShadow','opacity','letterSpacing'])copy.style[prop]=css[prop];
+   if(src.classList.contains('cell'))copy.style.border='1px solid #765329';
+   for(const child of src.childNodes){
+    if(child.nodeType===3)copy.append(child.textContent);
+    else if(child.nodeType===1)copy.append(mirror(child))
    }
-   board.append(square);
+   return copy
+  }
+  for(const node of room.querySelectorAll('.player,.hand,.boardstatus,#board')){
+   const rect=node.getBoundingClientRect();if(!rect.width)continue;
+   const slot=block(rect,'transparent'),copy=mirror(node);
+   Object.assign(copy.style,{position:'relative',inset:'auto',margin:'0',transform:'none'});
+   slot.append(copy)
   }
  }
  function open(tab,selected,selectedTier){
