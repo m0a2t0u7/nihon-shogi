@@ -285,9 +285,11 @@ function clickCell(i){
  ]))return;
  modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div><button class="outline full" id="promoteCancel">選び直す（やめる）</button>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))};$('promoteCancel').onclick=()=>{$('modal').close();selected=null;render()}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
 // Presentation is independent of the saved position and engine timing.
-const fx = {wood:true,brook:0,speaker:'male',voice:true,voiceVolume:65,cutin:true,enabled:true, level:1, volume:55};
+const fx = {music:0,musicVolume:35,wood:true,brook:0,speaker:'male',voice:true,voiceVolume:65,cutin:true,enabled:true, level:1, volume:55};
 try {
   const saved = JSON.parse(localStorage.getItem('nihon-shogi-fx') || '{}');
+  if([0,1,2,3].includes(saved.music))fx.music=saved.music;
+  if(Number.isInteger(saved.musicVolume))fx.musicVolume=Math.min(100,Math.max(0,saved.musicVolume));
   if(typeof saved.wood==='boolean')fx.wood=saved.wood;
   if(Number.isInteger(saved.brook))fx.brook=Math.min(100,Math.max(0,saved.brook));
   if(saved.speaker==='female')fx.speaker='female';
@@ -345,7 +347,42 @@ function playWood(ctx,bus,kind,preview){
   }
   if(woodBuffer)hit();else prepareWood(ctx).then(hit);
 }
+let music=null, musicLoading=0, musicError=0;
+function stopMusic(){
+  if(!music)return;
+  const now=music.source.context.currentTime;
+  music.gain.gain.setTargetAtTime(0,now,.035);
+  music.source.stop(now+.2);
+  music=null;
+}
+function syncMusic(){
+  const id=fx.music;
+  const active=id && sound && fx.musicVolume && !document.hidden && $('lobby')?.hidden && !game.result;
+  if(music && (!active || music.id!==id))stopMusic();
+  const msg=$('musicNote');
+  if(msg)msg.textContent=!id?'':!sound?'再生には「対局音の一括切替」をオンにしてください。':!fx.musicVolume?'BGM音量が0%です。':musicError===id?'読み込めませんでした。もう一度選んでください。':active&&!music?'読み込み中…':'';
+  if(!active||musicError===id)return;
+  const ctx=unlockAudio();
+  if(!ctx)return;
+  if(music){
+    music.gain.gain.setTargetAtTime(fx.musicVolume*.006,ctx.currentTime,.06);
+    return;
+  }
+  if(musicLoading)return;
+  musicLoading=id;
+  decodeLocal(ctx,'music'+id+'.mp3').then(buffer=>{
+    if(id!==fx.music || !sound || !fx.musicVolume || document.hidden || !$('lobby')?.hidden || game.result)return;
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=buffer;
+    source.loop=true;
+    gain.gain.value=0;
+    source.connect(gain).connect(ctx.destination);
+    source.start();
+    music={id,source,gain};
+  }).catch(()=>{musicError=id}).finally(()=>{musicLoading=0;syncMusic()});
+}
 function syncWater(){
+  syncMusic();
   const on=sound && fx.brook && !document.hidden && $('lobby')?.hidden && !game.result;
   if(!on){
     if(waterSource){
@@ -374,7 +411,7 @@ function syncWater(){
   waterGain.gain.setTargetAtTime(fx.brook*.004,ctx.currentTime,.12);
 }
 document.addEventListener('visibilitychange',syncWater);
-window.addEventListener('pagehide',()=>{if(waterSource){waterSource.stop();waterSource=null}});
+window.addEventListener('pagehide',()=>{stopMusic();if(waterSource){waterSource.stop();waterSource=null}});
 window.addEventListener('pageshow',syncWater);
 new MutationObserver(syncWater).observe(document.body,{attributes:true,attributeFilter:['class']});
 function playSound(kind='move',cue='',preview=false) {
@@ -558,6 +595,9 @@ function setupEffects(){
     <label>対局中の和風カットイン<input type="checkbox" id="fxCut"></label>
     <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
     <label>対局音の一括切替<input type="checkbox" id="fxSound"></label>
+    <label>BGM<select id="musicChoice" style="max-width:78%;min-height:44px"><option value="0">オフ</option><option value="1">春の庭（和楽器）</option><option value="2">月明かり（ピアノ）</option><option value="3">午後の喫茶（ジャズ）</option></select></label>
+    <label>BGM音量<input id="musicVolume" type="range" min="0" max="100"><output id="musicValue"></output></label>
+    <small id="musicNote" role="status"></small>
     <label>木の駒音<input id="woodMode" type="checkbox"></label>
     <div class="fxRow" id="woodTests"><button>指す</button><button>取る</button><button>打つ</button></div>
     <label>効果音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
@@ -579,6 +619,9 @@ function setupEffects(){
     $('fxCut').disabled=!fx.enabled;
     if(!fx.enabled||!fx.cutin)document.querySelectorAll('.boardframe .cutin,.boardframe .scrollArt').forEach(el=>el.remove());
     $('fxSound').checked=sound;
+    $('musicChoice').value=fx.music;
+    $('musicVolume').value=fx.musicVolume;
+    $('musicValue').textContent=fx.musicVolume+'%';
     $('woodMode').checked=fx.wood;
     $('brook').value=fx.brook;
     $('brookValue').textContent=fx.brook?fx.brook+'%':'OFF';
@@ -617,6 +660,9 @@ function setupEffects(){
   $('maleVolume').onchange=persist;
   $('maleTest').onclick=()=>{stopDemo();const btn=$('maleTest');btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='再生中…';$('fxNotice').textContent='読み上げを試聴中です…';Voices.say('王手',true,true);$('fxAsk').hidden=sound;setTimeout(()=>{btn.disabled=false;btn.removeAttribute('aria-busy');btn.textContent=sampleLabel();$('fxNotice').textContent=sound?'木の駒音をオフにすると従来の音に戻ります。':'対局音はOFFです。試聴・デモでは音が出ます。'},1600)};
   $('woodMode').onchange=e=>{fx.wood=e.target.checked;persist();playSound()};
+  $('musicChoice').onchange=e=>{fx.music=+e.target.value;musicError=0;persist()};
+  $('musicVolume').oninput=e=>{fx.musicVolume=+e.target.value;sync()};
+  $('musicVolume').onchange=persist;
   $('brook').oninput=e=>{fx.brook=+e.target.value;sync()};
   $('brook').onchange=persist;
   Array.from($('woodTests').children).forEach((button,i)=>{
