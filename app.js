@@ -1185,7 +1185,7 @@ function bindBackup(){
  button.onclick=async()=>{
   button.disabled=true;
   try{
-   const backup=await import('./backup.js?v=2211');
+   const backup=await import('./backup.js?v=2212');
    if(button.isConnected && $('modal').open)backup.openBackup();
   }catch{
    button.textContent='読み込みに失敗しました。再試行';
@@ -1298,7 +1298,7 @@ try{
 
 function autoCopy(force=false){
  if(!force&&document.hidden)return;
- import('./backup.js?v=2211').then(m=>m.autoCopy(force)).catch(()=>{})
+ import('./backup.js?v=2212').then(m=>m.autoCopy(force)).catch(()=>{})
 }
 setInterval(()=>autoCopy(),300000);
 setTimeout(()=>autoCopy(),5000);
@@ -1334,8 +1334,21 @@ function paintPuzzle(){
  info.title='タップで解説を開く';info.textContent=(f.won?'正解！ '+(f.n.turn===-1?'先手':'後手')+' 詰み　':'')+f.text;
  info.onclick=()=>{modal('詰将棋の解説','<p class="fulltext" id="mateDetail"></p><button class="full primary" id="backMate">盤面に戻る</button>');$('mateDetail').textContent=info.textContent+(f.won?'　矢印は王手の方向です。玉の周囲は味方の駒か、攻め方の利きでふさがっています。':'　青は逃げ道、赤は駒取り、紫は合駒です。盤面をタップすると指し直せます。');$('backMate').onclick=()=>$('modal').close()};
  strip.prepend(info);
- const save=document.createElement('button');save.id='saveWeak';save.textContent=lesson.savedWeak?'保存済み':'苦手に保存';
- save.onclick=()=>{Plus.attempt(false);lesson.savedWeak=true;save.textContent='保存済み'};
+ const save=document.createElement('button');save.id='saveWeak';
+ const i=lesson.problemIndex;
+ const update=()=>{
+  const active=Plus.isWeak(i);
+  save.textContent=active?'保存済み・解除':'苦手に保存';
+  save.setAttribute('aria-pressed',String(active));
+  save.disabled=false;
+ };
+ update();
+ save.onclick=()=>{
+  save.disabled=true;
+  save.textContent=Plus.isWeak(i)?'解除中…':'保存中…';
+  Plus.toggleWeak(i);
+  requestAnimationFrame(update);
+ };
  $('lessonHelp').replaceWith(save);
  for(const [i,color] of f.tiles)$('board').querySelector('[data-i="'+i+'"]').classList.add('mate-'+color);
  if(f.checked){

@@ -127,7 +127,7 @@ function count(d){
  return d.archive.length+Number(!!d.game.moves.length&&!d.archive.some(g=>g.started===d.game.started));
 }
 function describe(d){
- return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア'+(d.stats?'　戦績 '+Object.keys(d.stats).length+'区分・図鑑 '+Object.keys(d['scroll-v1']||{}).length+'件・称号 '+(d.workbook?.titles.length||0)+'件・教材 '+['lines','mates','positions'].reduce((a,k)=>a+(d.workbook?.[k].length||0),0)+'件・アイコン '+['mine','other'].filter(k=>k in d).length+'件・設定 '+['options','theme','sound','fx','piece-style','upright','autoplay-speed','confirm'].filter(k=>k in d).length+'項目':'');
+ return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア　苦手に保存 '+(Array.isArray(d.extra?.weakPins)?d.extra.weakPins.length:Array.isArray(d.extra?.retry)?d.extra.retry.length:0)+'問'+(d.stats?'　戦績 '+Object.keys(d.stats).length+'区分・図鑑 '+Object.keys(d['scroll-v1']||{}).length+'件・称号 '+(d.workbook?.titles?.length||0)+'件・教材 '+['lines','mates','positions'].reduce((a,k)=>a+(d.workbook?.[k]?.length||0),0)+'件・アイコン '+['mine','other'].filter(k=>k in d).length+'件・設定 '+['options','theme','sound','fx','piece-style','upright','autoplay-speed','confirm'].filter(k=>k in d).length+'項目':'');
 }
 export function openBackup(){
  modal('バックアップ・復元',`
@@ -147,7 +147,7 @@ export function openBackup(){
  const confirmBox=$('backupConfirm'),apply=$('backupApply'),info=$('backupInfo');
  const active=()=>status.isConnected&&$('modal').open;
  let incoming=null;
- info.textContent=describe({game:pausedGame||game,archive,learning:solvedProblems});
+ info.textContent=describe({game:pausedGame||game,archive,learning:solvedProblems,extra:read().extra});
  const lock=value=>{saveBtn.disabled=loadBtn.disabled=apply.disabled=value};
  saveBtn.onclick=async()=>{
   lock(true);

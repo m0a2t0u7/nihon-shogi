@@ -21,6 +21,14 @@ function fixture(i){
  }
  return ShogiSession.compact({started:new Date(1700000000000+i).toISOString(),moves,mode:'ai',human:1,level:i%12+1});
 }
+// Simulate completion of the safety copy transaction before applying a restore.
+global.indexedDB={open(){
+ const request={result:{close(){},transaction(){
+  const tx={objectStore:()=>({get:()=>({result:[]}),put(){}})};
+  queueMicrotask(()=>tx.oncomplete());return tx
+ }}};
+ queueMicrotask(()=>request.onsuccess());return request
+}};
 const nodes={modal:{open:true}};
 global.$=id=>nodes[id];
 global.modal=(_,html)=>{
@@ -37,6 +45,7 @@ async function run(){
   stats:{1:{win:1,lose:0,draw:0}},ranked:[{level:1,score:1}],solvedProblems:{金で仕留める:true},
   fx:{volume:34,level:2,voiceVolume:65,voice:true,enabled:true,cutin:true}});
  for(const [k,v] of Object.entries({sound:1,confirm:0,theme:'wood','piece-style':'simple',mine:458,other:4,'best-rank':12,'scroll-v1':JSON.stringify({王手:{count:3,first:123,last:234}})}))localStorage.setItem(key(k),v);
+ localStorage.setItem(key('extra'),JSON.stringify({weakPins:[0,1],retry:[1]}));
  openBackup();
  await nodes.backupSave.onclick();
  assert(file.name.endsWith('.json.gz'));
@@ -56,8 +65,8 @@ async function run(){
  await load(new Blob([raw]));assert.equal(nodes.backupConfirm.hidden,false);
  nodes.backupCancel.onclick();assert.deepEqual(storage,old);
  await load(file);assert.equal(nodes.backupConfirm.hidden,false);
- fail=key('archive');nodes.backupApply.onclick();assert(!reload);assert.deepEqual(storage,old);
- await load(file);nodes.backupApply.onclick();assert(reload);
+ fail=key('archive');await nodes.backupApply.onclick();assert(!reload);assert.deepEqual(storage,old);
+ await load(file);await nodes.backupApply.onclick();assert(reload);
  assert.equal(storage.get('unrelated'),'keep');
  assert.deepEqual(JSON.parse(storage.get(key('archive'))),records);
  assert.deepEqual(JSON.parse(storage.get(key('game'))),game);

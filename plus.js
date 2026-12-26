@@ -5,7 +5,7 @@ let data={};
 try{data=JSON.parse(localStorage.getItem(key))||{}}catch{}
 if(!Array.isArray(data.records))data.records=[];
 if(!Array.isArray(data.notes))data.notes=[];
-const store=()=>{try{localStorage.setItem(key,JSON.stringify(data))}catch{toast('保存容量を確認してください')}};
+const store=()=>{try{localStorage.setItem(key,JSON.stringify(data));return true}catch{toast('保存容量を確認してください');return false}};
 const name=()=>String(data.name||'あなた').slice(0,12);
 const points=()=>Object.values(solvedProblems).filter(Boolean).length;
 const target=id=>id<136?id-99:36+(id-135)*3;
@@ -745,7 +745,8 @@ function studyHub(){
  const cats='<div class="studyCats">'+pick('catCastle','囲いを覚える','玉の守り方 26種類')+pick('catAttack','戦法を学ぶ','攻め方 '+(castleDefs.length-26)+'種類')+pick('catAtlas','戦術図鑑','全'+Scroll.rows.length+'項目')+pick('catLesson','ルール・基本','受け・反則・駒の動き')+pick('techQuiz','手筋クイズ',Scroll.rows.length+'問')+pick('catProverb','将棋の格言',proverbsList.length+'件')+pick('readNow','解説を読む','読了 '+tr.books+' / 36')+pick('academy','終盤練習','日替わり・盤面編集')+'</div>';
  modal('稽古','<div id="studyStart"><button class="primary full" id="suggestHy" data-puzzle="'+pickId+'">'+advice+' ›</button><div class="studyJump"><button id="jumpMate">詰将棋</button><button id="jumpStudy">囲い・戦法・基本 ↓</button></div><div class="learnHead" id="secPuzzle">詰将棋 <small>全'+Object.values(practiceIds).flat().length+'問</small></div>'+catalog+
  '<button id="fiveStart">実戦形の5手詰め　50問 <small>'+(nextFive<0?'復習する':nextFive===420?'始める':'続きから')+' ›</small></button>'+
- (tr.retry?'<button id="retryStudy">間違えた問題を解き直す　'+tr.retry+'問 ›</button>':'')+
+ (pinned().length?'<button class="full" id="weakStudy">苦手に保存　'+pinned().length+'問 ›</button>':'')+
+ (tr.retry?'<button id="retryStudy">自動復習・間違えた問題　'+tr.retry+'問 ›</button>':'')+
  '<div id="learnGoals" class="learnHead">目的から選ぶ</div>'+cats+
  '<div id="shapes"><h3 id="secCastle">囲い・戦法の配置例</h3><p>囲いは先手の手だけを示します。坊主美濃は歩交換を含む双方の例で、末尾5手は資料の補足例です。戦法は双方の一例です。定跡や最善手の保証はありません。</p>'+section('囲い　26通り',examples(0,26))+section('攻めの形　'+(castleDefs.length-26)+'通り',examples(26))+'</div></div>');
  $('modalBody').scrollTop=0;
@@ -753,6 +754,7 @@ function studyHub(){
  bind('jumpMate',()=>$('secPuzzle').scrollIntoView({block:'start'}));
  bind('jumpStudy',()=>$('learnGoals').scrollIntoView({block:'start'}));
  bind('fiveStart',()=>{if(home())document.dispatchEvent(new Event('shogi-record-opened'));openPuzzle(nextFive<0?420:nextFive)});
+ bind('weakStudy',weakList);
  bind('retryStudy',()=>drill('retry'));
  bind('readNow',shelf);bind('techQuiz',quizMenu);bind('proverbsBtn',()=>showProverbs());
  bind('catCastle',()=>{const d=$('shapes').querySelectorAll('details')[0];if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -1208,6 +1210,30 @@ function todaySet(){
  return {list,left,streak};
 }
 const mistakes=()=>Array.isArray(data.retry)?data.retry.filter(i=>Number.isInteger(i)&&Object.values(practiceIds).some(ids=>ids.includes(i))):[];
+// Before 2.21.2 retry mixed intentional bookmarks with automatic misses.
+if(!Array.isArray(data.weakPins))data.weakPins=[...new Set(Array.isArray(data.retry)?data.retry:[])];
+const pinned=()=>data.weakPins.filter(i=>Number.isInteger(i)&&Object.values(practiceIds).some(ids=>ids.includes(i)));
+function toggleWeak(i){
+ const before=data.weakPins;
+ data.weakPins=before.includes(i)?before.filter(x=>x!==i):[i,...before];
+ if(!store()){data.weakPins=before;return false}
+ return true
+}
+function weakList(){
+ const ids=pinned();
+ modal('苦手に保存した問題','<p>正解しても残ります。解除しても、間違えた問題は正解するまで自動復習に残ります。</p>'+
+ ids.map(i=>'<div class="weakRow"><button data-open-weak="'+i+'"></button><button data-remove-weak="'+i+'">解除</button></div>').join('')+
+ '<button class="full" id="weakBack">稽古に戻る</button>');
+ for(const b of document.querySelectorAll('[data-open-weak]')){
+  const i=Number(b.dataset.openWeak);
+  b.textContent=(solvedProblems[puzzleDefs[i][0]]?'✓ ':'')+puzzleDefs[i][0];
+  b.onclick=()=>{if(home())document.dispatchEvent(new Event('shogi-record-opened'));openPuzzle(i)}
+  const remove=b.nextElementSibling;
+  remove.setAttribute('aria-label',puzzleDefs[i][0]+'の保存を解除');
+  remove.onclick=()=>{if(toggleWeak(i))pinned().length?weakList():studyHub()}
+ }
+ bind('weakBack',studyHub);
+}
 function attempt(ok){
  const i=lesson?.problemIndex;
  if(!Number.isInteger(i)||!puzzleDefs[i])return;
@@ -1433,5 +1459,5 @@ function showProverbs(cat='すべて'){
  bind('provBack',studyHub);
 }
 
-return {workbook,progressLab,searchGames,topicBar,branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now();queueMicrotask(clockPulse)},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+return {toggleWeak,isWeak:i=>data.weakPins.includes(i),workbook,progressLab,searchGames,topicBar,branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now();queueMicrotask(clockPulse)},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
 })();
