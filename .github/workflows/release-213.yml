@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.18.8
+name: Publish signed NihonShogi v2.18.9
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "560a8260c8a791dac7898108ca5406c20ea7d8acbfd773ece040eba0ae584918  NihonShogi-v2.18.8.apk" | sha256sum -c -
-          gh release create v2.18.8 NihonShogi-v2.18.8.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.8' --notes '対局BGMを3曲追加。選曲・オフ・音量調整に対応。'
+          echo "71e26be2239ad405a8e79fb053e5bd3b289be16c2b19afe8adf72be4e7db4267  NihonShogi-v2.18.9.apk" | sha256sum -c -
+          gh release create v2.18.9 NihonShogi-v2.18.9.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.9' --notes '対局BGMを9曲追加し全12曲に。3つの雰囲気から選べます。'

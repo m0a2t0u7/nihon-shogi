@@ -285,10 +285,15 @@ function clickCell(i){
  ]))return;
  modal('駒を成りますか？',`<p class="fulltext">成ると、${pieceHelp[E.type(s.b[selected.from])+8]}になります。</p><div class="choicegrid promotionchoices"><button class="primary" id="promoteYes">${pieceHTML(s.b[selected.from]+s.turn*8,true)}<strong>成る</strong></button><button class="outline" id="promoteNo">${pieceHTML(s.b[selected.from],true)}<strong>成らない</strong></button></div><button class="outline full" id="promoteCancel">選び直す（やめる）</button>`);$('promoteYes').onclick=()=>{$('modal').close();requestMove(ms.find(m=>m.promote))};$('promoteNo').onclick=()=>{$('modal').close();requestMove(ms.find(m=>!m.promote))};$('promoteCancel').onclick=()=>{$('modal').close();selected=null;render()}}else requestMove(ms[0]);return}}selected=s.b[i]&&E.side(s.b[i])===s.turn&&selected?.from!==i?{from:i}:null;hintLine=null;hintMarks=[];render()}
 // Presentation is independent of the saved position and engine timing.
+const musicGroups=[
+ ['和の調べ',[[1,'春の庭（和楽器）'],[4,'小径（三味線）'],[5,'宵の霧（竹笛）'],[6,'祭り日和（和太鼓）']]],
+ ['静かな時間',[[2,'月明かり（ピアノ）'],[7,'朝露（ギター）'],[8,'星空（オルゴール）'],[9,'深海（アンビエント）']]],
+ ['軽快なリズム',[[3,'午後の喫茶（ジャズ）'],[10,'潮風（ボサノバ）'],[11,'街角（スウィング）'],[12,'勝負の刻（弦楽）']]]
+];
 const fx = {music:0,musicVolume:35,wood:true,brook:0,speaker:'male',voice:true,voiceVolume:65,cutin:true,enabled:true, level:1, volume:55};
 try {
   const saved = JSON.parse(localStorage.getItem('nihon-shogi-fx') || '{}');
-  if([0,1,2,3].includes(saved.music))fx.music=saved.music;
+  if(musicGroups.some(([,tracks])=>tracks.some(([id])=>id===saved.music)))fx.music=saved.music;
   if(Number.isInteger(saved.musicVolume))fx.musicVolume=Math.min(100,Math.max(0,saved.musicVolume));
   if(typeof saved.wood==='boolean')fx.wood=saved.wood;
   if(Number.isInteger(saved.brook))fx.brook=Math.min(100,Math.max(0,saved.brook));
@@ -595,7 +600,7 @@ function setupEffects(){
     <label>対局中の和風カットイン<input type="checkbox" id="fxCut"></label>
     <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
     <label>対局音の一括切替<input type="checkbox" id="fxSound"></label>
-    <label>BGM<select id="musicChoice" style="max-width:78%;min-height:44px"><option value="0">オフ</option><option value="1">春の庭（和楽器）</option><option value="2">月明かり（ピアノ）</option><option value="3">午後の喫茶（ジャズ）</option></select></label>
+    <label>BGM<select id="musicChoice" style="max-width:78%;min-height:44px"><option value="0">オフ</option>${musicGroups.map(([group,tracks])=>`<optgroup label="${group}">${tracks.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label>BGM音量<input id="musicVolume" type="range" min="0" max="100"><output id="musicValue"></output></label>
     <small id="musicNote" role="status"></small>
     <label>木の駒音<input id="woodMode" type="checkbox"></label>
