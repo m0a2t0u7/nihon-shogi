@@ -1,6 +1,6 @@
 // Loaded only when the player opens the backup panel. No account or server.
 const prefix='nihon-shogi-', limit=2*1024*1024;
-const structured=['game','archive','stats','learning','ladder','promotion','fx','scroll-v1','extra'];
+const structured=['game','archive','stats','learning','ladder','promotion','fx','scroll-v1','extra','workbook'];
 const keys=[...structured,'mine','other','best-rank','sound','confirm','piece-style','theme'];
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
@@ -65,6 +65,22 @@ async function unpack(file){
  requireValid(object(d.stats)&&Object.entries(d.stats).every(([k,v])=>/^\d{1,2}$/.test(k)&&object(v)&&[v.win,v.lose,v.draw].every(integer)));
  requireValid(object(d.learning)&&Object.values(d.learning).every(v=>v===true));
  if(d.extra!==undefined)requireValid(object(d.extra)&&JSON.stringify(d.extra).length<300000);
+ if('workbook' in d){
+  const w=d.workbook;
+  requireValid(object(w)&&object(w.rivals)&&Array.isArray(w.titles)&&w.titles.every(t=>typeof t==='string'));
+  for(const group of ['lines','positions','mates']){
+   requireValid(Array.isArray(w[group])&&w[group].length<=40);
+   for(const entry of w[group]){
+    requireValid(typeof entry.name==='string'&&entry.name.length<=80&&entry.base);
+    const moves=group==='positions'?[]:entry.moves;
+    requireValid(Array.isArray(moves)&&moves.length<=120);
+    if(group!=='positions')requireValid(moves.length>0);
+    if(group==='mates')requireValid(moves.length===1);
+    const g=ShogiSession.restore({mode:'ai',human:1,level:1,base:entry.base,moves});
+    entry.base=g.states[0];entry.moves=g.moves
+   }
+  }
+ }
  const book=d['scroll-v1']??{};
  requireValid(object(book)&&Object.values(book).every(v=>object(v)&&[v.first,v.last,v.count].every(integer)));
  requireValid(object(d.fx)&&[d.fx.volume,d.fx.voiceVolume,d.fx.level].every(n=>integer(n)&&n<=100)&&d.fx.level<=2&&[d.fx.enabled,d.fx.cutin,d.fx.voice].every(v=>typeof v==='boolean'));
@@ -88,7 +104,7 @@ async function unpack(file){
  return body;
 }
 function replace(data){
- const updates=keys.map(k=>[prefix+k,localStorage.getItem(prefix+k),
+ const updates=keys.filter(k=>k!=="workbook"||k in data).map(k=>[prefix+k,localStorage.getItem(prefix+k),
   k in data?(structured.includes(k)?JSON.stringify(data[k]):data[k]):null]);
  // Free space first. On failure restore exactly the previous strings.
  const length=v=>v?.length||0;
@@ -113,10 +129,11 @@ function describe(d){
 }
 export function openBackup(){
  modal('バックアップ・復元',`
- <p class="muted">ログイン不要。進行中の対局と最近20局、戦績・棋力、学習記録、図鑑、アイコン、設定を1ファイルにまとめます。</p>
+ <p class="muted">ログイン不要。進行中の対局と最近20局、戦績・棋力、学習記録、自分の教材、図鑑、アイコン、基本設定を1ファイルにまとめます。</p>
  <div class="rankCard"><small>この端末</small><b id="backupInfo"></b></div>
  <button class="primary full" id="backupSave">端末に保存</button>
  <p class="muted">画像・音声は含みません。機種変更に備えてファイルを別の端末にも保管してください。</p>
+ <details id="copiesLab"><summary>端末内の自動バックアップ</summary><p>起動中は変更があれば5分ごと、終局後にも保存。直近3件を残します。アプリ削除やサイトデータ消去で失われます。</p><div id="savedLab">確認中…</div></details>
  <button class="outline full" id="backupLoad">ファイルから復元</button>
  <input type="file" hidden id="backupFile">
  <p id="backupMessage" class="fulltext" role="status"></p>
@@ -147,8 +164,18 @@ export function openBackup(){
  function reset(){incoming=null;confirmBox.hidden=true;status.textContent='';input.value=''}
  $('backupCancel').onclick=reset;
  loadBtn.onclick=()=>{reset();input.click()};
- input.onchange=async()=>{
-  const file=input.files?.[0];if(!file)return;
+ input.onchange=()=>load(input.files?.[0]);
+ accessCopies().then(list=>{
+  if(!active())return;
+  const area=$('savedLab');area.textContent=localStorage.getItem('hy-copy-error')?'前回の保存に失敗しました。':list.length?'':'保存履歴はまだありません。';
+  for(const item of list){
+   const b=document.createElement('button');b.className='outline full';b.textContent=new Date(item.saved).toLocaleString('ja-JP')+' を確認';
+   b.onclick=()=>{if(!loadBtn.disabled)load(item.file)};area.append(b)
+  }
+ }).catch(()=>{if(active())$('savedLab').textContent='自動保存を利用できません。ファイル保存をご利用ください。'});
+ async function load(file){
+  if(!file)return;
+  reset();
   lock(true);status.textContent='棋譜を確認中…';
   try{
    const body=await unpack(file);
@@ -168,4 +195,41 @@ export function openBackup(){
   catch{status.textContent='復元できませんでした。端末の空き容量とブラウザの保存許可をご確認ください。';confirmBox.hidden=true;return}
   lock(true);location.reload();
  };
+}
+
+function accessCopies(write){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('shogi-hiyori-snapshots',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('copies');
+  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('copies',write?'readwrite':'readonly'),store=tx.objectStore('copies');
+   const get=store.get('recent');let list;
+   get.onsuccess=()=>{
+    list=get.result||[];
+    if(write){
+     list=[write,...list].slice(0,3);
+     store.put(list,'recent')
+    }
+   };
+   tx.oncomplete=()=>{db.close();resolve(list)};
+   tx.onabort=()=>{db.close();reject(tx.error)};
+  }
+ })
+}
+let lastData='',pending=false;
+export async function autoCopy(force=false){
+ if(pending)return;
+ pending=true;
+ try{
+  const body=snapshot(),raw=JSON.stringify(body.data);
+  if(raw===lastData&&!force)return;
+  const file=await pack(body);
+  const previous=await accessCopies();
+  if(!force&&previous.length&&Date.now()-previous[0].saved<300000)return;
+  await accessCopies({file,saved:body.saved});
+  lastData=raw;
+  localStorage.removeItem('hy-copy-error')
+ }catch{try{localStorage.setItem('hy-copy-error','1')}catch{}}
+ finally{pending=false}
 }

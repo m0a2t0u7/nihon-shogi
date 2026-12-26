@@ -538,3 +538,37 @@ body[data-grain=pale] #board{background-color:#fff2cf;background-blend-mode:scre
 body:not([data-grain=classic]) .boardframe{box-shadow:inset 0 2px 3px #fff8,0 3px #ad7134,0 6px #603b18,0 10px 15px #0005}
 #hyQuick{min-height:44px;color:#ffdfa0;border:1px solid #d3ae67;border-radius:8px;min-width:48px}
 @media(max-width:760px){.roomfoot #roomLabel{display:none!important}.roomfoot:has(#hyQuick){display:flex;gap:3px;flex-wrap:nowrap;justify-content:space-between}.roomfoot #hyQuick{padding:0 5px}}
+body[data-material=black] #board .piece,body[data-material=ivory] #board .piece{clip-path:polygon(50% 2%,88% 15%,98% 97%,2% 97%,12% 15%);background:linear-gradient(130deg,#526465,#101919 44%,#24302f);color:#ffe6a1;text-shadow:none}
+body[data-material=ivory] #board .piece{background:linear-gradient(115deg,#fffcfa,#fff6da 56%,#c9b7a2);color:#23263c}
+body[data-material=black] #board .piece.promoted{color:#ff9b78}
+body[data-material=ivory] #board .piece.promoted{color:#ac2910}
+body[data-script=gothic] #board .piece{font-family:system-ui,sans-serif}
+body[data-script=brush] #board .piece{font-family:"Yu Kyokasho","Hiragino Mincho ProN",serif;font-style:italic}
+body[data-form=wide] #board .piece{scale:1 .91}
+body[data-form=slim] #board .piece{scale:.82 1}
+#board .cell.dangerLab:after{content:"";position:absolute;top:1px;right:1px;width:23%;height:23%;background:#bd1529;clip-path:polygon(0 0,100% 0,100% 100%);pointer-events:none;z-index:5}
+.seasonLab{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
+.seasonLab i{position:absolute;top:-15px;background:#ffc7de;width:10px;height:14px;border-radius:95% 5% 90% 15%;animation:driftLab linear infinite}
+.seasonLab.autumn i{background:#ff823b;clip-path:polygon(50% 0,65% 37%,98% 17%,80% 62%,100% 75%,56% 85%,50% 100%,41% 83%,0 76%,18% 55%,3% 14%,37% 35%)}
+.seasonLab.winter i,.seasonLab.fire i{width:6px;height:6px;border-radius:50%;background:white}
+.seasonLab.fire i{background:#fffd8e;box-shadow:0 0 10px 3px #eafe62;animation-direction:reverse}
+.inLobby .seasonLab i{animation-play-state:paused}
+@keyframes driftLab{0%{top:-3%;opacity:0}18%{opacity:.86}55%{transform:translateX(20px) rotate(130deg)}100%{top:102%;transform:translateX(-14px) rotate(300deg);opacity:0}}
+#modalBody .savedgame[hidden]{display:none!important}
+#modalBody .savedgame small{display:block;white-space:normal;color:#d2ddce}
+#gameQuery{width:65%;min-width:0}
+#teacherLab summary,#copiesLab summary{padding:13px 0;cursor:pointer;color:#ffe4a7}
+#modalBody .lessonLab button.picked{background:#21654d;color:white;outline:3px solid #fff6a2}
+.labHands button,#promoteLab button{min-height:44px;min-width:52px;margin:3px}
+#labFeedback{color:#ffe39b}
+#modalBody .lessonLab .diagramP button{min-height:0;padding:0}
+#modalBody .lessonLab .diagramP{max-width:min(95%,48dvh);margin:auto}
+#modalBody #myLessons{min-height:48px;margin-bottom:8px}
+#teacherLab button,#modalBody #afterRepeat,#modalBody #saveOpeningLab,#modalBody #savedLab button{display:block;width:100%;margin:8px 0;white-space:normal;min-height:46px}
+#modalBody .lessonLab button.full{margin:4px 0;display:block;width:100%}
+#modalBody .hySet button{overflow-wrap:anywhere;white-space:normal}
+#modalBody #labFeedback{line-height:1.45;margin:7px 0}
+#modalBody #copiesLab{padding:6px 0}
+body[data-material=black] #board .piece[data-dir]:after{color:#fff2bc}
+body[data-material=black] .hand .piece,body[data-material=ivory] .hand .piece{border-radius:2px}
+body.hy-eco .seasonLab,body.plus-reduce .seasonLab{display:none}
