@@ -162,7 +162,7 @@ const Salon=(()=>{
  '蛍の竹林 洛陽の紅葉 雪の湯宿 春の富士 青海の鳥居 星降る湖畔 宵の花街 銀杏の城'.split(' ').forEach((n,i)=>rooms.push(['garden'+i,n,5,'172535','ffe09c']));
  function surface([key,name,g,base,accent],index){
   if(g===5)return 'linear-gradient(#07182422,#07182444),url(assets/'+key+'.webp) center top/cover no-repeat';
-  if(index>=30)return 'linear-gradient(#07182444,#07182466),url("assets/scenes.webp") '+((index-30)%6*20)+'% '+(index<36?'0':'100')+'%/600% 200% no-repeat';
+  if(g===4)return 'linear-gradient(#07182433,#07182455),url(assets/'+key+'.webp) center top/cover no-repeat';
   if(index<4)return 'url("assets/'+key+'.webp") center/cover';
   const a='#'+accent,b='#'+base;
   const tile=(art,size=96)=>url(art,100,100)+' center/'+size+'px '+size+'px';
@@ -239,7 +239,7 @@ const Salon=(()=>{
    window.addEventListener('resize',measure);
    measure();
   }
-  art.classList.toggle('panorama',g===4);
+
   art.style.background=paints[current];
   document.body.style.setProperty('--stage','#'+b);
   document.body.style.setProperty('--trim','#'+a);

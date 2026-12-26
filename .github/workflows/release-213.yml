@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.18.6
+name: Publish signed NihonShogi v2.18.7
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "24e1808c23c3095b8d40e3d833923374dcb3f079e5bc4422f5affced2ca12ff9  NihonShogi-v2.18.6.apk" | sha256sum -c -
-          gh release create v2.18.6 NihonShogi-v2.18.6.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.6' --notes '対局室の背景の揺れを抑え、四季の絶景8室を追加。'
+          echo "e126553031be9d695f06b4f26e772c53b787f5015351e04fc9ce0ee60f7d8eb0  NihonShogi-v2.18.7.apk" | sha256sum -c -
+          gh release create v2.18.7 NihonShogi-v2.18.7.apk --target "$GITHUB_SHA" --title '将棋日和 v2.18.7' --notes '木の駒音と小川のせせらぎを追加。絵巻の旅の背景12枚を刷新。'
