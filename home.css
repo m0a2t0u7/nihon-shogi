@@ -613,3 +613,19 @@ body #boardContext #saveWeak{color:#ffe5a1;min-height:40px;white-space:nowrap}
 .weakRow button,#weakStudy,body #boardContext #saveWeak{min-height:44px}
 .weakRow button:first-child{text-align:left;overflow-wrap:anywhere}
 body #boardContext #saveWeak[aria-pressed=true]{background:#25493d;color:#fff}
+
+#salonBody .galleryJump{display:flex;gap:8px;position:sticky;top:0;z-index:4;background:#15221f;padding:5px 0}
+#salonBody .galleryJump select,#scenePicker,#salonBody .galleryJump button{min-width:0;min-height:44px;font-weight:600;background:#253d34;color:#ffe4ac;border:1px solid #88724f;border-radius:9px;padding:5px 8px}
+#salonBody .galleryJump select{flex:1;font-size:14px}
+#scenePicker{grid-column:1/-1;width:100%;font-size:14px}
+#salonBody [id^=family] button{color:#fff2d9;white-space:normal}
+#salonBody [id^=family] i{box-shadow:0 0 0 1px #d8ad68}
+#salonBody .landscapes button[data-stage] i{aspect-ratio:1.12}
+#artGrid .artPick{scroll-margin-top:clamp(230px,36vh,350px)}
+@media(max-width:360px){
+ #facePreview:not(.roomView):not([hidden]){grid-template-columns:76px minmax(0,1fr) 68px;gap:5px;padding:6px}
+ #facePreview:not(.roomView)>i{width:74px}
+ #facePreview span{white-space:nowrap;font-size:12px}
+ #facePreview span i{width:26px}
+ #modal:has(#artGrid) h2{font-size:16px}
+}

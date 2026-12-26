@@ -1255,9 +1255,9 @@ function drill(mode='today',skip=-1){
 function training(){
  const t=todaySet(),done=3-t.left.length;
  return {done,depth:t.left.length?puzzleDefs[t.left[0]][4]?.length||1:0,streak:t.streak,
- retry:mistakes().length,due:due().length,books:countBook(),theme:(Number.isInteger(data.homeArt)&&data.homeArt>=0&&data.homeArt<33+Scroll.rows.length)?data.homeArt:2};
+ retry:mistakes().length,due:due().length,books:countBook(),theme:(Number.isInteger(data.homeArt)&&data.homeArt>=0&&data.homeArt<33+Scroll.rows.length+Salon.scenes.length)?data.homeArt:2};
 }
-function setArt(n){if((Number.isInteger(n)&&n>=0&&n<33+Scroll.rows.length)){data.homeArt=n;store()}}
+function setArt(n){if((Number.isInteger(n)&&n>=0&&n<33+Scroll.rows.length+Salon.scenes.length)){data.homeArt=n;store()}}
 
 function nextPuzzle(same=false){
  if(same)delete lesson.drill;

@@ -106,7 +106,7 @@ const Salon=(()=>{
  }
  let peak=0;
  const needFor=id=>id<52?0:id<64?id-51:collection[id-64]?.need??Infinity;
- const unlocked=(id,book)=>Number.isInteger(id)&&id>=0&&id<cast.length&&(id>=304?emakiStatus(Scroll.rows[id-304],book).ready:id>=280?played()>=milestones[id-280]:(needFor(id)<=peak||window.Plus?.reward(id)));
+ const unlocked=(id,book)=>Number.isInteger(id)&&id>=0&&id<cast.length&&(id>=newFaceBase?true:id>=304?emakiStatus(Scroll.rows[id-304],book).ready:id>=280?played()>=milestones[id-280]:(needFor(id)<=peak||window.Plus?.reward(id)));
  const earned=()=>collection.filter((item,i)=>unlocked(i+64)).length;
 
  function unlock(notify=false){
@@ -121,7 +121,12 @@ const Salon=(()=>{
   if(notify&&peak>old)toast(rankName(peak)+'到達！「'+titles[rewards[peak-1]]+'」と新作'+(earned()-was)+'種を獲得');
  }
  function face(node,id){
-  if(id>=304){
+  if(id>=newFaceBase){
+   const n=id-newFaceBase;
+   node.style.backgroundImage='url("assets/biyori/portraits'+Math.floor(n/25)+'.webp")';
+   node.style.backgroundSize='500% 500%';
+   node.style.backgroundPosition=(n%5*25)+'% '+(Math.floor(n%25/5)*25)+'%';
+  }else if(id>=304){
    // The original frames are 3:2. Crop a centered square inside each tile.
    const n=id-304,x=n%4,y=Math.floor(n%16/4);
    node.style.backgroundImage='url("assets/emaki'+Math.floor(n/16)+'.webp")';
@@ -144,6 +149,10 @@ const Salon=(()=>{
  const extras='紅狼 白音 蒼影 玄翁 宵月 虎吉 獅王 雪嶺 銀花 黒羽 天龍 花霞 月弓 茶々 青嵐 夜叉 朱雀 白鹿 若葉 雛丸 海牙 翠丸 金華 棋聖'.split(' ');
  extras.forEach(n=>cast.push([n]));
  Scroll.rows.forEach(item=>cast.push([item.name]));
+ const newFaceBase=cast.length;
+ const families=['武将どうぶつ','町の仲間','戦国の人々','あやかし'];
+ const newcomers='白虎 紅狐 熊大将 桜兎 福狸 青蛙 月梟 銀狼 陽柴 黒猫 蒼龍 獅子 小熊猫 雛将 鼠丸 猪武者 川獺 角鹿 猿将 金鷹 雪豹 竹熊 玄亀 栗鼠 丹頂 寿司猫 花すずめ 茶うさぎ 陶たぬき 墨ぱんだ 海鳥 雨がえる 飛脚柴 針ねずみ 団子丸 麦ねこ 木こあら 米丸 博士 雪あざらし 太鼓猿 雨あひる 花ひつじ 畑ぶた 色いんこ 柚子湯 蜜くま 藍丸 紫白 金耳 烈火 花姫 松風 蒼兜 紫影 一休 紅蓮 白妙 雅人 鬼将 菖蒲 疾風 金翁 小春 波丸 旭将 牡丹 黒影 扇丸 紅緒 岩道 白菊 勝丸 咲良 月剣 花狐 天狗 藤姫 赤鬼 白龍 河童 雪女 日女 海神 月読 猫又 ろくろ首 石地蔵 一つ目 彼岸姫 赤童 夢獏 朱の鳥 麒麟 狐面 化け狸 神狐 龍王 花天女 雷童'.split(' ');
+ newcomers.forEach(name=>cast.push([name]));
  const starters=new Set('穴熊 金矢倉 美濃囲い 銀冠 木村美濃 坊主美濃 冒険王 棒銀 早繰り銀 腰掛け銀 嬉野流 鬼殺し 銀の受け 金の受け 王手 詰み'.split(' '));
  function emakiStatus(item,book=Scroll.history()){
   const target=[1,6,16,31][item.r]+item.id%[5,10,15,20][item.r];
@@ -160,7 +169,14 @@ const Salon=(()=>{
  const played=()=>Object.values(stats).reduce((n,r)=>n+r.win+r.lose+r.draw,0);
  '花の渓谷 竹林の光 秋の社 雪の城 月下の塔 黄金の宮 潮の鳥居 青の洞窟 星雲の富士 提灯小路 碧の滝 夕映えの船'.split(' ').forEach((n,i)=>rooms.push(['view'+i,n,4,'192838','f5ce86']));
  '蛍の竹林 洛陽の紅葉 雪の湯宿 春の富士 青海の鳥居 星降る湖畔 宵の花街 銀杏の城'.split(' ').forEach((n,i)=>rooms.push(['garden'+i,n,5,'172535','ffe09c']));
+ const scenes='春の湖 清流 紅の橋 雪の里 高嶺の花 竹と塔 錦秋 桜田 若葉の滝 逆さ富士 花の渓 鳥居の湖 秋の舞台 冬の川 夏山 鏡もみじ 雪の谷 藤の橋 青の淵 薄野 静寂 山里 桜島の松 紅葉の滝 夕雪 月と紅葉 山の参道 柳の宿 桜城 金閣 温泉街 京夕暮 茜鳥居 宵祭 枯山水 雪の門 丸窓 霧の楼 藤と橋 夜の門 桜の水辺 竹灯籠 花の塔 苔の階 茶屋 藤小路 松と城 雪灯り 朱の楼門 竹の窓 桜と月 土星の山 雲龍 大波 紅月の帆 海亀 流星群 木星 桜雲 大蛸 星の鳥居 日輪鶴 海月 極光 月の船 海の翼 天空庭 緋の雲 魚群 火の鳥 月の磯 銀河 星鯨 湖の宿 異世界 月桜 鳳の舞 折り鶴 藤扇 金の流れ 波しぶき 雲海 牡丹川 老松 蝶の舞 雪華 紅牡丹 月の菖蒲 蜻蛉 菊花 寒椿 金銀杏 紅葉川 亀甲 飾り紐 笹の葉 錦鯉 梅花 雀の庭 紫陽花'.split(' ');
+ const sceneGroups=['山野の四季','古都の風景','星と水の世界','和の意匠'];
+ const scenePaint=n=>'url("assets/biyori/scene'+n+'.webp") center/cover no-repeat';
+ const roomBase=rooms.length;
+ groups.push(...sceneGroups);
+ scenes.forEach((name,n)=>rooms.push(['scenery'+n,name,6+Math.floor(n/25),'172535','ffdc98']));
  function surface([key,name,g,base,accent],index){
+  if(index>=roomBase)return 'linear-gradient(#07182422,#07182444),'+scenePaint(index-roomBase);
   if(g===5)return 'linear-gradient(#07182422,#07182444),url(assets/'+key+'.webp) center top/cover no-repeat';
   if(g===4)return 'linear-gradient(#07182433,#07182455),url(assets/'+key+'.webp) center top/cover no-repeat';
   if(index<4)return 'url("assets/'+key+'.webp") center/cover';
@@ -316,6 +332,18 @@ const Salon=(()=>{
   const sid=tab==='other'?other:mine, preview=el('facePreview');
   preview.hidden=tab==='rivals';preview.classList.toggle('roomView',tab==='rooms');
   preview.innerHTML='';
+  function jump(title,sections,selected){
+   const nav=document.createElement('div');
+   nav.className='galleryJump';
+   nav.innerHTML='<select aria-label="'+title+'"><option value="">'+title+'</option>'+sections.map(([name,selector])=>'<option value="'+selector+'">'+name+'</option>').join('')+'</select><button>使用中へ</button>';
+   const go=selector=>{
+    const target=body.querySelector(selector);
+    if(target)body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-nav.offsetHeight-5;
+   };
+   nav.firstChild.onchange=e=>{if(e.target.value)go(e.target.value);e.target.selectedIndex=0};
+   nav.lastChild.onclick=()=>go(selected);
+   body.prepend(nav);
+  }
   if(tab==='rooms'){
    let pending=current;
    preview.innerHTML='<div id="roomSample" aria-hidden="true"><div></div></div><div><small>対局中の見本</small><strong id="roomName" aria-live="polite"></strong><button class="primary" id="useRoom">この背景にする</button></div>';
@@ -326,11 +354,12 @@ const Salon=(()=>{
     showRoomSample(i);
    };
    el('useRoom').onclick=()=>{apply(rooms[pending][0]);d.close()};
-   body.innerHTML=[5,0,1,2,3,4].map(i=>`<h3>${groups[i]}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
+   body.innerHTML=[6,7,8,9,5,0,1,2,3,4].map(i=>`<h3 id="scenes${i}">${groups[i]}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
    body.querySelectorAll('[data-stage]').forEach(b=>{
     const i=+b.dataset.stage;b.firstChild.style.background=paints[i];
     b.onclick=()=>inspectRoom(i)
    });
+   jump('背景を探す',[6,7,8,9,5,0,1,2,3,4].map(k=>[groups[k],'#scenes'+k]),'[data-stage="'+current+'"]');
    inspectRoom(current);
   }else if(tab==='rivals'){
    body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');
@@ -343,16 +372,16 @@ const Salon=(()=>{
    const heroOpen=Array.from({length:24},(_,j)=>unlocked(280+j,book)).filter(Boolean).length;
    const classicOpen=Array.from({length:64},(_,j)=>unlocked(j,book)).filter(Boolean).length;
    const newOpen=earned();
-   const allOpen=emakiOpen+heroOpen+newOpen+classicOpen;
-   const allTotal=cards.length+24+count+64;
-   const totalBar='<div class="iconTotal"><strong>アイコン総数：解放済み '+allOpen+' / '+allTotal+'個</strong><small>絵巻 '+emakiOpen+'/'+cards.length+' ＋ 仲間 '+heroOpen+'/24 ＋ 新作 '+newOpen+'/'+count+' ＋ 従来 '+classicOpen+'/64</small></div>';
+   const allOpen=newcomers.length+emakiOpen+heroOpen+newOpen+classicOpen;
+   const allTotal=cast.length;
+   const totalBar='<div class="iconTotal"><strong>アイコン総数：解放済み '+allOpen+' / '+allTotal+'個</strong><small>新着 100/100 ＋ 絵巻 '+emakiOpen+'/'+cards.length+' ＋ 仲間 '+heroOpen+'/24 ＋ 新作 '+newOpen+'/'+count+' ＋ 従来 '+classicOpen+'/64</small></div>';
    const artwork='<h3>カットイン絵巻　解放済み '+emakiOpen+' / '+cards.length+'</h3><p>演出図鑑で獲得するか、AI対局の記録が指定の局数に達すると選べます。現在 '+played()+'局</p><div class="faces emaki">'+cards.map(({item,label})=>'<button data-face="'+(304+item.id)+'" aria-pressed="'+(sid===304+item.id)+'"><i></i>'+item.name+'<small>'+label+'</small></button>').join('')+'</div>';
-   body.innerHTML=totalBar+'<nav class="faceJump"><button id="goEmaki">絵巻 ↓</button><button id="goHero">仲間 ↓</button><button id="goRank">昇級・学び ↓</button></nav>'+artwork+'<h3 id="heroGroup">旅の仲間　解放済み '+heroOpen+' / 24（AI戦績 '+played()+'局）</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作（昇級・学び） 解放済み '+newOpen+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
+   const fresh=families.map((title,k)=>'<section id="family'+k+'">'+section(title+'　25種',newFaceBase+25*k,newFaceBase+25*(k+1))+'</section>').join('');
+   body.innerHTML=totalBar+fresh+'<div id="oldEmaki">'+artwork+'</div>'+'<h3 id="heroGroup">旅の仲間　解放済み '+heroOpen+' / 24（AI戦績 '+played()+'局）</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作（昇級・学び） 解放済み '+newOpen+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
     tiers.map((t,k)=>'<h3>'+t+'</h3><div class="faces rewards">'+collection.map(({tier,label},n)=>tier!==k?'':'<button data-face="'+(64+n)+'" aria-pressed="'+(sid===64+n)+'"><i></i><b>'+label.slice(-3)+'</b></button>').join('')+'</div>').join('')+
     section('従来の肖像　解放済み '+classicOpen+' / 64',0,64);
-   for(const [id,selector] of [['goEmaki','h3'],['goHero','#heroGroup'],['goRank','.prize']]){
-    el(id).onclick=()=>body.querySelector(selector).scrollIntoView({block:'start'});
-   }
+   body.lastElementChild.id='originalFaces';
+   jump('アイコンを探す',[...families.map((t,k)=>[t,'#family'+k]),['カットイン絵巻','#oldEmaki'],['旅の仲間','#heroGroup'],['昇級・学び','.prize'],['従来の肖像','#originalFaces']],'[data-face="'+sid+'"]');
    let pending=sid;
    function inspect(i){
     body.querySelector('[data-face="'+pending+'"]')?.setAttribute('aria-pressed','false');
@@ -398,7 +427,7 @@ const Salon=(()=>{
  function init(){
   unlock();
   mine=read('nihon-shogi-mine',12);other=read('nihon-shogi-other',0);
-  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn closeLabel" aria-label="閉じる">× 閉じる</button></div><nav id="salonTabs"></nav><div id="facePreview" hidden></div><div id="salonBody"></div></dialog>`);
+  document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>背景とアイコン</h2><button class="iconbtn closeLabel" aria-label="閉じる">× 閉じる</button></div><nav id="salonTabs"></nav><div id="facePreview" hidden></div><div id="salonBody"></div></dialog>`);
   new ResizeObserver(()=>{if(el('salon').open&&el('roomSample'))showRoomSample(+el('salonBody').querySelector('[data-stage][aria-pressed=true]').dataset.stage)}).observe(el('facePreview'));
   el('salon').querySelector('.iconbtn').onclick=()=>el('salon').close();
   document.querySelector('.themes').innerHTML='<button id="stagePreview"><b>対局室を選ぶ</b><span id="stageSummary"></span></button>';
@@ -412,5 +441,5 @@ const Salon=(()=>{
   face(card.firstChild,rivalId(level));
   card.lastChild.innerHTML='<b>'+cast[rivalId(level)][0]+'</b><br>「'+motto(level)+'」';
  }
- return {emakiStatus,chooseEmaki,played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalNameFor:id=>cast[rivalId(id)][0],rivalName:i=>cast[i][0]}
+ return {scenes,sceneGroups,scenePaint,emakiStatus,chooseEmaki,played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalNameFor:id=>cast[rivalId(id)][0],rivalName:i=>cast[i][0]}
 })();

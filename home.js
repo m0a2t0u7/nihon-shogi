@@ -43,6 +43,8 @@
  const artNames=['月下の一手','紅葉の間','富士の夜明け',
  ...'春の対局 竹林の静寂 紅葉の京都 雪の城 月夜の棋士 黄金の龍 金屏風と双鶴 星空の対局 瀬戸内の夏 雨の京都 夏祭り 藤の庭園 荒波と王将 名人の書斎 蛍の夕べ 鳳凰 王将の風格 紺碧の王金銀 と金 盤上の攻防 蒔絵の駒箱 宿命の対決 黄金の王将 トイ将棋 飛車の一閃 和紙と桜 ドット王将 ジュエル 和風ポップ にゃんこ棋士'.split(' '),
  ...Scroll.rows.map(r=>r.name)];
+ const sceneStart=artNames.length;
+ artNames.push(...Salon.scenes);
  function decorate(node,i,showTitle=true){
   if(i<3)node.classList.add('classic');
   if(i>=3)node.classList.add('illustrated');
@@ -51,6 +53,8 @@
    node.style.backgroundImage='url(assets/views'+Math.floor(t/5)+'.webp)';
    node.style.backgroundPosition='center '+(t%5*25)+'%';
    node.style.backgroundSize='100% 500%';
+  }else if(i>=sceneStart){
+   node.style.background=Salon.scenePaint(i-sceneStart);
   }else if(i>=33){
    const art=Scroll.banner(Scroll.rows[i-33]).firstChild;
    node.append(art);
@@ -81,7 +85,20 @@
   };
   $('useArt').onclick=()=>{Plus.setArt(pending);$('modal').close();draw(true,true)};
 
-  artNames.forEach((name,i)=>{
+  const picker=document.createElement('select');
+  picker.id='scenePicker';picker.setAttribute('aria-label','本陣の背景を探す');
+  picker.add(new Option('背景を探す',''));
+  Salon.sceneGroups.forEach((name,k)=>picker.add(new Option(name,sceneStart+25*k)));
+  picker.add(new Option('従来の風景',0));
+  picker.add(new Option('カットイン絵巻',33));
+  picker.add(new Option('使用中へ',current));
+  picker.onchange=()=>{
+   if(picker.value!=='')$('artPick'+picker.value).scrollIntoView({block:'start'});
+   picker.selectedIndex=0;
+  };
+  $('artSample').append(picker);
+  artNames.map((_,k)=>(k+sceneStart)%artNames.length).forEach(i=>{
+   const name=artNames[i];
    const b=document.createElement('button');
    b.id='artPick'+i;b.className='artPick';
    b.setAttribute('aria-pressed',String(i===current));

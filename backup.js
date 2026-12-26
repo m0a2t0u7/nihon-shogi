@@ -89,7 +89,7 @@ async function unpack(file){
  for(const k of keys.filter(k=>!structured.includes(k)&&k in d)){
   const v=d[k];
   requireValid(typeof v==='string'&&/^[a-zA-Z0-9_-]{1,48}$/.test(v));
-  if(k==='mine'||k==='other'||k==='best-rank')requireValid(integer(+v)&&+v<=(k==='best-rank'?12:458));
+  if(k==='mine'||k==='other'||k==='best-rank')requireValid(integer(+v)&&+v<=(k==='best-rank'?12:558));
   if(k==='sound'||k==='confirm')requireValid(v==='1'||v==='0');
   if(k==='piece-style')requireValid(['simple','full'].includes(v));
  }
