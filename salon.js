@@ -273,20 +273,64 @@ const Salon=(()=>{
    }
   })
  }
+ function showRoomSample(index){
+  const box=el('roomSample');
+  if(!box)return;
+  const room=document.querySelector('.room'),r=room.getBoundingClientRect();
+  if(!r.width||!r.height)return;
+  const scale=Math.min(box.clientWidth/r.width,box.clientHeight/r.height);
+  const frame=box.firstChild;
+  frame.style.cssText='width:'+r.width+'px;height:'+r.height+'px;transform:translate(-50%,-50%) scale('+scale+')';
+  frame.replaceChildren();
+  const block=(rect,bg)=>{
+   const node=document.createElement('div');
+   Object.assign(node.style,{position:'absolute',left:rect.x-r.x+'px',top:rect.y-r.y+'px',width:rect.width+'px',height:rect.height+'px',background:bg});
+   frame.append(node);return node;
+  };
+  block(document.querySelector('.roomArt').getBoundingClientRect(),paints[index]);
+  block(r,'linear-gradient(#07122166,transparent 26%,transparent 74%,#07122199)');
+  for(const node of room.querySelectorAll('.player,.hand,.boardstatus,.roomfoot,.tools')){
+   const rect=node.getBoundingClientRect();
+   if(rect.width)block(rect,'#08191dcc').style.borderRadius='7px';
+  }
+  const board=block(el('board').getBoundingClientRect(),'#edbe72 url(assets/board-kaya.webp) center/cover');
+  board.style.cssText+=';display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);box-shadow:0 0 0 6px #f5ca89,0 0 0 9px #473216';
+  for(const cell of el('board').querySelectorAll('.cell')){
+   const square=document.createElement('div');
+   square.style.cssText='border:1px solid #593713;display:grid;place-items:center';
+   if(cell.querySelector('.piece')){
+    const piece=document.createElement('div');
+    piece.style.cssText='width:73%;height:84%;background:radial-gradient(#513216 18%,#ffdf99 28%,#bc782c);clip-path:polygon(50% 0,90% 15%,100% 100%,0 100%,10% 15%)';
+    if(board.children.length<36)piece.style.transform='rotate(180deg)';
+    square.append(piece);
+   }
+   board.append(square);
+  }
+ }
  function open(tab,selected,selectedTier){
   const d=el('salon'),body=el('salonBody');
   const tabs=[['rooms','対局室'],['mine','自分'],...(game.mode==='human'?[['other','後手']]:[]),['rivals','対戦相手']];
   el('salonTabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('');
   el('salonTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>open(b.dataset.tab));
   const sid=tab==='other'?other:mine, preview=el('facePreview');
-  preview.hidden=tab==='rooms'||tab==='rivals';
+  preview.hidden=tab==='rivals';preview.classList.toggle('roomView',tab==='rooms');
   preview.innerHTML='';
   if(tab==='rooms'){
+   let pending=current;
+   preview.innerHTML='<div id="roomSample" aria-hidden="true"><div></div></div><div><small>対局中の見本</small><strong id="roomName" aria-live="polite"></strong><button class="primary" id="useRoom">この背景にする</button></div>';
+   const inspectRoom=i=>{
+    pending=i;
+    el('roomName').textContent=rooms[i][1];
+    body.querySelectorAll('[data-stage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.stage===i)));
+    showRoomSample(i);
+   };
+   el('useRoom').onclick=()=>{apply(rooms[pending][0]);d.close()};
    body.innerHTML=[5,0,1,2,3,4].map(i=>`<h3>${groups[i]}</h3><div class="landscapes">${rooms.map(([id,n,group],j)=>group===i?`<button data-stage="${j}" aria-pressed="${current===j}" aria-label="対局室の背景：${n}" title="対局室：${n}"><i></i>${n}</button>`:'').join('')}</div>`).join('');
    body.querySelectorAll('[data-stage]').forEach(b=>{
     const i=+b.dataset.stage;b.firstChild.style.background=paints[i];
-    b.onclick=()=>{apply(rooms[i][0]);d.close()}
+    b.onclick=()=>inspectRoom(i)
    });
+   inspectRoom(current);
   }else if(tab==='rivals'){
    body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');
    body.querySelectorAll('article').forEach((b,i)=>face(b.firstChild,rivalId(E.orderIds[i])));
@@ -346,6 +390,7 @@ const Salon=(()=>{
    });
   }
   if(!d.open)d.showModal();
+  if(tab==='rooms')showRoomSample(current);
   body.scrollTop=0;
   if(tab==='rivals')body.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
  }
@@ -353,6 +398,7 @@ const Salon=(()=>{
   unlock();
   mine=read('nihon-shogi-mine',12);other=read('nihon-shogi-other',0);
   document.body.insertAdjacentHTML('beforeend',`<dialog id="salon" aria-label="対局室とキャラクター"><div class="modalhead"><h2>対局室とキャラクター</h2><button class="iconbtn closeLabel" aria-label="閉じる">× 閉じる</button></div><nav id="salonTabs"></nav><div id="facePreview" hidden></div><div id="salonBody"></div></dialog>`);
+  new ResizeObserver(()=>{if(el('salon').open&&el('roomSample'))showRoomSample(+el('salonBody').querySelector('[data-stage][aria-pressed=true]').dataset.stage)}).observe(el('facePreview'));
   el('salon').querySelector('.iconbtn').onclick=()=>el('salon').close();
   document.querySelector('.themes').innerHTML='<button id="stagePreview"><b>対局室を選ぶ</b><span id="stageSummary"></span></button>';
   el('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="stageButton">対局室</button>');

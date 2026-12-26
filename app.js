@@ -580,7 +580,7 @@ function setupEffects(){
   `;
   document.head.append(style);
   document.body.insertAdjacentHTML('beforeend','<div hidden role="status" id="moveSeal"></div>');
-  $('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="fxShortcut" aria-controls="fxPanel">演出・音</button>');
+  $('openDetails').insertAdjacentHTML('afterend','<button class="outline" id="fxShortcut" aria-controls="fxPanel">サウンド</button>');
   $('fxShortcut').onclick=()=>{
     $('fxPanel').open=true;
     if(matchMedia('(max-width:760px)').matches){
@@ -595,28 +595,43 @@ function setupEffects(){
   };
   $('studySidebar').prepend(Object.assign(document.createElement('details'),{
     id:'fxPanel',className:'panel',innerHTML:`
-    <summary>演出と効果音</summary>
-    <label>エフェクト<input type="checkbox" id="fxEnabled"></label>
-    <label>対局中の和風カットイン<input type="checkbox" id="fxCut"></label>
-    <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
-    <label>対局音の一括切替<input type="checkbox" id="fxSound"></label>
+    <summary>サウンドと演出</summary>
+    <label>対局の音をオンにする<input type="checkbox" id="fxSound"></label>
+    <p id="soundState" role="status"></p>
+    <details class="soundGroup" open><summary>読み上げ</summary>
+    <label>指した手を読む<input type="checkbox" id="readMove"></label>
+    <small id="readStatus" role="status"></small>
+    <label>読む速さ<select id="readRate"><option value="0.8">ゆっくり</option><option value="1">ふつう</option><option value="1.25">はやめ</option></select></label>
+    <label>着手の音量<input type="range" id="readVolume" min="0" max="100"><output id="readValue"></output></label>
+    <button class="full" id="readSample">試聴「７六歩」</button>
+    <hr>
+    <label>技名の読み上げ<input type="checkbox" id="maleOn"></label>
+    <div class="fxRow" role="group" aria-label="ボイスの選択"><button id="pickMale">男性</button><button id="pickFemale">女性</button></div>
+    <label>技名の音量<input type="range" id="maleVolume" min="0" max="100"><output id="maleValue"></output></label>
+    <button id="maleTest" style="width:100%;min-height:44px">ボイスを試聴 · 王手</button>
+    </details>
+    <details class="soundGroup"><summary>BGM・自然の音</summary>
     <label>BGM<select id="musicChoice" style="max-width:78%;min-height:44px"><option value="0">オフ</option>${musicGroups.map(([group,tracks])=>`<optgroup label="${group}">${tracks.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <label>BGM音量<input id="musicVolume" type="range" min="0" max="100"><output id="musicValue"></output></label>
     <small id="musicNote" role="status"></small>
+    <label>小川のせせらぎ<input id="brook" type="range" min="0" max="100"><output id="brookValue"></output></label>
+    </details>
+    <details class="soundGroup"><summary>駒音・効果音</summary>
     <label>木の駒音<input id="woodMode" type="checkbox"></label>
     <div class="fxRow" id="woodTests"><button>指す</button><button>取る</button><button>打つ</button></div>
     <label>効果音量<input id="fxVolume" type="range" min="0" max="100"><output id="fxValue"></output></label>
-    <label>小川のせせらぎ<input id="brook" type="range" min="0" max="100"><output id="brookValue"></output></label>
-    <label>技名の読み上げ<input type="checkbox" id="maleOn"></label>
-    <div class="fxRow" role="group" aria-label="ボイスの選択"><button id="pickMale">男性</button><button id="pickFemale">女性</button></div>
-    <label>声の音量<input type="range" id="maleVolume" min="0" max="100"><output id="maleValue"></output></label>
-    <button id="maleTest" style="width:100%;min-height:44px">ボイスを試聴 · 王手</button>
+    </details>
+    <details class="soundGroup"><summary>画面の演出</summary>
+    <label>エフェクト<input type="checkbox" id="fxEnabled"></label>
+    <label>対局中の和風カットイン<input type="checkbox" id="fxCut"></label>
+    <div class="fxRow" role="group" aria-label="演出の強さ"><button>控えめ</button><button>通常</button><button>派手</button></div>
+    </details>
     <div class="fxRow"><button id="fxTest" >王手を試聴</button><button id="demoStart">演出デモ</button></div>
     <p class="fxNote" id="fxNotice"></p>
     <div id="fxStage" hidden><span id="fxTile" aria-hidden="true"></span><span id="demoSeal" role="status"></span></div>
     <button id="fxAsk" hidden>対局の効果音もONにする</button>`
   }));
-  const levels=[...document.querySelectorAll('#fxPanel .fxRow:first-of-type button')];
+  const levels=[...document.querySelectorAll('#fxPanel [aria-label="演出の強さ"] button')];
   function sampleLabel(){return (fx.speaker==='female'?'女性':'男性')+'ボイスを試聴 · 王手'}
   function sync(){
     $('fxEnabled').checked=fx.enabled;
@@ -624,6 +639,8 @@ function setupEffects(){
     $('fxCut').disabled=!fx.enabled;
     if(!fx.enabled||!fx.cutin)document.querySelectorAll('.boardframe .cutin,.boardframe .scrollArt').forEach(el=>el.remove());
     $('fxSound').checked=sound;
+    $('soundState').textContent=sound?'設定は自動で保存されます。':'対局の音はオフです。試聴はできます。';
+    if(!sound)window.speechSynthesis?.cancel?.();
     $('musicChoice').value=fx.music;
     $('musicVolume').value=fx.musicVolume;
     $('musicValue').textContent=fx.musicVolume+'%';
@@ -857,11 +874,54 @@ $('record').onclick=e=>{let b=e.target.closest('[data-ply]');if(b)navigate(+b.da
 function returnGame(){if(lesson||review!==null)Plus.startClock();coach=null;stopAI();stopAutoplay();if(lesson?.analysisOrigin){selected=null;hintMarks=[];const origin=lesson.analysisOrigin;lesson=null;review=origin.review;analysisResult=origin.result;analysisSource=origin.state;render();return}analysisResult=null;if(pausedGame){game=pausedGame;pausedGame=null;flipped=game.mode==='ai'&&game.human===-1}if(lesson)flipped=game.mode==='ai'&&game.human===-1;lesson=null;review=null;selected=null;hintLine=null;hintMarks=[];render();maybeAI()}$('returnGame').onclick=returnGame;$('playNav').onclick=returnGame;$('flip').onclick=()=>{flipped=!flipped;render()};
 $('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('nihon-shogi-sound',sound?'1':'0')}catch{}playSound();render()};
 function applyTheme(t){Salon.apply(t)}
+function organizeMatch(){
+ const ai=$('aiOptions'),mode=$('mode'),level=$('level');
+ const target=String(E.orderIds[Math.min(E.orderIds.length-1,badges.best)]);
+ const prefs=$('aiPrefs');
+ const clock=$('clockP');
+ const controls=document.createElement('div');
+ controls.id='matchChoice';
+ ai.before(controls);
+ controls.innerHTML='<button type="button" id="autoMatch">おまかせ</button><button type="button" id="customMatch" aria-controls="aiOptions">細かく設定</button><div id="matchSummary" aria-live="polite"></div>';
+ ai.append(prefs);
+ const time=document.createElement('details');
+ time.className='matchTime';
+ time.innerHTML='<summary id="timeTitle"></summary>';
+ clock.before(time);
+ time.append(document.querySelector('label[for="clockP"]'),clock);
+ const note=document.createElement('details');
+ note.innerHTML='<summary>強さと棋力判定について</summary>';
+ $('levelNote').before(note);note.append($('levelNote'));
+ const auto=$('autoMatch'),custom=$('customMatch');
+ let expanded=false;
+ function update(){
+  const human=mode.value==='human';
+  controls.hidden=human;
+  ai.hidden=human||!expanded;
+  prefs.hidden=human;
+  const regular=level.value===target&&$('pace').value==='standard'&&$('side').value==='1'&&$('planP').value==='0'&&$('threeP').value==='0';
+  auto.setAttribute('aria-pressed',String(regular&&!expanded));
+  custom.setAttribute('aria-expanded',String(expanded));
+  custom.setAttribute('aria-pressed',String(expanded||!regular));
+  custom.textContent=expanded?'設定を閉じる':'細かく設定';
+  const label=id=>$(id).selectedOptions[0]?.textContent||'';
+  $('matchSummary').textContent=[E.ladder[+level.value-1].rank+'のAI',label('side').split('（')[0],regular?'認定に合わせて選択':[label('pace'),label('planP'),label('threeP')].join('・')].join('　');
+  $('timeTitle').textContent='持ち時間　'+(clock.value==='0'?'制限なし':label('clockP'));
+ }
+ auto.onclick=()=>{expanded=false;level.value=target;$('side').value='1';$('pace').value='standard';$('planP').value='0';$('threeP').value='0';level.onchange()};
+ custom.onclick=()=>{expanded=!expanded;update()};
+ const change=level.onchange;
+ level.onchange=()=>{change();update()};
+ mode.onchange=update;
+ ai.addEventListener('change',update);
+ clock.onchange=update;
+ auto.click();
+}
 function newGameDialog(){modal('新しい対局',`<label for="mode">対局モード</label><select id="mode"><option value="ai">AIと対局</option><option value="human">ふたりで対局（同じ端末）</option></select><div id="aiOptions"><label for="level">AIの強さ</label><select id="level">${E.ordered.map((p,i)=>`<option value="${p.id}" ${p.id===game.level?'selected':''}>${p.rank} · ${p.style}</option>`).join('')}</select><p id="levelNote" class="muted" aria-live="polite"></p><label for="pace">AIの考える時間</label><select id="pace"><option value="fast">テンポよく</option><option value="standard" selected>バランス</option><option value="deep">じっくり読む</option></select><label for="side">あなたの手番</label><select id="side"><option value="1">先手（最初に指す）</option><option value="-1">後手</option><option value="0">振り駒で決める</option></select></div>${game.moves.length&&!game.result?'<p class="fulltext">現在の対局は「棋譜・戦績」に残ります（最近20局）。</p>':''}<button id="startGame" class="primary full">対局を始める</button>`);$('level').onchange=()=>{
  const p=E.ladder[+$('level').value-1];Salon.opponent(+$('level').value);
  const mate=E.ordered[E.lv(+$('level').value)-1].mateDepth;
  $('levelNote').textContent='通常は最大'+p.depth+'手先と駒の取り合いを読みます。'+(mate?'王手の連続は最大'+mate+'手詰めまで調べます。':'')+'実際の読みは端末と持ち時間で変わります。級・段はゲーム内の目安です。最善手・待った・分析・お手本の使用局は推定対象外です。';
-};Plus.setup();$('level').onchange();$('mode').value=game.mode;$('aiOptions').hidden=game.mode==='human';$('mode').onchange=()=>$('aiOptions').hidden=$('mode').value==='human';$('startGame').onclick=()=>beginMatch(Plus.options(),+$('side').value||(Math.random()<.5?1:-1),$('mode').value,+$('level').value,$('pace').value)}
+};Plus.setup();$('mode').value=game.mode;organizeMatch();$('startGame').onclick=()=>beginMatch(Plus.options(),+$('side').value||(Math.random()<.5?1:-1),$('mode').value,+$('level').value,$('pace').value)}
 function beginMatch(prefs,human,mode,level,pace){coach=null;stopAI();stopAutoplay();if(pausedGame){game=pausedGame;pausedGame=null}archiveCurrent();analysisResult=null;game={prefs,state:E.initial(),moves:[],states:[E.initial()],mode,level,rated:true,human,result:null,started:new Date().toISOString(),counted:false,pace};if(prefs.three||prefs.plan||prefs.story)game.unrated=true;Plus.start();lesson=null;review=null;hintLine=null;hintMarks=[];selected=null;flipped=game.mode==='ai'&&human===-1;save();$('modal').close();render();maybeAI()}
 $('newGame').onclick=newGameDialog;
 function exportKIF(){let lines=['#KIF version=2.0 encoding=UTF-8','開始日時：'+new Date(game.started).toLocaleString('ja-JP'),'手合割：平手','先手：'+(game.mode==='ai'&&game.human!==1?'将棋AI '+rankName(game.level):'先手'),'後手：'+(game.mode==='ai'&&game.human!==-1?'将棋AI '+rankName(game.level):'後手'),'手数----指手---------消費時間--'];game.moves.forEach((m,i)=>lines.push(`${i+1} ${notation(game.states[i],m,true)} ( 0:00/00:00:00)`));if(game.result)lines.push(`${game.moves.length+1} ${game.result.reason.startsWith('投了')?'投了':game.result.winner===0?'千日手':game.result.reason.startsWith('連続')?'反則負け':game.result.text.includes('宣言')?'入玉勝ち':'詰み'}`);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download=`将棋日和_${game.started.slice(0,10)}.kif`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('KIF形式の棋譜を保存しました。')};

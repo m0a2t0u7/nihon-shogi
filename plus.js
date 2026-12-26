@@ -15,8 +15,8 @@ const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
 const choose=(id,label,items)=>'<label for="'+id+'">'+label+'</label><select id="'+id+'">'+items.map((t,i)=>'<option value="'+i+'">'+esc(t)+'</option>').join('')+'</select>';
 const close=()=>$('modal').close();
 const home=()=>document.body.classList.contains('inLobby');
-const opt=['kids','dots','contrast','reduce','voice','buzz'];
-const labels=['こどもモード（やさしい表示）','入門用の方向マーク','高コントラスト','動きを減らす','着手を読む（日本語の端末内音声のみ）','操作ミスで振動'];
+const opt=['kids','dots','contrast','reduce','buzz'];
+const labels=['こどもモード（やさしい表示）','入門用の方向マーク','高コントラスト','動きを減らす','操作ミスで振動'];
 function apply(){
  for(const k of opt)document.body.classList.toggle('plus-'+k,!!data[k]);
  document.body.style.setProperty('--sizeP',data.kids?'1.12':data.size==='小'?'0.85':data.size==='大'?'1.1':'1');
@@ -26,17 +26,41 @@ function apply(){
  $('resign').textContent=data.kids?'まけました':'投了';
 }
 function settings(done){
- modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>({0:'<h3>遊び方</h3>',2:'<h3>見やすさ</h3>',4:'<h3>読み上げと振動</h3>'}[i]||'')+'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">着手の読み上げには音 ON と端末内の日本語音声が必要です。</p><p class="muted">将棋日和 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.2')+'（更新日：2026-12-22）</p>'+btn('commitP','変更を保存'));
+ modal('プロフィールと表示','<label>名前<input id="nickname" maxlength="12" value="'+esc(name())+'"></label>'+choose('sizeP','駒の大きさ',['標準','大','小'])+opt.map((k,i)=>({0:'<h3>遊び方</h3>',2:'<h3>見やすさ</h3>',4:'<h3>振動</h3>'}[i]||'')+'<label class="toggleP"><input type="checkbox" id="opt'+k+'" '+(data[k]?'checked':'')+'>'+labels[i]+'</label>').join('')+'<p class="muted">大きな字の略字：王/玉＝王将・玉将、と＝と金、杏＝成香、圭＝成桂、全＝成銀、馬＝龍馬、龍＝龍王。</p><p class="muted">将棋日和 v'+esc(document.querySelector('meta[name="application-version"]')?.getAttribute('content')||'2.16.2')+'</p>'+btn('commitP','変更を保存'));
  $('sizeP').value=String(Math.max(0,['標準','大','小'].indexOf(data.size)));
  bind('commitP',()=>{
   data.name=$('nickname').value.trim()||'あなた';
   data.size=['標準','大','小'][+$('sizeP').value];
   for(const k of opt)data[k]=$('opt'+k).checked;
   store();apply();close();render();done();
-  if(data.voice&&!localVoice())toast('日本語の読み上げ音声がありません。端末の設定→音声読み上げから日本語音声を追加してください。');
+
  });
 }
-function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('ja'))}
+function localVoice(){try{return window.speechSynthesis?.getVoices().find(v=>v.localService&&v.lang.startsWith('ja'))}catch{return null}}
+const readRate=$('readRate'),readVolume=$('readVolume'),readMove=$('readMove');
+readMove.checked=!!data.voice;
+readRate.value=String([.8,1,1.25].includes(data.readRate)?data.readRate:1);
+readVolume.value=Number.isInteger(data.readVolume)?data.readVolume:100;
+function voiceStatus(){
+ $('readValue').textContent=readVolume.value+'%';
+ $('readStatus').textContent=localVoice()?'例：７六歩。端末の日本語音声を使います。':'日本語の端末内音声が見つかりません。技名の声は使えます。';
+}
+function speakMove(u,voice){
+ u.voice=voice;u.lang='ja-JP';u.rate=+readRate.value;u.volume=+readVolume.value/100;
+ try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch{$('readStatus').textContent='端末で音声を再生できませんでした。'}
+}
+readMove.onchange=()=>{data.voice=readMove.checked;if(!data.voice)window.speechSynthesis?.cancel();store();voiceStatus()};
+readRate.onchange=()=>{data.readRate=+readRate.value;store()};
+readVolume.oninput=voiceStatus;
+readVolume.onchange=()=>{data.readVolume=+readVolume.value;store()};
+$('readSample').onclick=()=>{
+ const voice=localVoice();
+ voiceStatus();
+ if(voice&&+readVolume.value)speakMove(new SpeechSynthesisUtterance('なな、ろく、ふ'),voice);
+ else if(!+readVolume.value)$('readStatus').textContent='着手の音量が0%です。';
+};
+window.speechSynthesis?.addEventListener?.('voiceschanged',voiceStatus);
+voiceStatus();
 const plans=['おまかせ','四間飛車','矢倉','美濃囲い','穴熊','船囲い','中飛車','三間飛車'];
 const lines=['','77-76 67-66 28-68',castleDefs[1][1],castleDefs[0][1],castleDefs[2][1],castleDefs[3][1],'57-56 28-58','77-76 67-66 28-78'];
 castleDefs.push(...[["片美濃囲い","28-68 59-48 48-38 38-28 39-38","左金を攻めに残す軽い美濃。"],["高美濃囲い","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47","金を四七へ上げて玉頭を補強する。"],["銀冠","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 27-26 38-27 49-38","銀を冠のように玉の上に置く。"],["銀冠穴熊","28-68 59-48 48-38 38-28 39-38 69-58 47-46 58-47 27-26 38-27 49-38 17-16 19-18 28-19 38-28 47-48 48-38","銀冠から玉を隅へ移す。教材は振り飛車側の例。"],["木村美濃","28-68 59-48 48-38 38-28 39-38 17-16 47-46 38-47 49-38","３八金と４七銀で前方を支える。"],["金美濃","28-58 59-48 48-38 39-48 38-28 49-38 17-16","玉の隣に３八金、中央寄りに４八銀を置く。"],["左美濃","77-76 88-77 79-78 49-58 59-68 68-79 79-88","居飛車で玉を左辺の美濃に収める。"],["天守閣美濃","77-76 39-48 57-56 59-68 68-78 48-57 49-58 97-96 87-86 78-87 79-78","８八角の上に玉を置き、角筋から外す。"],["四枚美濃","77-76 39-48 57-56 59-68 68-78 48-57 49-58 97-96 87-86 78-87 79-78 57-66 88-79 66-77 67-66 58-67","天守閣美濃から７七銀と６七金を加える。"],["ダイヤモンド美濃","28-68 59-48 48-38 38-28 39-38 69-58 17-16 67-66 79-78 78-67 67-56 47-46 56-47","３八銀・４七銀・５八金・４九金がひし形に並ぶ。"],["坊主美濃","27-26 26-25 69-78","２筋の自分の歩がない形。玉頭の弱さに注意。"],["銀矢倉","77-76 79-68 67-66 69-78 68-77 57-56 39-48 48-57 57-68 68-67 88-79 79-68 59-69 69-79 79-88","金の代わりに銀を使い、斜めの利きを生かす。"],["片矢倉","77-76 79-68 67-66 68-77 49-58 58-67 69-68 59-69 69-78","玉を七八に置き、角の打ち込みを警戒する。"],["総矢倉","77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88 57-56 39-48 48-57","右銀も中央の守備に回す厚い矢倉。"],["矢倉穴熊","77-76 79-68 67-66 69-78 68-77 49-58 58-67 88-79 79-68 59-69 69-79 79-88 97-96 99-98 88-99 77-88","矢倉の上部の厚みを残して玉を隅へ移す。"],["カニ囲い","79-68 69-78 49-58 59-69","金銀を横に並べて矢倉への足場を作る。"],["雁木","77-76 67-66 79-68 68-67 69-78 57-56 39-48 48-57 49-58","二枚の銀を並べて中央を押さえる。"],["金無双","28-78 59-48 48-38 39-28 49-48 69-58","二枚の金を並べる相振り飛車の守り。"],["中住まい","59-58 69-78 49-38","玉を一段上げて左右の金を広げる。"],["中原囲い","77-76 69-78 39-48 59-69 49-59","６九玉と５九金を下段に置き、７八金と４八銀で支える。"],["エルモ囲い","77-76 27-26 39-48 57-56 59-68 68-78 26-25 48-57 97-96 79-68 69-79 49-59","７八玉の下を７九金、横を６八銀で守る。"],["居飛車穴熊","77-76 88-77 59-68 68-78 78-88 99-98 88-99 79-88 69-78","居飛車のまま左隅で玉を固める。"],["向かい飛車","77-76 88-77 28-88","相手の飛車と同じ筋に飛車を振る。"],["棒銀","27-26 26-25 39-38 38-27 27-26","飛車先に銀を進めて突破を狙う。"],["早繰り銀","37-36 39-38 38-37 37-46","銀を３七から４六へ進め、３五歩の仕掛けを狙う。"],["腰掛け銀","47-46 39-48 48-47 47-56","歩の上に銀を置いて左右に活用する。"],["袖飛車","37-36 28-38","飛車を三筋に移し、歩の前進を支える。"],["右四間飛車","47-46 28-48","四筋に飛車を回して一点突破を狙う。"],["石田流","77-76 76-75 28-78 78-76 97-96 88-97 89-77","七筋の位を取り、浮き飛車と桂を活用する。"],["ゴキゲン中飛車","57-56 28-58 77-76 56-55","角道を開け中央の位を取る積極策。"],["嬉野流","79-68 88-79 57-56 68-57","左銀を先に上げて角を引く。"],["早石田","77-76 76-75 28-78","角道を開けたまま七筋を急ぐ。"],["地下鉄飛車","17-16 19-18 37-36 29-37 28-29 29-19","下段を通して飛車を端へ送る。"],["四間飛車","77-76 67-66 28-68 79-78 78-67","六筋に飛車を振り、相手の攻めを受けて反撃する。"],["三間飛車","77-76 67-66 28-78 79-68 68-67","七筋から角と飛車を連携させる。"],["中飛車","57-56 28-58 79-68 68-57","中央の五筋に飛車を据える。"],["原始棒銀","27-26 26-25 39-38 38-27 27-26 26-15","囲いを後回しにして銀を急いで繰り出す。"]]);
@@ -45,7 +69,7 @@ const clocks=[[0,0],[600,0],[300,30],[0,30],[0,10]];
 const clean=p=>({clock:clocks[p.clock]&&Number.isInteger(p.clock)?p.clock:0,plan:Number.isInteger(p.plan)&&lines[p.plan]?p.plan:0,three:p.three===true,story:Number.isInteger(p.story)&&p.story>=1&&p.story<=36?p.story:0,left:[0,1].map(i=>Math.max(-(clocks[p.clock]?.[1]||0),Math.min(630,Number(p.left?.[i])||0)))});
 if(game.prefs)game.prefs=clean(game.prefs);
 function setup(){
- $('startGame').insertAdjacentHTML('beforebegin',choose('clockP','持ち時間',['時間無制限','10分切れ負け','5分＋秒読み30秒','1手30秒','1手10秒'])+'<div id="aiPrefs">'+choose('planP','AIの序盤（指せない手から自由対局）',plans)+choose('threeP','指し方',['通常','候補から選ぶ3択練習'])+'<p class="muted">戦型指定・3択・途中の段級位変更は棋力推定の対象外です。</p></div>');
+ $('startGame').insertAdjacentHTML('beforebegin',choose('clockP','持ち時間',['時間無制限','10分切れ負け','5分＋秒読み30秒','1手30秒','1手10秒'])+'<div id="aiPrefs">'+choose('planP','AIの戦法・囲い',plans)+choose('threeP','指し方',['通常','候補から選ぶ3択練習'])+'<p class="muted">戦型指定・3択・途中の段級位変更は棋力推定の対象外です。</p></div>');
  $('mode').addEventListener('change',()=>{$('aiPrefs').hidden=$('mode').value==='human'});
  queueMicrotask(()=>{if($('aiPrefs'))$('aiPrefs').hidden=$('mode').value==='human'});
 }
@@ -89,7 +113,7 @@ function before(m){
   const voice=localVoice();
   if(voice){
    const numbers=['','いち','に','さん','よん','ご','ろく','なな','はち','きゅう'];const u=new SpeechSynthesisUtterance(numbers[9-m.to%9]+'、'+numbers[Math.floor(m.to/9)+1]+['','ふ','きょう','けい','ぎん','きん','かく','ひしゃ','ぎょく','ときん','なりきょう','なりけい','なりぎん','','うま','りゅう'][m.drop||Math.abs(game.state.b[m.from])]+(m.promote?'なり':m.drop?'うち':''));
-   u.voice=voice;u.lang='ja-JP';speechSynthesis.cancel();speechSynthesis.speak(u);
+   speakMove(u,voice);
   }
  }
  return true;
@@ -1078,7 +1102,7 @@ function forward(term){
  if(index>=0)bind('watchB',()=>{studyHub();document.querySelector('[data-castle="'+index+'"],[data-branch="'+index+'"]')?.click()});
  else if(extraLinks[term])bind('watchB',extraLinks[term][1]);
  const plan=plans.indexOf(term==='金矢倉'?'矢倉':term);
- if(plan>0)bind('versusB',()=>{newGameDialog();$('mode').value='ai';$('mode').onchange();$('planP').value=String(plan);$('startGame').scrollIntoView({block:'nearest'})});
+ if(plan>0)bind('versusB',()=>{newGameDialog();$('mode').value='ai';$('mode').onchange();$('planP').value=String(plan);$('planP').dispatchEvent(new Event('change',{bubbles:true}));$('startGame').scrollIntoView({block:'nearest'})});
 }
 const links=term=>{const resolved=term==='穴熊'?'振り飛車穴熊':term;return(castleDefs.some(c=>c[0]===resolved)?btn('watchB','▶ '+resolved+'を盤で見る'):extraLinks[term]?btn('watchB','▶ '+extraLinks[term][0]):'')+(plans.includes(term==='金矢倉'?'矢倉':term)?btn('versusB','この形のAIと練習する'):'')};
 function readPage(i){

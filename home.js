@@ -62,16 +62,35 @@
   const current=Plus.training().theme;
   modal('本陣・棋士帳の背景　全'+artNames.length+'枚','<div id="artGrid"></div>');
   const grid=$('artGrid'),fragment=document.createDocumentFragment();
+  grid.before(Object.assign(document.createElement('div'),{id:'artSample',innerHTML:'<div>本陣<div id="frontArt" class="artPick"></div></div><div>棋士帳<div id="bookArt" class="myBanner artPick"></div></div><strong id="artCaption" aria-live="polite"></strong><button class="primary" id="useArt">この背景にする</button>'}));
+  let pending=current;
+  const inspect=i=>{
+   $('artPick'+pending).setAttribute('aria-pressed','false');
+   pending=i;
+   $('artPick'+i).setAttribute('aria-pressed','true');
+   $('artCaption').textContent=artNames[i];
+   for(const id of ['frontArt','bookArt']){
+    const frame=$(id);
+    frame.innerHTML='<div class="dawn art'+i+'"></div>';
+    decorate(frame.firstChild,i,id==='frontArt');
+    if(id==='bookArt'){
+     const icon=document.createElement('i');frame.append(icon);Salon.portrait(icon);
+     const label=document.createElement('strong');label.textContent=Plus.name();frame.append(label);
+    }
+   }
+  };
+  $('useArt').onclick=()=>{Plus.setArt(pending);$('modal').close();draw(true,true)};
+
   artNames.forEach((name,i)=>{
    const b=document.createElement('button');
    b.id='artPick'+i;b.className='artPick';
    b.setAttribute('aria-pressed',String(i===current));
    b.innerHTML='<div class="dawn art'+i+'"></div>'+(i===current?'✓ ':'')+name;
    decorate(b.firstChild,i);
-   b.onclick=()=>{Plus.setArt(i);$('modal').close();draw(false)};
+   b.onclick=()=>inspect(i);
    fragment.append(b);
   });
-  grid.append(fragment);
+  grid.append(fragment);inspect(current);
   $('modal').scrollTop=0;
 
  }
@@ -126,8 +145,8 @@
    group(kids?'まなび':'学びと達成状況',row('shelfMe','解説を読む','読書と復習','study'))+Plus.journey(),
    group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','本陣・棋士帳の背景',artNames[Plus.training().theme],'mountain'))+
    group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
-   group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'サウンド',sound)+row('soundMe','演出・効果音・ボイス','','album'))+
-   group(kids?'じぶんとデータ':'プロフィールとデータ',row('moreMe','名前・表示・読み上げ',name,'settings')+row('copyMe','バックアップ・復元','','cloud'))
+   group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'対局の音',sound)+row('soundMe','サウンド設定','読み上げ・BGM・駒音・演出','audio'))+
+   group(kids?'じぶんとデータ':'プロフィールとデータ',row('moreMe','名前・表示・振動',name,'settings')+row('copyMe','バックアップ・復元','','cloud'))
   ];
   return '<div class="myPage"><div class="myHeading"><h1>'+(kids?'きしちょう':'棋士帳')+'</h1></div>'+
    '<div class="myBanner"><button id="personal"><i></i><span>'+name+'<small>'+esc(ranked.length?standing(ranked):'推定棋力　未判定')+'</small></span></button><button id="editName" aria-label="名前を編集">'+icon('pen')+'</button></div>'+
@@ -207,7 +226,7 @@
    const panel=$('fxPanel'),slot=document.createComment('fx');
    panel.before(slot);
    const was=panel.open;
-   modal('演出・音','');
+   modal('サウンド設定','');
    $('modalBody').append(panel);
    panel.open=true;
    $('modal').scrollTop=0;
