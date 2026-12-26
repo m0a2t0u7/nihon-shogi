@@ -87,7 +87,7 @@ function tick(commit=false){
  if(!p?.clock||!enabled()){last=performance.now();return true}
  const t=performance.now(),elapsed=Math.max(0,(t-last)/1000),i=index(),rem=p.left[i]-elapsed,extra=clocks[p.clock][1];
  const disp=rem>0?seconds(Math.ceil(rem)):(extra>0?'秒読 '+Math.ceil(Math.max(0,extra+rem)):'0:00');
- if($('fxShortcut'))$('fxShortcut').textContent=disp;
+ if($('fxShortcut')&&$('fxShortcut').textContent!==disp)$('fxShortcut').textContent=disp;
  if(rem+extra<=0){
   p.left[i]=0;
   if($('modal').open)close();
@@ -98,14 +98,21 @@ function tick(commit=false){
  if(commit){p.left[i]=Math.max(0,rem);last=t}
  return true;
 }
-setInterval(()=>tick(),150);
+let clockTimer;
+function clockPulse(){
+ clearTimeout(clockTimer);
+ if(game.prefs?.clock&&enabled()){
+  if(tick())clockTimer=setTimeout(clockPulse,150);
+ }
+}
+clockPulse();
 function pause(){
  const p=game.prefs;if(p?.clock&&!lesson&&review===null&&!game.result&&!home()){
   const i=index();p.left[i]=Math.max(-clocks[p.clock][1],p.left[i]-(performance.now()-last)/1000);save()
  }
  last=performance.now();
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else last=performance.now()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();else{last=performance.now();clockPulse()}});
 function before(m){
  if(!tick(true))return false;
  moves=null;
@@ -161,7 +168,7 @@ function block(i){
 }
 function paint(){
  $('newGame').textContent=three()?'3択':'対局設定';
- $('fxShortcut').textContent='演出・音';
+ $('fxShortcut').textContent='サウンド';
  if(!lesson&&game.mode==='ai'){
   const player=document.querySelectorAll('.table .player')[flipped===(game.human===1)?0:1];
   player.querySelector('strong').textContent=name();
@@ -170,14 +177,14 @@ function paint(){
   label.textContent=!ranked.length?'未対局':label.title.replace('（暫定）','*').replace('データ不足','不足').replace('（初勝利から推定）','');
  }
  if(data.kids){$('coachStart').textContent='おてほん';$('hint').textContent='ヒント';$('openDetails').textContent='きろく';$('confirmMode').textContent=confirmMove?'かくにん○':'かくにん×';$('newGame').textContent=three()?'3たく':'せってい'}
- if(data.dots||data.kids){
+ if(data.dots||data.kids||extras.easy){
   const dirs=['','↑','↑','↖↗','↖↑↗ ↙↘','↖↑↗ ←↓→','⤢⤡','↕↔','✳','金','金','金','金','','斜＋','直＋'];
   for(const cell of $('board').children){
    const p=cell.querySelector('.piece');if(!p)continue;
    p.dataset.dir=dirs[Math.abs(display().b[cell.dataset.i])];
   }
  }
- if(!lesson&&!game.result&&review===null&&game.prefs?.clock)tick();
+ if(!lesson&&!game.result&&review===null&&game.prefs?.clock)clockPulse();
 }
 function menu(){
  modal('対局と検討',btn('againP','新しい対局')+(three()?btn('optP','3択を表示'):'')+
@@ -333,6 +340,15 @@ async function analyze(){
  modal('形勢と勝負どころ',(g.result?trend(g,scores):'<p>上が先手優勢、下が後手優勢</p><svg viewBox="0 0 300 120" width="100%" style="background:#101b17"><path d="M0 60H300" stroke="#899"/><polyline points="'+graph+'" stroke="#ecc27b" fill="none" stroke-width="2"/></svg>')+'<p class="muted">平均 '+avgDepth+'手読み・歩1枚≒100。評価低下150以上を疑問手、350以上を悪手とします。同じ候補が続く場合は理由を表示します。</p><div id="quizP"></div>'+rows.map(({i,m,loss,r,why})=>btn('pos'+i,(i+1)+'手目 '+notation(g.states[i],m)+'　'+(loss>=350?'悪手':loss>=150?'疑問手':'')+' '+(loss>0?'−':'+')+Math.abs(loss)+' ／ 候補 '+notation(g.states[i],r.move)+(why?' <small>（'+why+'）</small>':''))).join('')+btn('memoNext','しおりを見る'));
  if(g.result){
   $('modalBody').scrollTop=0;
+  const keyMove=rows.find(v=>v.loss>=150&&notation(g.states[v.i],v.m)!==notation(g.states[v.i],v.r.move));
+  if(keyMove){
+   const {i,r,m,loss}=keyMove,st=g.states[i],next=g.states[i+1],reply=g.moves[i+1];
+   const cause=reply&&next.b[reply.to]?'直後に'+E.names[Math.abs(next.b[reply.to])]+'を取られました。':reply&&E.check(g.states[i+2])?'直後に王手を受けました。':'候補手との違いを盤上で比較しましょう。';
+   const finish=g.result.winner!==0&&g.mode==='ai'&&g.result.winner!==g.human?'敗局の振り返り　'+esc(g.result.reason)+'<br>':'';
+   const alt=r.pv?.[1],altText=alt?'　相手の応手例 '+notation(E.apply(st,r.move),alt):'';
+   $('modalBody').insertAdjacentHTML('afterbegin','<section class="hy">'+finish+'<h3>見直したい一手　'+(i+1)+'手目</h3><p>'+notation(st,m)+' で評価が約 '+loss+' 低下。'+cause+'</p><p>代わりの候補　'+notation(st,r.move)+altText+'</p><small>短時間の解析による目安です。</small>'+btn('retryHy','指す前の局面を見る')+'</section>');
+   bind('retryHy',()=>go(i));
+  }else $('modalBody').insertAdjacentHTML('afterbegin','<p>今回の解析では評価が150以上下がり、別の候補がある手はありません。</p>');
   $('trend').onclick=e=>{
    const b=e.target.closest('button');
    if(b)go(Number(b.dataset.ply??b.dataset.flag));
@@ -542,10 +558,14 @@ function studyHub(){
  }).join('');
  const examples=(a,b)=>castleDefs.slice(a,b).map(([name,line],i)=>attacks[name]?'<button class="learncard" data-branch="'+(a+i)+'">'+name+'<small>再生 ▶ 盤下で分岐</small></button>':'<button class="learncard" data-castle="'+(a+i)+'">'+name+'<small>'+(attacks[name]?.[1].length||(name==='坊主美濃'?27:line.split(' ').length))+'手 ▶ 自動再生</small></button>').join('');
  const tr=training();
+ const misses=mistakes();
+ const topics=[1,3,5].map(depth=>({depth,ids:misses.filter(i=>practiceIds[depth].includes(i))})).sort((a,b)=>b.ids.length-a.ids.length);
+ const focus=topics[0],pickId=focus.ids[0]??todaySet().left[0]??todaySet().list[0];
+ const advice=focus.ids.length?focus.depth+'手詰めに再挑戦　未復習 '+focus.ids.length+'問':'今日のおすすめ　'+(puzzleDefs[pickId][4]?.length||1)+'手詰め';
  const nextFive=puzzleDefs.findIndex((x,i)=>i>=420&&i<470&&!solvedProblems[x[0]]);
  const pick=(id,title,sub)=>'<button id="'+id+'" class="learnChoice">'+title+'<small>'+sub+'</small></button>';
  const cats='<div class="studyCats">'+pick('catCastle','囲いを覚える','玉の守り方 26種類')+pick('catAttack','戦法を学ぶ','攻め方 '+(castleDefs.length-26)+'種類')+pick('catAtlas','戦術図鑑','全'+Scroll.rows.length+'項目')+pick('catLesson','ルール・基本','受け・反則・駒の動き')+pick('techQuiz','手筋クイズ',Scroll.rows.length+'問')+pick('catProverb','将棋の格言',proverbsList.length+'件')+pick('readNow','解説を読む','読了 '+tr.books+' / 36')+pick('academy','終盤練習','日替わり・盤面編集')+'</div>';
- modal('稽古','<div id="studyStart"><div class="studyJump"><button id="jumpMate">詰将棋</button><button id="jumpStudy">囲い・戦法・基本 ↓</button></div><div class="learnHead" id="secPuzzle">詰将棋 <small>全'+Object.values(practiceIds).flat().length+'問</small></div>'+catalog+
+ modal('稽古','<div id="studyStart"><button class="primary full" id="suggestHy" data-puzzle="'+pickId+'">'+advice+' ›</button><div class="studyJump"><button id="jumpMate">詰将棋</button><button id="jumpStudy">囲い・戦法・基本 ↓</button></div><div class="learnHead" id="secPuzzle">詰将棋 <small>全'+Object.values(practiceIds).flat().length+'問</small></div>'+catalog+
  '<button id="fiveStart">実戦形の5手詰め　50問 <small>'+(nextFive<0?'復習する':nextFive===420?'始める':'続きから')+' ›</small></button>'+
  (tr.retry?'<button id="retryStudy">間違えた問題を解き直す　'+tr.retry+'問 ›</button>':'')+
  '<div id="learnGoals" class="learnHead">目的から選ぶ</div>'+cats+
@@ -1233,5 +1253,5 @@ function showProverbs(cat='すべて'){
  bind('provBack',studyHub);
 }
 
-return {topicBar,branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now()},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
+return {topicBar,branchChoice,record,nextStage,training,drill,attempt,setArt,postGame,shelf,journey,example,target,studyHub,playLine,nextPuzzle,startClock:()=>{last=performance.now();queueMicrotask(clockPulse)},pause,kids:()=>!!data.kids,clean,name,points,reward,settings,setup,options,start,before,turn,restrict,block,paint,finish,library,analyze,awards,story,parseKif,academy,editor,legalPlan};
 })();

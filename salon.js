@@ -247,7 +247,7 @@ const Salon=(()=>{
   el('stageSummary').textContent=name+'　·　全'+rooms.length+'室';
   el('stagePreview').style.background=paints[current];
   el('stageButton').title='対局室を変更 · '+name;
-  save('nihon-shogi-theme',key);
+  save('nihon-shogi-theme',key);queueMicrotask(syncWater);
  }
  const rivalId=level=>{
  const s=E.lv(level);
@@ -411,5 +411,5 @@ const Salon=(()=>{
   face(card.firstChild,rivalId(level));
   card.lastChild.innerHTML='<b>'+cast[rivalId(level)][0]+'</b><br>「'+motto(level)+'」';
  }
- return {emakiStatus,chooseEmaki,played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalName:i=>cast[i][0]}
+ return {emakiStatus,chooseEmaki,played,milestones,extras,init,apply,faces,opponent,unlock,myIcon:()=>open('mine',mine),portrait:node=>face(node,mine),rivalNameFor:id=>cast[rivalId(id)][0],rivalName:i=>cast[i][0]}
 })();

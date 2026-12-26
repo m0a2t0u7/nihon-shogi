@@ -112,6 +112,7 @@
    '<div class="dawn art'+t.theme+'" role="img" aria-label="将棋日和　'+artNames[t.theme]+'"></div>'+
    '<section class="court">'+row(resume?'resumeMe':'matchMe',title,resume?g.moves.length+'手目まで ・ '+label:'AI '+E.ordered.length+'段階 ・ ふたり対局','match')+
    '<div class="pair">'+(resume?menu('matchMe','match',kids?'あたらしく':'新しい対局'):menu('storyMe','match',kids?'れんせん':'AI連戦'))+menu('studyMe','study',kids?'けいこ':'詰将棋・稽古')+'</div>'+
+   row('easyHome','かんたん設定・遊び方','文字・盤・音のセット','settings')+
    '</section><section class="court dailyCourt"><h2>'+(kids?'きょうのけいこ':'今日の詰将棋')+'<small>'+(t.streak?t.streak+'日連続で正解':'毎日 3問')+'</small></h2>'+
    '<button id="drillMe"><i></i><span>'+(t.depth?t.depth+'手詰めに挑戦':'全問達成！もう一度')+'<small><progress max="3" value="'+t.done+'"></progress> '+t.done+' / 3</small></span><em>'+(t.depth?'挑戦':'復習')+'</em></button>'+
    (t.retry?row('retryMe','間違えた詰将棋　'+t.retry+'問','','resume'):'')+
@@ -144,7 +145,7 @@
    group(kids?'きろく':'記録とコレクション',row('albumMe','演出図鑑','全'+Scroll.rows.length+'種の演出を見る','album')+row('profileRank','昇級条件と相手別の勝率','','match')+row('scoreMe','棋譜と戦績','','record')+row('awardMe','称号・認定証・棋風','','medal'))+
    group(kids?'まなび':'学びと達成状況',row('shelfMe','解説を読む','読書と復習','study'))+Plus.journey(),
    group(kids?'じぶん':'プロフィール',row('faceMe','自分のアイコン','選択・解放状況','profile')+row('artMe','本陣・棋士帳の背景',artNames[Plus.training().theme],'mountain'))+
-   group(kids?'しょうぎばん':'盤と駒',row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
+   group(kids?'しょうぎばん':'盤と駒',row('setMe','着せ替えセット','盤・駒・背景・音','settings')+row('roomMe','対局室',stages,'match')+row('pieceMe','駒の文字',pieceStyle==='simple'?'大きな字':'標準','study')),
    group(kids?'たいきょく':'対局と音',toggle('confirmMe','match',kids?'さすまえにかくにん':'指す前の確認',confirmMove)+toggle('mySound','audio',kids?'おと':'対局の音',sound)+row('soundMe','サウンド設定','読み上げ・BGM・駒音・演出','audio'))+
    group(kids?'じぶんとデータ':'プロフィールとデータ',row('moreMe','名前・表示・振動',name,'settings')+row('copyMe','バックアップ・復元','','cloud'))
   ];
@@ -213,11 +214,11 @@
    if(lesson)lesson.analysisOrigin=null;
    returnGame();
   });
-  bind('matchMe',newGameDialog);
+  bind('easyHome',quickGuide);bind('matchMe',newGameDialog);
   bind('shelfMe',Plus.shelf);bind('studyMe',click('learnNav'));
   bind('dockLearn',click('learnNav'));bind('albumMe',click('bookLink'));
   bind('faceMe',Salon.myIcon);
-  bind('roomMe',click('stageButton'));
+  bind('setMe',quickGuide);bind('roomMe',click('stageButton'));
   bind('rankMe',showStats);bind('goalMe',showStats);bind('profileRank',showStats);bind('scoreMe',showLibrary);bind('storyMe',Plus.story);bind('moreMe',()=>Plus.settings(()=>draw(true,true)));bind('awardMe',Plus.awards);
   bind('copyMe',()=>{showLibrary();$('openBackup').click()});
   bind('pieceMe',()=>{applyPieceStyle(pieceStyle==='simple'?'full':'simple');draw(true,true)});
@@ -316,7 +317,7 @@
 // Play feedback in the current top layer, independent of button replacement.
 document.addEventListener('click',event=>{
  const key=event.target.closest?.('button');
- if(!key||key.disabled||key.closest('#board')||!key.animate||!fx.enabled||
+ if(!key||key.disabled||key.closest('#board')||!key.animate||!fx.enabled||extras.eco||
     document.body.classList.contains('plus-reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const rect=key.getBoundingClientRect();
  if(!rect.width)return;

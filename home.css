@@ -508,3 +508,33 @@ body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8b
 #artSample #useArt{min-height:46px;font-size:14px;padding:5px}
 #artGrid button{scroll-margin-top:240px}
 @media(max-height:460px){#artSample .artPick{max-width:130px}#artSample{padding:0;gap:2px}}
+#modalBody #matchChoice #rankLine{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:5px 0;color:#ffe2a5;white-space:nowrap}
+#modalBody #matchChoice #rankLine[hidden]{display:none}
+#quickRank{width:0;flex:1;min-width:0;min-height:48px;font-size:16px}
+.hyStyle{margin-top:6px;border-top:1px solid #ffffff33;padding-top:7px;color:#e8f6ed;font-size:14px}
+.hyStyle meter{display:block;width:100%;height:14px;accent-color:#ffcc72}
+.hy{background:#152d26;border:1px solid #658073;border-radius:14px;padding:14px;color:#fff;line-height:1.55;margin:8px 0 15px}
+.hy h3{margin:12px 0 8px;color:#ffda93;font-size:18px}
+.hy h3:first-child{margin-top:0}
+.hy small,#fxPanel :is(#playingTitle,#favoriteList){display:block;font-size:14px;color:#d3e6dc;line-height:1.55}
+#modalBody .hy label{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:50px;font-size:16px;color:white;border-bottom:1px solid #ffffff26;margin:5px 0}
+.hy input[type=checkbox]{width:24px;height:24px;accent-color:#2d986d}
+.hy select,#listenMode{max-width:58%;min-height:44px}
+.hy button,#suggestHy{min-height:48px;margin:5px 0;border-radius:10px}
+.hySet{display:grid;grid-template-columns:1fr 78px;gap:8px}
+.hySet button{background:#305247;color:#fff}
+.hySet button+button{background:#f2d79a;color:#172d25}
+.hy svg{width:100%;display:block}
+.hyMedals{display:flex;flex-wrap:wrap;gap:6px}
+.hyMedals span,.hyDays{padding:6px 10px;border-radius:14px;background:#274339;color:#ccd7ce}
+.hyMedals .won,.promotionHy{background:linear-gradient(115deg,#f8da8d,#fff1ca,#dca954);color:#402807}
+.promotionHy{padding:16px;text-align:center;border-radius:12px;animation:prizeHy .55s ease-out}
+@keyframes prizeHy{from{opacity:0;transform:scale(.86)}}
+body.hy-eco *,body.hy-eco *:before,body.hy-eco *:after,body.plus-reduce .promotionHy{animation:none!important;transition:none!important}
+body.hy-big :is(#modalBody,#fxPanel,#lobby .court,.myPanel) :is(button,label,select,p,small){font-size:clamp(16px,4.5vw,20px)!important;line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+body:not([data-grain=classic]) #board .piece{filter:drop-shadow(0 1px 0 #82421c) drop-shadow(0 2px 1px #411c0b65);text-shadow:0 1px #fff6}
+body[data-grain=deep] #board{background-color:#bd7938;background-blend-mode:multiply,soft-light}
+body[data-grain=pale] #board{background-color:#fff2cf;background-blend-mode:screen,soft-light}
+body:not([data-grain=classic]) .boardframe{box-shadow:inset 0 2px 3px #fff8,0 3px #ad7134,0 6px #603b18,0 10px 15px #0005}
+#hyQuick{min-height:44px;color:#ffdfa0;border:1px solid #d3ae67;border-radius:8px;min-width:48px}
+@media(max-width:760px){.roomfoot #roomLabel{display:none!important}.roomfoot:has(#hyQuick){display:flex;gap:3px;flex-wrap:nowrap;justify-content:space-between}.roomfoot #hyQuick{padding:0 5px}}
