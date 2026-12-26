@@ -629,3 +629,8 @@ body #boardContext #saveWeak[aria-pressed=true]{background:#25493d;color:#fff}
  #facePreview span i{width:26px}
  #modal:has(#artGrid) h2{font-size:16px}
 }
+
+/* Apply edge contrast only to artwork. Labels, pieces and controls stay native. */
+#lobby .dawn .fullScene{display:block;position:absolute;inset:0;width:100%;mask-image:none;-webkit-mask-image:none}
+#lobby .dawn.illustrated>i:not(.hdScene),.roomArt.detailScene,
+#facePreview:not(.roomView)>i,.boardframe .scrollArt>i,#codexBook .folio .scrollArt>i{filter:url(#inkDetail)}
