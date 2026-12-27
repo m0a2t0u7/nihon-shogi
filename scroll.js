@@ -53,8 +53,8 @@ positions(0,`
 `)
 positions(1,`
 棒銀 0 R28,S26,P25 飛車先に銀を進めて突破を狙う。
-原始棒銀 1 R28,S15,P25,P17,P77/R28,S25,P24 囲いを後回しにして銀を急いで繰り出す。
-早繰り銀 1 R28,S46,P36 銀を３七から４六へ進め、３五歩の仕掛けを狙う。
+原始棒銀 1 K59,R28,S15,P25,P17,P77/K59,R28,S25,P24 玉を初期位置に残し、囲う前に銀を繰り出す例。
+早繰り銀 1 R28,S46,P36 ４六銀と３六歩で３五歩の仕掛けを狙う。教材では銀を３七から進める。
 腰掛け銀 1 R28,S56,P57,P46 ５七歩のすぐ前に５六銀を置き、４五と６五の両方に利かせる。
 角換わり 0 R28,S77/R28,S88 序盤に双方の角を交換して持ち角で戦う。
 角換わり棒銀 1 R28,S26,S77,P25 角交換後、飛車先の銀で圧力をかける。
@@ -85,7 +85,7 @@ positions(2,`
 向かい飛車 0 R88 先手の飛車を８八に振る。後手が８二飛なら、両者の飛車が８筋に並ぶ。
 石田流 1 R76,P75,N77 ７五歩の後ろに７六飛を置き、７七桂で８五と６五を狙う。
 石田流本組み 2 R76,P75,N77,B97,S67 端角と桂を加えて七筋に力を集める。
-早石田 1 R78,P75,B88,P67 ７五歩で７筋の位を取り、角道を開けたまま７八飛と振る。
+早石田 1 R78,P75,B88,P67 ７五歩で７筋の位を取り、８八角の利きを通したまま７八飛と振る。
 升田式石田流 2 R76,P75,S67 角交換後に石田流へ組み替える。
 ゴキゲン中飛車 1 R58,P55,B88,P67,P76 角道を開け中央の位を取る積極策。
 ツノ銀中飛車 1 R58,S67,S47 銀を左右に並べ、中央を支える。
@@ -97,7 +97,7 @@ positions(2,`
 角交換四間飛車 1 R68,S88/R68,S77 角交換を利用して四間に振る。
 四間飛車銀冠 2 R68,K28,S27,G38 四間飛車から玉頭に厚い銀冠を作る。
 四間飛車高美濃 1 R68,K28,S38,G49,G47,P46 金を上げて四筋の攻防に備える。
-ダイレクト向かい飛車 2 R88,S77,P87 角交換後に直接八筋で向き合う。
+ダイレクト向かい飛車 2 R88,S77,P87/R88,P87 角交換後、四間飛車などを経由せず２八から８八へ直接振る。
 阪田流向かい飛車 2 R88,G77 角交換後、左金を前へ出す。
 ノーマル三間飛車 0 R78,P66,B77 角道を止めてじっくり組む三間飛車。
 三間飛車穴熊 2 R78,K19,L18,S28 三筋側の玉をさらに端まで運ぶ。
@@ -203,7 +203,7 @@ function earn(names){
  try{localStorage.setItem(key,JSON.stringify(data))}catch{toast('図鑑を保存できませんでした')}
 }
 const distance=(i,j)=>Math.max(Math.abs(i%9-j%9),Math.abs(Math.floor(i/9)-Math.floor(j/9)));
-function detect(E,before,s,m,moves){
+function detect(E,before,s,m,moves,prior){
  const side=before.turn,at=i=>side===1?i:80-i;
  const loc=(v,flip)=>at((v%10-1)*9+(flip?Math.floor(v/10)-1:9-Math.floor(v/10)));
  const hits=new Map(),b=s.b,a=before.b,to=m.to,from=m.from,drop=from<0,t=Math.abs(b[to]),cap=Math.abs(a[to]);
@@ -224,7 +224,13 @@ function detect(E,before,s,m,moves){
   }
   if(n==='角頭歩戦法'&&(ply>6||from!==loc(87)||to!==loc(86)))continue;
   if(n==='ひねり飛車'&&!moves.some((v,i)=>i%2===(ply-1)%2&&v.from===loc(26,false)&&v.to===loc(76,false)))continue;
-  if(n==='早石田'&&b[loc(44,false)]===-side)continue;
+  if(n==='原始棒銀'&&moves.some((v,i)=>i%2===(ply-1)%2&&v.from===loc(59)))continue;
+  if(n==='早石田'&&!E.attacks(b,loc(88),loc(33)))continue;
+  if(n==='ダイレクト向かい飛車'){
+   // Both bishops must already be in hand when the rook first leaves its home square.
+   if(from!==loc(28)||to!==loc(88)||!before.h[1][6]||!before.h[-1][6]||
+      moves.some((v,i)=>i<ply-1&&i%2===(ply-1)%2&&v.from===loc(28)))continue;
+  }
   if(n==='新石田流'&&(side!==1||ply!==7||prev?.from!==loc(84)||prev.to!==loc(85)||from!==loc(75)||to!==loc(74)))continue;
   if(n==='端角戦法'&&b[loc(76,false)]===7*side&&b[loc(75,false)]===side)continue;
   if(n==='筋違い角'&&(!drop||t!==6))continue;
@@ -271,17 +277,20 @@ function detect(E,before,s,m,moves){
   const line=b.slice();line[big[0]]=0;const second=E.targets(line,to).find(i=>line[i]*side<=-4);
   hit('田楽刺し',second!==undefined,[big[0],second]);
  }
+ // prior is the position immediately before the opponent's last move.
+ const pawnTradeAt=i=>prev?.to===i&&moves.at(-3)?.to===i&&
+   prior?.b[i]===side&&prior.b[prev.from]===-side&&a[i]===-side;
  if(t===1){
   const front=to-side*9,p=b[front]*side;
   hit('垂れ歩',drop&&rank<=4&&!p);hit('叩きの歩',drop&&p<0);
   hit('合わせの歩',drop&&p===-1);
-  hit('継ぎ歩',drop&&p===-1&&prev?.to===front&&moves.at(-3)?.to===front);
+  hit('継ぎ歩',drop&&pawnTradeAt(front));
   hit('焦点の歩',drop&&threats.length>=2);
   hit('端攻め',!drop&&to%9%8===0&&(p===-1||cap===1));
   hit('歩の突き捨て',!drop&&!cap&&p===-1);
   hit('底歩',drop&&rank===9&&p>0);
  }
- hit('飛車先の歩交換',t===7&&cap===1&&prev?.to===to&&moves.at(-3)?.to===to);
+ hit('飛車先の歩交換',t===7&&!drop&&from%9===to%9&&pawnTradeAt(to));
  hit('と金作り',m.promote&&t===9);hit('と金攻め',!m.promote&&t===9&&targets.length);
  hit('龍作り',m.promote&&t===15);hit('馬作り',m.promote&&t===14);
  hit('成香の攻め',m.promote&&t===10);
@@ -309,7 +318,7 @@ function detect(E,before,s,m,moves){
 }
 function collect(before,s,m,event){
  if(lesson||game.practice||review!==null)return event;
- const hits=detect(E,before,s,m,game.moves);
+ const hits=detect(E,before,s,m,game.moves,game.states.at(-3));
  if(event.name)hits.set(event.name,event.cells);
  const prior=game.states.at(-3),last=game.moves.at(-2);
  if(prior&&last&&last.to===m.to&&[6,7].includes(E.base(Math.abs(before.b[m.to])))&&E.base(Math.abs(prior.b[last.to]))+E.base(Math.abs(before.b[m.to]))===13)hits.set('飛車角交換',[m.to]);

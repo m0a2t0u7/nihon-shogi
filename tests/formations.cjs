@@ -3,7 +3,7 @@ const S=require('../scroll'),E=require('../engine'),assert=require('node:assert/
 const sq=v=>(v%10-1)*9+9-Math.floor(v/10);
 let done=0;
 for(const row of S.rows.filter(x=>x.shapes)){
- if(['パックマン','角頭歩戦法','新石田流','引き飛車'].includes(row.name))continue;
+ if(['ダイレクト向かい飛車','パックマン','角頭歩戦法','新石田流','引き飛車'].includes(row.name))continue;
  let ok=false;
  for(const shape of row.shapes){
   const s=E.initial();s.b.fill(0);for(const [k,v] of shape)s.b[sq(k)]=v;
@@ -34,15 +34,16 @@ check([[77,76],[13,14],[89,77]],'鬼殺し');
 check([[27,26],[83,84],[26,25],[84,85],[39,38],[13,14],[38,27],[14,15],[27,26]],'棒銀');
 
 function replay(line){
- let a=E.initial(),moves=[],hits;
+ let a=E.initial(),moves=[],hits,prior;
  for(const z of line.split(' ')){
   const m=E.legal(a).find(m=>(z.startsWith('P*')?m.from<0&&m.drop===1:m.from===sq(+z.slice(0,2)))&&m.to===sq(+z.slice(2))&&!m.promote);
   assert(m,z);moves.push(m);const b=E.apply(a,m);
-  hits=S.detect(E,a,b,m,moves);a=b;
+  hits=S.detect(E,a,b,m,moves,prior);prior=a;a=b;
  }
  return hits;
 }
 for(const [name,yes,no] of [
+ ['ダイレクト向かい飛車','7776 3334 8822 3122 2888','7776 3334 8822 3122 7988 8384 8877 1314 2868 9394 6888'],
  ['パックマン','7776 4344','7776 6364'],
  ['角頭歩戦法','7776 3334 8786','7776 3334 9796'],
  ['新石田流','7776 3334 7675 8384 2878 8485 7574','7776 3334 7675 8384 2878 8485 5948 5142 7574'],
@@ -60,4 +61,15 @@ for(const [name,coords] of [['松尾流穴熊',[[88,4],[79,4],[78,5],[67,5]]],['
 }
 const b=Array(81).fill(0);b[sq(56)]=4;b[sq(48)]=7;
 assert(!E.attacks(b,sq(56),sq(46))&&E.attacks(b,sq(56),sq(45))&&E.attacks(b,sq(48),sq(46)));
-console.log('100 patterns, 5 opening pairs, 2 castles and silver/rook coverage passed');
+
+const silverSacrifice='2726 8384 2625 8485 6978 4132 2524 2324 2824 P*23 2428 1314 3736 9394 3938 7162 3837 5354 3746 5142 4635 6364 3524 2324 ';
+assert(!replay(silverSacrifice+'P*25').has('継ぎ歩'));
+assert(!replay(silverSacrifice+'2824').has('飛車先の歩交換'));
+assert(replay('2726 8384 2625 8485 6978 4132 2524 2324 2824').has('飛車先の歩交換'));
+assert(replay('2726 8384 2625 8485 6978 4132 2524 2324 2824 P*23 2428 1314 3736 9394 3635 5142 3534 3334 P*35').has('継ぎ歩'));
+assert(!replay('5968 8384 4958 8485 6878 7162 2726 5354 2625 5142 3938 4132 3827 9394 2726 6364 2615').has('原始棒銀'));
+assert(replay('2726 8384 2625 8485 3938 3334 3827 2233 2726 7162 2615').has('原始棒銀'));
+assert(!replay('7776 3334 7675 8384 8977 5142 2878').has('早石田'));
+assert(replay('7776 3334 7675 8384 2878').has('早石田'));
+assert(replay('3736 8384 4746 8485 3948 3334 4847 5142 4645 7162 4746').has('早繰り銀'));
+console.log('100 patterns, legal opening pairs, two castles and pawn exchange controls passed');

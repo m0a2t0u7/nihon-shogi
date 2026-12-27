@@ -441,7 +441,7 @@ function noteFinish(){
   const seen=new Set();
   for(let i=0;i<Math.min(55,game.moves.length);i++){
    if(game.states[i].turn===game.human)continue;
-   for(const k of Scroll.detect(E,game.states[i],game.states[i+1],game.moves[i],game.moves.slice(0,i+1)).keys())
+   for(const k of Scroll.detect(E,game.states[i],game.states[i+1],game.moves[i],game.moves.slice(0,i+1),game.states[i-1]).keys())
     if([1,2,3].includes(Scroll.lookup.get(k)?.group))seen.add(k)
   }
   for(const k of seen)counts[k]=(counts[k]||0)+1;
