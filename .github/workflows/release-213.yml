@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.21.9
+name: Publish signed NihonShogi v2.22.0
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "c9491caf950909a5e0abac30b2748165aa0e4e05be3d7e5bd075a3d3ea2494b2  NihonShogi-v2.21.9.apk" | sha256sum -c -
-          gh release create v2.21.9 NihonShogi-v2.21.9.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.9' --notes '3手・5手詰めに分岐問題を各100問追加。正解後に別の応手でもう一度解けます。'
+          echo "7015e625137e543b22852af3c681e336311d14a077571805f0f40d655584a299  NihonShogi-v2.22.0.apk" | sha256sum -c -
+          gh release create v2.22.0 NihonShogi-v2.22.0.apk --target "$GITHUB_SHA" --title '将棋日和 v2.22.0' --notes '囲い・戦法の解説を更新し、石田流や嬉野流などの判定を修正。'
