@@ -1,6 +1,5 @@
-// Registered attacking turns only. For every candidate check, search for a
-// forced mate against all legal responses within the recorded remaining plies.
-// Uses the game's own rules. This is not a complete tsume composition judge.
+// Search every legal checking move and verify all continuations for branching problems.
+// The evaluator uses the same legal move generator as the game.
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const root=path.resolve(__dirname,'..');
 const assert=require('node:assert/strict');
@@ -86,7 +85,7 @@ for(const [depth,list] of Object.entries(practiceIds)){
  console.log('relative lines',new Set(codes).size,'defences',replies.length,
   'forced',replies.filter(d=>d.choices===1).length,
   'king moves',replies.filter(d=>d.king).length,'drops',replies.filter(d=>d.drop).length);
- assert.equal(rows.length,({1:300,3:103,5:67})[depth]);
+ assert.equal(rows.length,({1:300,3:203,5:167})[depth]);
  assert.equal(new Set(rows.map(t=>t.shape)).size,rows.length);
  for(const row of rows){
   assert.deepEqual(row.fault,[],row.title);
@@ -101,6 +100,36 @@ for(const [depth,list] of Object.entries(practiceIds)){
 }
 
 assert.equal(castleDefs.length,41);
-assert.equal(new Set(ids).size,470);
-assert.equal(new Set(info.map(x=>x.shape)).size,470);
-assert.equal(new Set(ids.map(i=>puzzleDefs[i][0])).size,470);
+assert.equal(new Set(ids).size,670);
+assert.equal(new Set(info.map(x=>x.shape)).size,670);
+assert.equal(new Set(ids.map(i=>puzzleDefs[i][0])).size,670);
+
+// Verify every reply, including drops and captures, against the legal move list.
+let branchCount=0,positionCount=0;
+for(const id of ids){
+ const def=puzzleDefs[id],lines=def.variations;
+ if(!lines)continue;
+ positionCount++;
+ memo=new Map();
+ const start=puzzle(...def).states[0];
+ assert(lines.length>1);
+ function visit(state,set,ply){
+  const moves=E.legal(state);
+  if(ply===def[4].length){
+   assert(E.check(state)&&!moves.length);
+   assert(!state.h[1].some(Boolean));
+   assert.equal(set.length,1);
+   branchCount++;return
+  }
+  const options=ply%2?moves:moves.filter(m=>win(state,m,def[4].length-ply));
+  if(ply%2===0)assert.equal(options.length,1,def[0]);
+  for(const m of options){
+   const matches=set.filter(line=>eq(line[ply],m));
+   assert(matches.length,def[0]);
+   visit(E.apply(state,m),matches,ply+1)
+  }
+ }
+ visit(start,lines,0)
+}
+assert.equal(positionCount,200);
+console.log('All replies covered',positionCount,branchCount);
