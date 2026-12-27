@@ -35,21 +35,21 @@ positions(0,`
 総矢倉 2 K88,G78,G67,S77,S57 右銀も中央の守備に回す厚い矢倉。
 矢倉穴熊 3 K99,L98,S88,G78,G67 矢倉の上部の厚みを残して玉を隅へ移す。
 菊水矢倉 2 K89,G78,G67,S88 玉を下段に置き、銀を引いて受ける。
-流れ矢倉 2 K88,S77,G67,G68 金を中央寄りに並べ、攻めに備える。
+流れ矢倉 2 K79,N77,S57,G67,G78/K88,N77,S57,G67,G78 左銀を中央の５七に運び、空いた７七に桂を跳ねる例。玉は７九のまま戦う形と８八へ入る形がある。
 カニ囲い 0 K69,G78,G58,S68 金銀を横に並べて矢倉への足場を作る。
 雁木 0 S67,S57,G78,G58,P66 二枚の銀を並べて中央を押さえる。
 金無双 1 K38,G48,G58,S28 二枚の金を並べる相振り飛車の守り。
 中住まい 0 K58,G78,G38 玉を一段上げて左右の金を広げる。
 中原囲い 1 K69,G78,G59,S48,S79 ６九玉と５九金を下段に置き、７八金と４八銀で支える。
 エルモ囲い 1 K78,S68,G79 ７八玉の下を７九金、横を６八銀で守る。
-ミレニアム 2 K89,N77,S78,G79 桂を跳ねた跡に玉を収め、角筋をかわす。
+ミレニアム 2 K89,N77,S88,G78,G67 桂を７七に跳ね、空いた８九に玉を入れる。図は８八銀と７八金・６七金で固めた例。
 松尾流穴熊 3 K99,L98,S88,G78,S79,G67 ８八銀と７九銀に、７八金と６七金を組み合わせる居飛車穴熊の代表形。
 ビッグ４ 3 K99,L98,S87,S77,G88,G78 ８七銀・７七銀の後ろを８八金・７八金で支える。金銀が２列に並ぶ四枚穴熊。
 串カツ囲い 2 K98,L99,S88,G78 香の上へ玉を置き、隅で守る。
-金開き 0 K59,G78,G38 玉の両側の金を左右へ開く。
-早囲い 1 K78,G68,S77,G58 玉を早く七八に移して囲いを整える。
-アヒル囲い 2 K59,G69,G49,S79,S39,B89,R29 下段に大駒も引いて横一線に構える。
-冒険王 3 K56,P55 玉を五六まで繰り出して中央で戦う大胆な形。
+金開き 0 K59,G78,G38 左右の金を７八と３八に開く。図は玉を５九に残した例。５八玉の中住まいと区別して表示する。
+早囲い 1 K78,S77,G69,G67,B79 矢倉へ急ぐ組み順。玉を６八から７八に運び、左金を６九に残したまま７九角と引く例。
+アヒル囲い 2 K58,S68,S48,G79,G39 ５八玉を６八銀・４八銀で挟み、その斜め後ろに７九金・３九金を置く低い構え。
+冒険王 3 K56,P55 アプリ内の呼称。５五歩の後ろに玉を５六まで進めた形。安全な囲いを勧めるものではない。
 `)
 positions(1,`
 棒銀 0 R28,S26,P25 飛車先に銀を進めて突破を狙う。
@@ -108,19 +108,19 @@ positions(2,`
 positions(3,`
 鬼殺し 2 N77,P76,B88,P67,R28 角道に桂を跳ね、急な攻めを狙う。
 嬉野流 1 S68,B79,P77,R28,P57 初手▲６八銀で７九を空け、７七歩を動かさずに角を引く。
-アヒル戦法 2 R29,B89,P27,P77 飛車と角を下段へ引き、相手の攻めを待つ。
+アヒル戦法 2 R26,B97,P77,K58,S68,S48,G79,G39 飛車を２六に浮かせ、角を９七に出して７七歩を残す例。玉の左右に銀を並べ、金を下段に置く。
 筋違い角 2 B45,P76,R28 角交換後に異なる色の筋へ角を打つ代表形。
 パックマン 2 P76,B88,p44 ▲７六歩に△４四歩と突き、８八の角で歩を取るように誘う後手の奇襲。
-端角戦法 1 B97,P96 角を端に上げて中央へ利かせる。
+端角戦法 1 B97,P96 ９六歩で空けた９七に角を出し、８六から７五へ斜めに利かせる例。
 地下鉄飛車 2 R19,L18,P16/R99,L98,P96/R19,L18,P15/R99,L98,P95 下段を通して飛車を端へ送る。
 角頭歩戦法 2 P86,B88,P76,p34/P86,B88,P77/P86,B88,P76 角の前の歩を早く突く。図は▲７六歩△３四歩▲８六歩の例。
 風車 2 R59,S47,S67,K38 飛車を下段に置き、左右への転換を狙う。
-右玉地下鉄飛車 3 K48,R99,L98 右に玉を置き、下段から逆の端を攻める。
+右玉地下鉄飛車 3 K48,R99,L98 アプリ内の呼称。自分の玉を４八に置き、下段を通って飛車を９九へ回した形。
 新石田流 2 R78,P74,B88,P67,p34,p85 早石田の出だしから、△８五歩に▲７四歩と仕掛ける代表形。
-中飛車大作戦 1 R58,P55,S56,S46 五筋へ両銀を集める攻めの形。
+中飛車大作戦 1 R58,P55,S56,S46 アプリ内の呼称。５八飛と５五歩に、５六銀・４六銀を組み合わせた形。
 一間飛車 1 R18,P16 一筋へ飛車を回し、端攻めに備える。
-九間飛車 2 R98,P96 左端からの飛車の突破を狙う。
-金上がり向かい飛車 2 G78,R88,P86 金で八筋を支えながら飛車を向ける。
+九間飛車 2 R98,P95/R98,P96 飛車を９筋に振る。図は９五まで歩を伸ばし、９八に飛車を構えた例。
+金上がり向かい飛車 2 G78,R88,P86 アプリ内の呼称。８八飛の隣に７八金を置き、８筋の歩を８六まで進めた形。
 `)
 function tactics(group,text){
  for(const line of text.trim().split('\n')){
@@ -221,6 +221,19 @@ function detect(E,before,s,m,moves,prior){
    if(!moves.some((v,i)=>own(i)&&v.from===loc(25)&&v.to===loc(24)&&
       moves[i+1]?.from===loc(23)&&moves[i+1]?.to===loc(24)&&
       moves[i+2]?.from===loc(28)&&moves[i+2]?.to===loc(24)))continue;
+  }
+  if(n==='早囲い'){
+   // Follow the king, not just the destination. Ignore moves made by the opponent.
+   let king=loc(59),route=[];
+   for(let j=(ply-1)%2;j<ply;j+=2){
+    if(moves[j].from===king){king=moves[j].to;route.push(king)}
+   }
+   if(route.length!==2||route[0]!==loc(68)||route[1]!==loc(78))continue;
+  }
+  if(n==="右玉地下鉄飛車"){
+   let arrival;
+   for(let j=ply-1;j>=0;j-=2)if(moves[j].to===loc(99)){arrival=moves[j];break}
+   if(!arrival||arrival.from<0||y(arrival.from)!==9||b[loc(99)]!==7*side)continue;
   }
   if(n==='角頭歩戦法'&&(ply>6||from!==loc(87)||to!==loc(86)))continue;
   if(n==='ひねり飛車'&&!moves.some((v,i)=>i%2===(ply-1)%2&&v.from===loc(26,false)&&v.to===loc(76,false)))continue;
@@ -341,7 +354,7 @@ function paint(el,i){
 function banner(item){
  const el=document.createElement('div');
  el.className='scrollArt';if(item.group===0)el.classList.add('fortP');el.dataset.r=item.r;
- el.innerHTML='<i></i><div><small>'+ranks[item.r]+'　·　'+groups[item.group]+(item.group===0?' 完成':'')+'</small><b>'+item.name+'</b></div>';
+ el.innerHTML='<i></i><div><small>'+ranks[item.r]+'　·　'+groups[item.group]+(item.name==='冒険王'?'・アプリ内の呼称':item.group===0?' 完成':'')+'</small><b>'+item.name+'</b></div>';
  // One illustration per technique in stable catalogue order. Inset each tile to avoid bleed.
  const sheet=Math.floor(item.id/16),tile=item.id%16;
  const offset=n=>((n*102+1)/308*100)+'%';

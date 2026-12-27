@@ -3,7 +3,7 @@ const S=require('../scroll'),E=require('../engine'),assert=require('node:assert/
 const sq=v=>(v%10-1)*9+9-Math.floor(v/10);
 let done=0;
 for(const row of S.rows.filter(x=>x.shapes)){
- if(['ダイレクト向かい飛車','パックマン','角頭歩戦法','新石田流','引き飛車'].includes(row.name))continue;
+ if(['早囲い','右玉地下鉄飛車','ダイレクト向かい飛車','パックマン','角頭歩戦法','新石田流','引き飛車'].includes(row.name))continue;
  let ok=false;
  for(const shape of row.shapes){
   const s=E.initial();s.b.fill(0);for(const [k,v] of shape)s.b[sq(k)]=v;
@@ -54,6 +54,18 @@ for(const [name,yes,no] of [
  assert(!replay(no).has(name),name);
  if(name!=='嬉野流')done++;
 }
+// Synthetic legal sequences with waiting moves, not model games.
+function setup(line){return replay(line.split(' ').map((m,i)=>(i?(i%2?'5142 ':'4251 '):'')+m).join(' '))}
+const early='7776 7968 6877 5968 6878 5756 6766 4958 5867 8879';
+assert(setup(early).has('早囲い'));
+assert(!setup(early.replace('5968','5958 5868')).has('早囲い'));
+assert(setup('3736 2937 4746 3948 4847 5948 4958 6968 7978 7776 8977 9998 2829 2999').has('右玉地下鉄飛車'));
+done+=2;
+const duck=setup('2726 2625 2826 9796 8897 5958 3948 7968 6979 4939');
+assert(duck.has('アヒル囲い')&&duck.has('アヒル戦法'));
+assert(setup('7776 6766 8877 9796 9695 2898').has('九間飛車'));
+assert(setup('7776 7968 5756 6857 6766 6978 4958 5867 5969 6979 8977').has('流れ矢倉'));
+assert(setup('7776 6766 8877 5968 6878 7759 8977 7889 7988 6978 4958 5867').has('ミレニアム'));
 assert.equal(done,100);
 for(const [name,coords] of [['松尾流穴熊',[[88,4],[79,4],[78,5],[67,5]]],['ビッグ４',[[87,4],[77,4],[88,5],[78,5]]]]){
  const board=new Map(S.lookup.get(name).shapes[0]);
