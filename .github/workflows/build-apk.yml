@@ -36,6 +36,15 @@ jobs:
         working-directory: android
         run: gradle assembleRelease --stacktrace
 
+      - name: Keep the unsigned build for offline verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3
+          compression-level: 0
+
       - name: Package signing input
         run: zip -j signing-input.zip android/app/build/outputs/apk/release/app-release-unsigned.apk
 
