@@ -40,7 +40,7 @@ global.location={reload(){reload=true}};
 const key=k=>'nihon-shogi-'+k;
 async function run(){
  const {openBackup}=await import('../backup.js');
- const records=Array.from({length:20},(_,i)=>fixture(i));
+ const records=Array.from({length:26},(_,i)=>fixture(i));
  Object.assign(global,{archive:records,game:records[0],pausedGame:null,busy:false,
   stats:{1:{win:1,lose:0,draw:0}},ranked:[{level:1,score:1}],solvedProblems:{金で仕留める:true},
   fx:{volume:34,level:2,voiceVolume:65,voice:true,enabled:true,cutin:true}});
@@ -50,7 +50,7 @@ async function run(){
  await nodes.backupSave.onclick();
  assert(file.name.endsWith('.json.gz'));
  const raw=await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();
- console.log('20 games x 100 moves:',Buffer.byteLength(raw),'bytes ->',file.size,'bytes');
+ console.log('26 games x 100 moves:',Buffer.byteLength(raw),'bytes ->',file.size,'bytes');
  const load=async blob=>{nodes.backupLoad.onclick();nodes.backupFile.files=[blob];await nodes.backupFile.onchange()};
  nodes.backupFile.click=()=>{};
  localStorage.setItem(key('theme'),'orbit');
@@ -58,8 +58,9 @@ async function run(){
  localStorage.removeItem(key('mine'));
  const old=new Map(storage);
  const bad=JSON.parse(raw);bad.data.game.moves[0].to=-100;
+ const invalidPins=JSON.parse(raw);invalidPins.data.extra.weakPins.push(-1);
  const alien=JSON.parse(raw);alien.data.unrelated='corrupted';
- for(const blob of [new Blob(['{}']),new Blob([JSON.stringify(bad)]),new Blob([JSON.stringify(alien)]),file.slice(0,-8),new Blob([' '.repeat(2097153)])]){
+ for(const blob of [new Blob(['{}']),new Blob([JSON.stringify(invalidPins)]),new Blob([JSON.stringify(bad)]),new Blob([JSON.stringify(alien)]),file.slice(0,-8),new Blob([' '.repeat(2097153)])]){
   await load(blob);assert(nodes.backupConfirm.hidden);assert.deepEqual(storage,old);
  }
  await load(new Blob([raw]));assert.equal(nodes.backupConfirm.hidden,false);

@@ -65,7 +65,12 @@ async function unpack(file){
  requireValid(Array.isArray(d.ladder)&&d.ladder.length<=30&&d.ladder.every(r=>integer(r?.level)&&Shogi.ladder[r.level-1]&&[0,.5,1].includes(r.score)));
  requireValid(object(d.stats)&&Object.entries(d.stats).every(([k,v])=>/^\d{1,2}$/.test(k)&&object(v)&&[v.win,v.lose,v.draw].every(integer)));
  requireValid(object(d.learning)&&Object.values(d.learning).every(v=>v===true));
- if(d.extra!==undefined)requireValid(object(d.extra)&&JSON.stringify(d.extra).length<300000);
+ if(d.extra!==undefined){
+  requireValid(object(d.extra)&&JSON.stringify(d.extra).length<300000);
+  for(const key of ['weakPins','retry','todayWins']){
+   if(key in d.extra)requireValid(Array.isArray(d.extra[key])&&d.extra[key].every(integer));
+  }
+ }
  if('options' in d)requireValid(object(d.options)&&!Object.hasOwn(d.options,'__proto__')&&['favorites','sets','days'].every(k=>!(k in d.options)||Array.isArray(d.options[k])));
  if('workbook' in d){
   const w=d.workbook;
@@ -126,8 +131,20 @@ function replace(data){
 function count(d){
  return d.archive.length+Number(!!d.game.moves.length&&!d.archive.some(g=>g.started===d.game.started));
 }
+function ids(a){return Array.isArray(a)?[...new Set(a.filter(integer))]:[]}
+function savedPins(extra){
+ // Old versions had a combined list. Keep every old entry when its origin is unknown.
+ return ids(extra?.weakPins??extra?.retry)
+}
+function mergePins(d){
+ if(!d.extra)return 0;
+ const current=read().extra,pins=savedPins(d.extra);
+ const merged=[...new Set([...pins,...savedPins(current)])];
+ d.extra.weakPins=merged;
+ return merged.length-pins.length
+}
 function describe(d){
- return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア　苦手に保存 '+(Array.isArray(d.extra?.weakPins)?d.extra.weakPins.length:Array.isArray(d.extra?.retry)?d.extra.retry.length:0)+'問'+(d.stats?'　戦績 '+Object.keys(d.stats).length+'区分・図鑑 '+Object.keys(d['scroll-v1']||{}).length+'件・称号 '+(d.workbook?.titles?.length||0)+'件・教材 '+['lines','mates','positions'].reduce((a,k)=>a+(d.workbook?.[k]?.length||0),0)+'件・アイコン '+['mine','other'].filter(k=>k in d).length+'件・設定 '+['options','theme','sound','fx','piece-style','upright','autoplay-speed','confirm'].filter(k=>k in d).length+'項目':'');
+ return '棋譜 '+count(d)+'局　学び '+Object.keys(d.learning).length+'件クリア　苦手に保存 '+savedPins(d.extra).length+'問　自動復習 '+ids(d.extra?.retry).length+'問'+(d.stats?'　戦績 '+Object.keys(d.stats).length+'区分・図鑑 '+Object.keys(d['scroll-v1']||{}).length+'件・称号 '+(d.workbook?.titles?.length||0)+'件・教材 '+['lines','mates','positions'].reduce((a,k)=>a+(d.workbook?.[k]?.length||0),0)+'件・アイコン '+['mine','other'].filter(k=>k in d).length+'件・設定 '+['options','theme','sound','fx','piece-style','upright','autoplay-speed','confirm'].filter(k=>k in d).length+'項目':'');
 }
 export function openBackup(){
  modal('バックアップ・復元',`
@@ -140,7 +157,7 @@ export function openBackup(){
  <input type="file" hidden id="backupFile">
  <p id="backupMessage" class="fulltext" role="status"></p>
  <div id="backupConfirm" hidden>
- <p class="muted">復元前の状態を端末内に自動保存し、対象データを置き換えます。残したい場合は、先に「端末に保存」を押してください。</p>
+ <p class="muted">復元前の状態を端末内に自動保存し、対象データを置き換えます。「苦手に保存」は両方を合わせ、同じ問題は1件にまとめます。ほかのデータを残したい場合は、先に「端末に保存」を押してください。</p>
  <button class="primary full" id="backupApply">置き換えて再読み込み</button>
  <button class="outline full" id="backupCancel">キャンセル</button></div>`);
  const status=$('backupMessage'),saveBtn=$('backupSave'),loadBtn=$('backupLoad'),input=$('backupFile');
@@ -157,9 +174,10 @@ export function openBackup(){
    if(!active())return;
    const stamp=new Date(body.saved).toISOString().replace(/[-:]/g,'').slice(0,15);
    const name='nihon-shogi_'+stamp+'.json'+(file.type==='application/gzip'?'.gz':'');
-   download(file,name,file.type);
+   const result=await download(file,name,file.type);
+   if(!active())return;
    info.textContent=describe(body.data)+'・'+(file.size/1024).toFixed(1)+' KB';
-   if(!incoming)status.textContent='読み戻し確認済みで保存しました。ダウンロード先をご確認ください。';
+   if(!incoming)status.textContent=result?fileMessage(result):'読み戻しを確認しました。';
   }catch{info.textContent='保存できませんでした。端末の空き容量とブラウザの保存許可をご確認ください。'}
   finally{lock(false)}
  };
@@ -183,7 +201,8 @@ export function openBackup(){
    const body=await unpack(file);
    if(!active())return;
    incoming=body.data;
-   status.textContent=new Date(body.saved).toLocaleString('ja-JP')+' 作成 ｜ '+describe(incoming);
+   const kept=mergePins(incoming);
+   status.textContent=new Date(body.saved).toLocaleString('ja-JP')+' 作成 ｜ '+describe(incoming)+(kept?'（今の端末で保存した'+kept+'問を追加）':'');
    confirmBox.hidden=false;
    confirmBox.scrollIntoView({block:'nearest'});
   }catch(e){
@@ -198,10 +217,10 @@ export function openBackup(){
    const old=snapshot();
    await accessCopies({file:await pack(old),saved:old.saved});
    if(!active()||!incoming){lock(false);return}
-   replace(incoming)
+   mergePins(incoming);replace(incoming)
   }
   catch{lock(false);status.textContent='復元できませんでした。端末の空き容量とブラウザの保存許可をご確認ください。';confirmBox.hidden=true;return}
-  lock(true);location.reload();
+  lock(true);globalThis.restoringShogi=true;location.reload();
  };
 }
 

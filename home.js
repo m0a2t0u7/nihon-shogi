@@ -327,7 +327,15 @@
  document.querySelectorAll('dialog[open]').forEach(mountDock);
  const back=window.shogiBack||(()=>false);
  window.shogiBack=()=>{
-  if(document.querySelector('dialog[open]'))return back();
+  const top=document.activeElement?.closest('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1);
+  if(top){
+   if(back())return true;
+   if(top.requestClose)top.requestClose();
+   else if(top.dispatchEvent(new Event('cancel',{cancelable:true})))top.close();
+   return true
+  }
+  if(!home.hidden&&profile&&currentPage!==0){draw(true);return true}
+  if(home.hidden&&!$('moveChoice').hidden){clearChoice();selected=null;render();return true}
   if(home.hidden){enter();return true}
   if(profile){draw(false);return true}
   return false;

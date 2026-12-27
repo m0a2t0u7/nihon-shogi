@@ -111,8 +111,11 @@ const Salon=(()=>{
 
  function unlock(notify=false){
   const old=peak,was=earned();
-  const current=E.ladder.findIndex(p=>p.rank===standing(ranked).split('（')[0])+1;
-  peak=Math.max(peak,[0,1,2,3,4,5,6,7,8,9,10,11,12,1,1,2,3,4,12,12,12,12,12][current]||0);
+  // The original 12 reward thresholds are rank IDs, not ladder positions.
+  // Honour an earned promotion even after older games leave the rating window.
+  const estimate=standing(ranked).split('（')[0];
+  const rank=Math.max(badges.best,E.ordered.findIndex(p=>p.rank===estimate)+1);
+  for(let id=1;id<=12;id++)if(E.lv(id)<=rank)peak=Math.max(peak,id);
   try{
    const saved=Number(localStorage.getItem('nihon-shogi-best-rank'));
    if(Number.isInteger(saved)&&saved>=0&&saved<=12)peak=Math.max(peak,saved);
@@ -343,7 +346,10 @@ const Salon=(()=>{
     if(target)body.scrollTop+=target.getBoundingClientRect().top-body.getBoundingClientRect().top-nav.offsetHeight-5;
    };
    nav.firstChild.onchange=e=>{if(e.target.value)go(e.target.value);e.target.selectedIndex=0};
-   nav.lastChild.onclick=()=>go(selected);
+   nav.lastChild.onclick=()=>{
+    const live=tab==='rooms'?'[data-stage="'+current+'"]':'[data-face="'+(tab==='other'?other:mine)+'"]';
+    go(body.querySelector(live)?live:selected)
+   };
    body.prepend(nav);
   }
   if(tab==='rooms'){

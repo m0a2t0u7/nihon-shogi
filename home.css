@@ -311,7 +311,7 @@ button:focus-visible{outline:3px solid #ffe394;outline-offset:-3px}
 #modalBody :is(#openStats,#importRecord){flex-direction:column;justify-content:center;text-align:center;gap:4px;margin:0;padding:7px 2px}
 #modalBody :is(#openStats,#readNow,#againP){background:#dceee5;color:#123f34;border-color:#afd6c4;font-weight:700}
 #modalBody #openBackup{background:#374338;color:#ffedc3}
-#modalBody:has(#nickname) h3,#modalBody:has(#startGame) label[for]{font-size:15px;color:#f5d294;font-weight:650;margin:15px 0 6px;display:block}
+#modalBody:has(#nickname) h3,#modalBody:has(#matchChoice) label[for]{font-size:15px;color:#f5d294;font-weight:650;margin:15px 0 6px;display:block}
 #modalBody .toggleP,#modalBody #fxPanel label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;padding:10px 12px;background:#303d35;border-radius:9px;margin:5px 0;min-height:50px;font-size:15px;line-height:1.45;color:#f5f6ed}
 #modalBody .toggleP:has(:checked),#modalBody #fxPanel label:has(:checked){background:#18513e;box-shadow:inset 3px 0 #a6e1be}
 #modalBody :is(.toggleP,#fxPanel) input[type=checkbox]{width:23px;height:23px;flex:none;accent-color:#9cdeba;margin:0}
@@ -441,7 +441,7 @@ body dialog:is(#modal,#codexBook)[open]>button.reachClose:active{background:#e8b
 #studyStart .depthRow details{margin:0;padding:0;border:0;background:transparent;color:inherit}
 #studyStart .depthRow summary{text-align:center;border-top:1px solid #dedacb;font-size:14px;font-weight:bold;padding:11px!important}
 #studyStart .depthRow .choicegrid{background:#1c312b;padding:6px}
-#studyStart :is(#fiveStart,#retryStudy){background:#fedb94;color:#332005;width:100%;padding:9px 4px;min-height:46px;border-radius:10px;margin:3px 0;font-weight:bold;font-size:14px}
+#studyStart #fiveStart{background:#fedb94;color:#332005;width:100%;padding:9px 4px;min-height:46px;border-radius:10px;margin:3px 0;font-weight:bold;font-size:14px}
 #studyStart .studyCats button{padding:10px 3px;font-size:15px;border-radius:12px}
 #studyStart .studyCats small{color:inherit;line-height:1.4}
 #lobby .pair #studyMe{font-size:clamp(14px,4.2vw,19px);gap:5px}
@@ -634,3 +634,55 @@ body #boardContext #saveWeak[aria-pressed=true]{background:#25493d;color:#fff}
 #lobby .dawn .fullScene{display:block;position:absolute;inset:0;width:100%;mask-image:none;-webkit-mask-image:none}
 #lobby .dawn.illustrated>i:not(.hdScene),.roomArt.detailScene,
 #facePreview:not(.roomView)>i,.boardframe .scrollArt>i,#codexBook .folio .scrollArt>i{filter:url(#inkDetail)}
+
+/* v2.21.7 — keep personal bookmarks and the automatic queue side by side. */
+#studyStart .reviewChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 12px}
+#studyStart .reviewChoices button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 2px;text-align:left;font-size:clamp(13px,3.6vw,16px);line-height:1.45;padding:10px;min-width:0;border-radius:12px;color:#fff;background:#164f41;border:1px solid #78a996}
+#studyStart .reviewChoices button b{color:#ffe29c;white-space:nowrap}
+#studyStart .reviewChoices small{grid-column:1/-1;display:block;font-size:12px;color:#f3faf5}
+#studyStart .reviewChoices #retryStudy{color:white;background:#2d3d43;border-color:#7a929a}
+#studyStart .tsumeRules{margin:0 0 16px}
+#studyStart .tsumeRules summary{min-height:44px;line-height:1.45;font-size:14px}
+#studyStart .tsumeRules p{font-size:14px;line-height:1.7}
+#studyStart #fiveStart small{display:block;font-size:13px;line-height:1.45;color:inherit}
+#studyStart #fiveStart{height:auto;line-height:1.5;padding:9px 4px}
+.weakRow button:first-child{padding:9px 12px;line-height:1.5}
+.weakRow small{display:block;font-size:13px;color:#f4daa9}
+body #boardContext:has(#saveWeak){align-items:center;gap:4px}
+body #boardContext #saveWeak{border-color:#c49750;color:#ffdfa2}
+body #boardContext #saveWeak[aria-pressed=true]{color:#fff;background:#145641;border-color:#9adbbd}
+body #boardContext:has(#saveWeak) button{min-height:44px}
+@media(max-width:370px){
+ #studyStart .reviewChoices button{grid-template-columns:1fr;align-content:start;padding:8px;font-size:14px}
+ #studyStart .reviewChoices small{line-height:1.35}
+ body #boardContext:has(#saveWeak) button{font-size:12px;min-width:40px;padding:0 4px}
+ body #boardContext:has(#saveWeak) span{font-size:12px;min-width:0}
+}
+body #puzzleStrip #mateInfo{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;line-height:1.4;gap:1px;padding:3px 10px}
+body #mateInfo strong{display:flex;justify-content:space-between;width:100%;color:#ffe7af;font-size:14px}
+body #mateInfo strong::after{content:'解説を見る ›';font-weight:500;font-size:13px}
+body #mateInfo span{max-width:100%;font-size:clamp(12px,3.6vw,15px);white-space:nowrap}
+#mateDetail p:first-child{color:#ffdf99;font-weight:700}
+#mateDetail p{line-height:1.75;margin:10px 0}
+
+#salonBody{scroll-padding-block:56px 10px}
+#salonBody .faces button{touch-action:manipulation}
+@media (max-width:760px){
+ body header #playNav,body header #learnNav{min-width:40px}
+ body header #sound{min-height:40px}
+ .room .table .player .avatar{position:relative}
+ .room .table .player .avatar::before{content:"";position:absolute;inset:-2px}
+}
+
+/* Reserve a scrollable area above the fixed navigation on the profile. */
+#lobby:has(.myPage){bottom:calc(63px + env(safe-area-inset-bottom));scroll-padding-bottom:12px}
+#lobby .myPage{padding-bottom:20px}
+body #modalBody #gameQuery,body #codexBook input[type=search],body #codexBook input:not([type]){
+ min-height:44px;background:#172820;color:#fff;border:1px solid #879d91;
+ border-radius:10px;font-size:16px;padding:7px 9px
+}
+#gameQuery::placeholder,#codexBook input::placeholder{color:#c1d0c9;opacity:1}
+body:has(#mateInfo) #toast:not(.show){transition:none;visibility:hidden}
+@media(min-width:900px){
+ #lobby .fujiTop #personal{flex:0 1 calc(53% - 125px);margin-right:auto}
+}
