@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.21.7
+name: Publish signed NihonShogi v2.21.8
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "adfaa7e22fd8128e7e1fadf72a7bfd23367680c48d5d2d65b8b805636c2e52ad  NihonShogi-v2.21.7.apk" | sha256sum -c -
-          gh release create v2.21.7 NihonShogi-v2.21.7.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.7' --notes '苦手に保存と自動復習を区別し、復元時の重複を整理。詰将棋470問の出題順、練習の戦績集計、対局再開とAndroidのファイル操作を改善しました。'
+          echo "f4fc191eef247aa9838403b8d94ea1089d256586b0523bb0b89753af6259d0f2  NihonShogi-v2.21.8.apk" | sha256sum -c -
+          gh release create v2.21.8 NihonShogi-v2.21.8.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.8' --notes '稽古や設定の画面を開いたときに上部に光が出る問題を修正。'

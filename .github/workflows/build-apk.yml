@@ -46,18 +46,6 @@ jobs:
           retention-days: 3
           compression-level: 0
 
-      - name: Prepare matching offline APK verification tools
-        run: |
-          set -eu
-          cd "$(ls -d "$ANDROID_HOME"/build-tools/[0-9]* | sort -V | tail -1)"
-          mkdir -p "$RUNNER_TEMP/verify"
-          cp lib/apksigner.jar NOTICE.txt "$RUNNER_TEMP/verify/"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: offline-verifier
-          path: ${{ runner.temp }}/verify/
-          retention-days: 1
-
       - name: Package signing input
         run: zip -j signing-input.zip android/app/build/outputs/apk/release/app-release-unsigned.apk
 
