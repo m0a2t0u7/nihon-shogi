@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.22.1
+name: Publish signed NihonShogi v2.22.2
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "c518895a24f591586d7bf3068b2f9331a34356939d94311e89fb9cf6faf7f5d8  NihonShogi-v2.22.1.apk" | sha256sum -c -
-          gh release create v2.22.1 NihonShogi-v2.22.1.apk --target "$GITHUB_SHA" --title '将棋日和 v2.22.1' --notes '戦術図鑑の８項目を修正。穴熊の配置、銀の利き、序盤の手順判定を改善。'
+          echo "5e3fc4d4dfb4ab67738230cda62955c953d075c235243028e3ebf6287403aaf4  NihonShogi-v2.22.2.apk" | sha256sum -c -
+          gh release create v2.22.2 NihonShogi-v2.22.2.apk --target "$GITHUB_SHA" --title '将棋日和 v2.22.2' --notes '原始棒銀、早石田、ダイレクト向かい飛車、継ぎ歩、飛車先の歩交換の判定と早繰り銀の解説を改善。'
