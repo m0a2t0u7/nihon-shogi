@@ -343,18 +343,21 @@
  enter();
 })();
 
-// Play feedback in the current top layer, independent of button replacement.
+// Animate only a real tap on a button that survives in the same view.
 document.addEventListener('click',event=>{
+ if(!event.isTrusted||event.detail===0)return;
  const key=event.target.closest?.('button');
  if(!key||key.disabled||key.closest('#board')||!key.animate||!fx.enabled||extras.eco||
     document.body.classList.contains('plus-reduce')||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const rect=key.getBoundingClientRect();
  if(!rect.width)return;
+ const origin=key.closest("dialog[open]")||document.body;
  const x=event.detail?event.clientX:rect.left+rect.width/2;
  const y=event.detail?event.clientY:rect.top+rect.height/2;
  key.animate([{scale:'1'},{scale:'.965',offset:.27},{scale:'1.012',offset:.75},{scale:'1'}],{duration:210,easing:'ease-out'});
  requestAnimationFrame(()=>{
   const layer=Array.from(document.querySelectorAll('dialog[open]')).find(d=>d.contains(document.activeElement))||document.body;
+  if(layer!==origin||!key.isConnected||!key.getClientRects().length)return;
   const ring=document.createElement('span');
   ring.className='tapGold';ring.setAttribute('aria-hidden','true');
   ring.style.left=x+'px';ring.style.top=y+'px';
