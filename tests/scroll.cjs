@@ -20,11 +20,21 @@ for(const side of [1,-1]){
  const fork=S.detect(E,s,E.apply(s,n),n,[n]);
  for(const key of ['両取り','ふんどしの桂','王手飛車取り','王手'])assert(fork.has(key),key);
 }
-const data=new Map(),ctx={E,Scroll:S,window:{},ranked:[],localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},standing:r=>r[0]||'未対局'};
+const data=new Map(),ctx={E,Scroll:S,window:{},badges:{best:0},ranked:[],localStorage:{getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)},standing:r=>r[0]||'未対局'};
 vm.runInNewContext(fs.readFileSync('salon.js','utf8')+';this.api=Salon',ctx);
 for(let i=0;i<12;i++){
  ctx.ranked=[E.ladder[i].rank+'（暫定）'];ctx.api.unlock();
  assert.equal(data.get('nihon-shogi-best-rank'),i+1);
  ctx.ranked=[];ctx.api.unlock();assert.equal(data.get('nihon-shogi-best-rank'),i+1);
 }
-console.log('155 entries, both seats, knight fork and 12 permanent rewards passed');
+// A certified rank also unlocks the reward when the recent game list is empty.
+const restored={...ctx,window:{},badges:{best:0},ranked:[]};
+data.clear();
+vm.runInNewContext(fs.readFileSync('salon.js','utf8')+';this.api=Salon',restored);
+for(let n=1;n<=27;n++){
+ restored.badges.best=n;
+ restored.api.unlock();
+ const tiers=E.ordered.slice(0,n).filter(p=>p.id<=12).length;
+ assert.equal(data.get('nihon-shogi-best-rank'),tiers);
+}
+console.log('155 entries, both seats, knight fork, 12 permanent rewards, 27 certified ranks passed');
