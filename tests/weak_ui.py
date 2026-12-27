@@ -1,0 +1,61 @@
+"""Run from repository root with Playwright and Chrome, using isolated browser contexts."""
+import os
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+srv=ThreadingHTTPServer(('127.0.0.1',0),SimpleHTTPRequestHandler)
+Thread(target=srv.serve_forever,daemon=True).start()
+pw=sync_playwright().start()
+options = {"executable_path":os.environ["CHROME_BIN"]} if "CHROME_BIN" in os.environ else {"channel":"chrome"}
+b=pw.chromium.launch(**options)
+for w in [320,390,540,1280]:
+ p=b.new_page(viewport=dict(width=w,height=780),has_touch=True)
+ p.set_default_timeout(7000)
+ errors=[]
+ p.on("pageerror",lambda e: errors.append(e))
+ p.goto(f'http://127.0.0.1:{srv.server_port}')
+ def tap(s):p.locator(s).tap()
+ tap('#dockLearn')
+ p.locator('.depthGo').first.tap()
+ def drop(i):
+  tap('#handBottom button')
+  p.locator('#board .cell').nth(i).tap()
+ drop(40)
+ assert "もう一歩" in p.locator("body").inner_text()
+ tap('#saveWeak')
+ tap('#againPuzzle')
+ drop(13)
+ assert "正解！" in p.locator("body").inner_text()
+ assert p.locator("#saveWeak").inner_text()=="保存済み・解除"
+ assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+ p.reload()
+ tap('#dockLearn')
+ assert "1問" in p.locator("#weakStudy").inner_text() and "0問" in p.locator("#retryStudy").inner_text()
+ tap("#closeModal")
+ tap("#pageMe")
+ p.locator(".myTabs button").last.tap()
+ tap("#copyMe")
+ with p.expect_download() as dl:tap("#backupSave")
+ path=dl.value.path()
+ p.reload()
+ tap("#dockLearn")
+ tap('#weakStudy')
+ assert "金で仕留める" in p.locator("#modalBody").inner_text()
+ tap('[data-remove-weak]')
+ assert '0問' in p.locator('#weakStudy').inner_text()
+ p.reload()
+ tap('#pageMe')
+ p.locator(".myTabs button").last.tap()
+ tap('#copyMe')
+ with p.expect_file_chooser() as fc:tap('#backupLoad')
+ fc.value.set_files(path)
+ with p.expect_navigation():tap('#backupApply')
+ tap('#dockLearn')
+ tap('#weakStudy')
+ assert '金で仕留める' in p.locator('[data-open-weak]').inner_text()
+ assert not errors, errors
+ print(w,'pass')
+ p.context.close()
+b.close()
+pw.stop()
+srv.shutdown()
