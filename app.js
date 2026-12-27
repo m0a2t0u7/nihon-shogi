@@ -1061,7 +1061,8 @@ function askInternal(state,options,pv,callback){stopAutoplay();stopAI();busy=tru
 function maybeAI(){if(Plus.turn())return;if(game.mode!=='ai'||game.state.turn===game.human||game.result||lesson||review!==null)return;if(E.declaration(game.state)){result(`${game.state.turn===1?'先手':'後手'}の宣言勝ち`,game.state.turn,'入玉の宣言条件を満たしました。');render();return}const level=game.level,pace={fast:.5,standard:1,deep:2.1}[game.pace||'standard'];askEngine(game.state,{ms:Math.round(Math.min(E.ladder[level-1].ms*pace,game.prefs?.clock===4?7600:Infinity)),depth:E.ladder[level-1].depth,level,ladderGame:true,minReply:pace<1?260:pace>1?700:460},false,r=>{if(r.move&&E.legal(game.state).some(m=>JSON.stringify(m)===JSON.stringify(r.move)))makeMove(r.move);else finishCheck()})}
 function steppedHint(s,r){
  const line=verifiedLine(s,r),m=line[0];if(!m)return toast('合法な候補を取得できませんでした。');
- const idea=E.check(s)?'まず王手を防ぎましょう。':E.check(E.apply(s,m))?'王手をかける方法を探しましょう。':s.b[m.to]?'取りに行ける相手の駒があります。':m.promote?'駒を成れる場所を探しましょう。':m.from<0?'持ち駒を使える場所を考えましょう。':gain(s,m).some(i=>s.b[i]*s.turn>0&&Math.abs(s.b[i])!==8)?'味方の駒に新しくひもを付ける（守りを増やす）手を探しましょう。':gain(s,m).some(i=>s.b[i]*s.turn<0)?'相手の駒に新たに利きを向ける手を探しましょう。':'動かした後、どのマスに利くかを考えましょう。';
+ const ray=openedLine(s,m);
+ const idea=E.check(s)?'まず王手を防ぎましょう。':E.check(E.apply(s,m))?'王手をかける方法を探しましょう。':s.b[m.to]?'取りに行ける相手の駒があります。':m.promote?'駒を成れる場所を探しましょう。':ray?ray.piece+'の通り道をふさいでいる味方の駒を探しましょう。':m.from<0?'持ち駒を使える場所を考えましょう。':gain(s,m).some(i=>s.b[i]*s.turn>0&&Math.abs(s.b[i])!==8)?'味方の駒に新しくひもを付ける（守りを増やす）手を探しましょう。':gain(s,m).some(i=>s.b[i]*s.turn<0)?'相手の駒に新たに利きを向ける手を探しましょう。':'動かした後、どのマスに利くかを考えましょう。';
  const originKey=E.key(s);
  const stillCurrent=()=>playable()&&game.state===s&&E.key(game.state)===originKey;
  const reveal=()=>{if(!stillCurrent())return;hintLine=line;hintEngine=r.engine||'internal';hintOrigin=E.key(s);hintMarks=[m.from,m.to];render()};

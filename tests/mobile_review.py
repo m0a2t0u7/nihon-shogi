@@ -37,7 +37,7 @@ def close():
  if L('#modal').is_visible():T('closeModal')
 def match():
  scan('home');T('matchMe');T('autoMatch');scan('start');T('startGame');T('hint')
- L('#hintNextLab').wait_for(timeout=50000);scan('hint1');T('hintNextLab');print('piece',L('#hintPieceLab').inner_text());T('hintNextLab');print('hint',L('#hintPanel').inner_text()[:95]);scan('hint3')
+ L('#hintNextLab').wait_for(timeout=50000);scan('hint1');print('idea',L('#modalBody').inner_text()[:65]);T('hintNextLab');print('piece',L('#hintPieceLab').inner_text());T('hintNextLab');print('hint',L('#hintPanel').inner_text()[:95]);scan('hint3')
  for i in range(2):
   C(56);C(47);p.wait_for_function("document.querySelector('#boardLast').innerText.includes('2手目')",timeout=20000)
   print('AI',L('#boardLast').inner_text())
@@ -113,6 +113,30 @@ def puzzles():
  f.value.set_files(path);L('#backupApply').wait_for();scan('restore')
  with p.expect_navigation(wait_until='domcontentloaded',timeout=60000):T('backupApply')
  T('dockLearn');T('weakStudy');assert '金で仕留める' in L('#modalBody').inner_text()
+def icons():
+ def enter():
+  T('pageMe');L('.myTabs button').nth(1).tap();T('faceMe')
+ def photo(name):
+  if os.getenv('SCREEN'):p.screenshot(path='../'+name+str(w)+'.png')
+ enter()
+ gallery=L('#faceGallery button')
+ assert gallery.count()==24
+ print(L('.faceFilters>div').inner_text())
+ photo('pick');scan('pick')
+ gallery.nth(2).tap();T('confirmFace');chosen=L('#facePreview b').inner_text()
+ L('#faceGenre').select_option('all')
+ available=set(gallery.evaluate_all('es=>es.map(e=>e.dataset.face)'))
+ scan('ready');gallery.last.tap()
+ T('faceLocked');scan('locked');photo('locked')
+ locked=set(gallery.evaluate_all('es=>es.map(e=>e.dataset.face)'))
+ assert not available&locked and len(available|locked)==559
+ assert L('#confirmFace').is_disabled()
+ gallery.last.tap();assert L('#confirmFace').is_disabled()
+ print('groups',len(available),len(locked),L('#facePreview').inner_text())
+ T('faceReady');assert L('#facePreview b').inner_text()==chosen
+ p.reload(wait_until='domcontentloaded',timeout=60000);enter()
+ assert L('#facePreview b').inner_text()==chosen and L('#confirmFace').is_disabled()
+ print('retained',chosen)
 for w in [int(sys.argv[2])] if len(sys.argv)>2 else [390,540]:
  p=b.new_page(viewport=dict(width=w,height=820),has_touch=True)
  errors=[]

@@ -373,59 +373,71 @@ const Salon=(()=>{
    body.innerHTML='<p>「新しい対局」でAIの強さを選ぶと、相手が変わります。</p>'+E.ordered.map((p,i)=>`<article class="rival" data-rival="${i}" aria-current="${p.id===game.level}"><i></i><div><b>${cast[rivalId(p.id)][0]}</b>　${p.rank}<br>${p.style}<br><small>「${motto(p.id)}」</small></div></article>`).join('');
    body.querySelectorAll('article').forEach((b,i)=>face(b.firstChild,rivalId(E.orderIds[i])));
   }else{
-   const section=(title,start,end)=>'<h3>'+title+'</h3><div class="faces">'+cast.slice(start,end).map(([name],j)=>`<button data-face="${start+j}" aria-pressed="${start+j===sid}"><i></i>${name}</button>`).join('')+'</div>';
-   const book=Scroll.history();
-   const cards=Scroll.rows.map(item=>({item,...emakiStatus(item,book)})).sort((a,b)=>Number(b.ready)-Number(a.ready));
-   const emakiOpen=cards.filter(c=>c.ready).length;
-   const heroOpen=Array.from({length:24},(_,j)=>unlocked(280+j,book)).filter(Boolean).length;
-   const classicOpen=Array.from({length:64},(_,j)=>unlocked(j,book)).filter(Boolean).length;
-   const newOpen=earned();
-   const allOpen=newcomers.length+emakiOpen+heroOpen+newOpen+classicOpen;
-   const allTotal=cast.length;
-   const totalBar='<div class="iconTotal"><strong>アイコン総数：解放済み '+allOpen+' / '+allTotal+'個</strong><small>新着 100/100 ＋ 絵巻 '+emakiOpen+'/'+cards.length+' ＋ 仲間 '+heroOpen+'/24 ＋ 新作 '+newOpen+'/'+count+' ＋ 従来 '+classicOpen+'/64</small></div>';
-   const artwork='<h3>カットイン絵巻　解放済み '+emakiOpen+' / '+cards.length+'</h3><p>演出図鑑で獲得するか、AI対局の記録が指定の局数に達すると選べます。現在 '+played()+'局</p><div class="faces emaki">'+cards.map(({item,label})=>'<button data-face="'+(304+item.id)+'" aria-pressed="'+(sid===304+item.id)+'"><i></i>'+item.name+'<small>'+label+'</small></button>').join('')+'</div>';
-   const fresh=families.map((title,k)=>'<section id="family'+k+'">'+section(title+'　25種',newFaceBase+25*k,newFaceBase+25*(k+1))+'</section>').join('');
-   body.innerHTML=totalBar+fresh+'<div id="oldEmaki">'+artwork+'</div>'+'<h3 id="heroGroup">旅の仲間　解放済み '+heroOpen+' / 24（AI戦績 '+played()+'局）</h3>'+section('対局で出会う24人',280,304)+'<div class="prize"><strong>新作（昇級・学び） 解放済み '+newOpen+' / '+count+'</strong><span>学び '+Plus.points()+' 件</span></div><p>昇級・昇段または学びで解放。学びは異なる問題の正解数です。</p>'+
-    tiers.map((t,k)=>'<h3>'+t+'</h3><div class="faces rewards">'+collection.map(({tier,label},n)=>tier!==k?'':'<button data-face="'+(64+n)+'" aria-pressed="'+(sid===64+n)+'"><i></i><b>'+label.slice(-3)+'</b></button>').join('')+'</div>').join('')+
-    section('従来の肖像　解放済み '+classicOpen+' / 64',0,64);
-   body.lastElementChild.id='originalFaces';
-   jump('アイコンを探す',[...families.map((t,k)=>[t,'#family'+k]),['カットイン絵巻','#oldEmaki'],['旅の仲間','#heroGroup'],['昇級・学び','.prize'],['従来の肖像','#originalFaces']],'[data-face="'+sid+'"]');
-   let pending=sid;
-   function inspect(i){
-    body.querySelector('[data-face="'+pending+'"]')?.setAttribute('aria-pressed','false');
-    pending=i;
-    body.querySelector('[data-face="'+i+'"]').setAttribute('aria-pressed','true');
-    const active=i===(tab==='other'?other:mine);
-    preview.innerHTML='<i></i><div aria-live="polite"><b></b><span><i></i>対局時</span></div><button class="primary" id="confirmFace"></button>';
-    preview.querySelector('b').textContent=cast[i][0];
-    preview.querySelectorAll('i').forEach(n=>face(n,i));
-    const ok=el('confirmFace');
-    ok.disabled=active;ok.textContent=active?'使用中':'決定';
-    ok.onclick=()=>{
-     if(!unlocked(i))return;
-     if(tab==='other')other=i;else mine=i;
-     save('nihon-shogi-'+tab,i);faces();
-     ok.textContent='使用中';ok.disabled=true;
-    };
+   const book=Scroll.history(),active=()=>tab==='other'?other:mine;
+   const pools=[[],[]];
+   cast.forEach((_,i)=>pools[unlocked(i,book)?0:1].push(i));
+   // Interleave illustration styles. IDs are stable across upgrades.
+   const picks=[0,459,510,490,280,536,4,469,502,523,281,541,6,481,514,492,282,553,2,464,505,517,283,557];
+   const group=i=>i>=newFaceBase?families[Math.floor((i-newFaceBase)/25)]:i>=304?'演出の絵巻':i>=280?'旅の仲間':i>=64?'昇級・学び':i>=base?'和の肖像':'どうぶつ';
+   function condition(i){
+    if(i>=304)return emakiStatus(Scroll.rows[i-304],book).label.replace('発動か','演出獲得 または ');
+    if(i>=280)return 'AI対局 '+milestones[i-280]+'局';
+    return rankName(needFor(i))+(i>=100?' または 学び'+Plus.target(i)+'件':'で解放');
    }
-   inspect(sid);
-   const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-    for(const en of entries){
-     if(!en.isIntersecting)continue;
-     const btn=en.target,idx=+btn.dataset.face;
-     if(!btn.dataset.painted){face(btn.firstChild,idx);btn.dataset.painted='1'}
-     io.unobserve(btn);
+   body.innerHTML='<div class="faceFilters"><div role="group" aria-label="使用状況"><button id="faceReady">使える '+pools[0].length+'</button><button id="faceLocked">未解放 '+pools[1].length+'</button></div><select id="faceGenre" aria-label="アイコンの種類"></select></div><div id="faceGallery" class="faces"></div>';
+   const gallery=el('faceGallery'),genre=el('faceGenre');
+   let mode=0;
+   function inspect(i){
+    gallery.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    gallery.querySelector('[data-face="'+i+'"]')?.setAttribute('aria-pressed','true');
+    preview.innerHTML='<i></i><div aria-live="polite"><b></b><span></span></div><button class="primary" id="confirmFace"></button>';
+    preview.querySelector('b').textContent=cast[i][0];
+    const note=preview.querySelector('span'),ok=el('confirmFace');
+    if(mode){
+     note.textContent=condition(i);note.className='faceNeed';
+     ok.textContent='未解放';ok.disabled=true;
+    }else{
+     note.innerHTML='<i></i>対局時';
+     ok.disabled=i===active();ok.textContent=ok.disabled?'使用中':'決定';
+     ok.onclick=()=>{
+      if(!unlocked(i))return;
+      if(tab==='other')other=i;else mine=i;
+      save('nihon-shogi-'+tab,i);faces();inspect(i);
+     };
     }
-   },{root:body,rootMargin:'240px'}):null;
-   body.querySelectorAll('[data-face]').forEach(b=>{
-    const i=+b.dataset.face;
-    if(io)io.observe(b);else face(b.firstChild,i);
-    b.disabled=!unlocked(i,book);
-    if(i>=304)b.title=b.textContent;
-    else if(i>=280)b.insertAdjacentHTML('beforeend','<small style="display:block">'+(milestones[i-280]?(b.disabled?'🔒 AI ':'✓ ')+milestones[i-280]+'局':'✓ 初期')+'</small>');
-    else b.insertAdjacentHTML('beforeend','<small style="display:block">'+(b.disabled?'🔒 ':'✓ ')+(needFor(i)?rankName(needFor(i))+(b.disabled?'で解放':'')+(i>=100&&i<280?' または学び'+Plus.target(i)+'件':''):'初期')+'</small>');
-    b.onclick=()=>{if(unlocked(i,book))inspect(i)};
-   });
+    preview.querySelectorAll('i').forEach(n=>face(n,i));
+   }
+   function renderGallery(){
+    const filter=genre.value;
+    const ids=filter==='pick'?[active(),...picks.filter(i=>i!==active())].slice(0,24):pools[mode].filter(i=>filter==='all'||group(i)===filter);
+    gallery.replaceChildren();
+    for(const i of ids){
+     const btn=document.createElement('button'),img=document.createElement('i');
+     btn.dataset.face=i;btn.setAttribute('aria-pressed','false');
+     btn.append(img,cast[i][0]);
+     if(mode){const hint=document.createElement('small');hint.textContent=condition(i);btn.append(hint)}
+     btn.onclick=()=>inspect(i);gallery.append(btn);face(img,i);
+    }
+    if(ids.length)inspect(ids.includes(active())?active():ids[0]);
+    else{gallery.textContent='すべて解放済みです。';preview.replaceChildren()}
+    body.scrollTop=0;
+   }
+   function switchMode(value){
+    mode=value;gallery.classList.toggle('unearned',!!mode);
+    el('faceReady').setAttribute('aria-pressed',String(!mode));
+    el('faceLocked').setAttribute('aria-pressed',String(!!mode));
+    genre.replaceChildren();
+    if(!mode)genre.add(new Option('おすすめ 24選','pick'));
+    genre.add(new Option(mode?'未解放をすべて見る':'使えるものをすべて見る','all'));
+    const counts=new Map();
+    for(const i of pools[mode])counts.set(group(i),(counts.get(group(i))||0)+1);
+    for(const [name,n] of counts)genre.add(new Option(name+'（'+n+'）',name));
+    renderGallery();
+   }
+   genre.onchange=renderGallery;
+   el('faceReady').onclick=()=>switchMode(0);
+   el('faceLocked').onclick=()=>switchMode(1);
+   switchMode(0);
   }
   if(!d.open)d.showModal();
   if(tab==='rooms')showRoomSample(current);

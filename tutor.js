@@ -15,16 +15,35 @@ function gain(s,m){
  for(let i=0;i<81;i++)if(E.attacks(n.b,m.to,i)&&(m.from<0||!E.attacks(s.b,m.from,i)))newSquares.push(i);
  return newSquares
 }
+// Detect actual rays opened by vacating a square. The first blocker is included.
+function openedLine(s,m,n=E.apply(s,m)){
+ if(m.from<0)return null;
+ for(let i=0;i<81;i++){
+  const piece=s.b[i];
+  if(i===m.from||piece*s.turn<=0||![2,6,7,14,15].includes(Math.abs(piece))||!E.attacks(s.b,i,m.from))continue;
+  const dx=Math.sign(m.from%9-i%9),dy=Math.sign(Math.floor(m.from/9)-Math.floor(i/9));
+  let end;
+  for(let x=m.from%9+dx,y=Math.floor(m.from/9)+dy;x>=0&&x<9&&y>=0&&y<9;x+=dx,y+=dy){
+   const j=9*y+x;
+   if(!E.attacks(n.b,i,j)||E.attacks(s.b,i,j))break;
+   end=j;if(n.b[j])break;
+  }
+  if(end!==undefined&&end!==m.to)return {piece:E.names[Math.abs(piece)],i,end};
+ }
+ return null;
+}
 function movePoint(s,m,line=[]){
  const notes=[],n=E.apply(s,m),t=E.names[Math.abs(n.b[m.to])];
  if(E.check(s))notes.push('王手を解除します。');
- if(s.b[m.to])notes.push(E.names[Math.abs(s.b[m.to])]+'を取って持ち駒にします。');
+ if(s.b[m.to])notes.push(E.names[Math.abs(s.b[m.to])]+'を取り、'+E.names[E.base(Math.abs(s.b[m.to]))]+'が持ち駒になります。');
  if(m.promote)notes.push(t+'に成ります。');
  if(E.check(n))notes.push(E.legal(n).length?'王手で応手を迫ります。':'王手に対する合法手がなく詰みです。');
+ const ray=openedLine(s,m,n);
+ if(ray)notes.push(coord(m.from)+'が空き、'+coord(ray.i)+'の'+ray.piece+'が'+coord(ray.end)+'まで利きます。');
  const squares=gain(s,m);
  for(const [side,verb] of [[-1,'を狙います。'],[1,'を支えます。'],[0,'に利きます。']]){
   const a=squares.filter(i=>Math.sign(n.b[i])*s.turn===side&&Math.abs(n.b[i])!==8);
-  if(a.length){notes.push(t+'が新たに'+a.slice(0,3).map(i=>coord(i)+(side?'の'+E.names[Math.abs(n.b[i])]:'')).join('・')+verb);break}
+  if(a.length&&(!ray||side)){notes.push(t+'が新たに'+a.slice(0,3).map(i=>coord(i)+(side?'の'+E.names[Math.abs(n.b[i])]:'')).join('・')+verb);break}
  }
  if(!notes.length){
   const reach=n.b.map((_,i)=>i).filter(i=>E.attacks(n.b,m.to,i));
