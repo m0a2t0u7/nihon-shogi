@@ -651,7 +651,7 @@ function detectCastle(b,side) {
       const file=Math.floor(sq/10), i=(sq%10-1)*9+(mirror?file-1:9-file);
       return side===1?i:80-i;
     });
-    if(cells.every((i,k)=>b[i]===side*shape[k][1])) return {name,cells};
+    if(cells.every((i,k)=>b[i]===side*shape[k][1])) return {name:mirror&&name==='美濃囲い'?'左美濃':name,cells};
   }
 }
 function occasion(before,s,m,mate) {

@@ -11,8 +11,8 @@ for(const row of S.rows.filter(x=>x.shapes)){
   s.h[1][6]=s.h[-1][6]=1;s.h[1][1]=1;s.turn=-1;
   for(const [k,v] of shape.filter(x=>x[1]>0)){
    const a=E.clone(s);a.turn=1;a.b[sq(k)]=row.name==='横歩取り'?-1:0;
-   const m={from:-1,drop:v,to:sq(k)};
-   if(S.detect(E,a,s,m,[{from:sq(79),to:sq(68)},{},{from:sq(28)},{},m]).has(row.name))ok=true;
+   const m={from:row.name==='新石田流'?sq(75):-1,drop:v,to:sq(k)};
+   if(S.detect(E,a,s,m,[{from:sq(79),to:sq(68)},{},{from:sq(26),to:sq(76)},{},m]).has(row.name))ok=true;
   }
  }
  assert(ok,row.name);done++;
