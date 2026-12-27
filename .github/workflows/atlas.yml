@@ -1,0 +1,17 @@
+name: Atlas checks
+on:
+  push:
+    paths: ['scroll.js', 'plus.js', 'tests/atlas_ui.py', '.github/workflows/atlas.yml']
+permissions:
+  contents: read
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node tests/formations.cjs && node tests/topics.cjs && node tests/scroll.cjs
+      - run: python -m pip install playwright==1.56.0
+      - run: python tests/atlas_ui.py

@@ -43,8 +43,8 @@ positions(0,`
 中原囲い 1 K69,G78,G59,S48,S79 ６九玉と５九金を下段に置き、７八金と４八銀で支える。
 エルモ囲い 1 K78,S68,G79 ７八玉の下を７九金、横を６八銀で守る。
 ミレニアム 2 K89,N77,S78,G79 桂を跳ねた跡に玉を収め、角筋をかわす。
-松尾流穴熊 3 K99,L98,S88,G78,G79,S89 四枚の金銀で隅の玉を包み込む。
-ビッグ４ 3 K99,S88,G78,S79,G89 四枚の金銀を密集させて玉を守る。
+松尾流穴熊 3 K99,L98,S88,G78,S79,G67 ８八銀と７九銀に、７八金と６七金を組み合わせる居飛車穴熊の代表形。
+ビッグ４ 3 K99,L98,S87,S77,G88,G78 ８七銀・７七銀の後ろを８八金・７八金で支える。金銀が２列に並ぶ四枚穴熊。
 串カツ囲い 2 K98,L99,S88,G78 香の上へ玉を置き、隅で守る。
 金開き 0 K59,G78,G38 玉の両側の金を左右へ開く。
 早囲い 1 K78,G68,S77,G58 玉を早く七八に移して囲いを整える。
@@ -62,11 +62,11 @@ positions(1,`
 角換わり早繰り銀 2 R28,S46,S77,P36 持ち角を生かしながら銀で速攻する。
 横歩取り 1 R34,P76,p84/R34,P76,p85/R34,P76,r86 二筋の歩交換後、飛車で三四の歩を取る。
 相掛かり 0 R26,r84/R26,r82,p85/R28,r84,P25 互いに居飛車で飛車先の歩を交換する形。
-引き飛車 0 R28,P76 飛車先の歩交換が済んだ形（2筋の歩が互いにない状態）で、飛車を深く2八へ引く。
+引き飛車 0 R28,p23/R28 飛車先の歩交換後、飛車を２八まで引く。図は相手が２三に歩を打って受けた例。
 浮き飛車 0 R26 飛車を六段目に浮かせて横に使う。
 ひねり飛車 2 R76,P75,S79/R76,P75,S68 ２筋で浮いた飛車を６段目から７筋へ回す例。
 右四間飛車 1 R48,P46 四筋に飛車を回して一点突破を狙う。
-右四間腰掛け銀 2 R48,P46,S56 四筋の歩を中央の銀で支える。
+右四間腰掛け銀 2 R48,P46,S56 ５六銀は４五に利く。４六の歩を４五へ突くと、銀がその歩を支える。
 右玉 1 K48,R29,G38/K38,R29,G48 玉を飛車側に構えて相手の狙いを外す。
 角換わり右玉 2 K48,R29,S77,G38 角交換後に右辺で玉を守る。
 矢倉棒銀 2 S77,G78,G67,S26,R28 矢倉の守りと飛車先の銀攻めを組み合わせる。
@@ -110,10 +110,10 @@ positions(3,`
 嬉野流 1 S68,B79,P77,R28,P57 初手▲６八銀で７九を空け、７七歩を動かさずに角を引く。
 アヒル戦法 2 R29,B89,P27,P77 飛車と角を下段へ引き、相手の攻めを待つ。
 筋違い角 2 B45,P76,R28 角交換後に異なる色の筋へ角を打つ代表形。
-パックマン 2 P46,B88,P77,R28 四筋の歩を早く突き、角の誘い込みを狙う。
+パックマン 2 P76,B88,p44 ▲７六歩に△４四歩と突き、８八の角で歩を取るように誘う後手の奇襲。
 端角戦法 1 B97,P96 角を端に上げて中央へ利かせる。
 地下鉄飛車 2 R19,L18,P16/R99,L98,P96/R19,L18,P15/R99,L98,P95 下段を通して飛車を端へ送る。
-角頭歩戦法 2 P86,B88,P77 角の正面にある歩を早く突く。
+角頭歩戦法 2 P86,B88,P76,p34/P86,B88,P77/P86,B88,P76 角の前の歩を早く突く。図は▲７六歩△３四歩▲８六歩の例。
 風車 2 R59,S47,S67,K38 飛車を下段に置き、左右への転換を狙う。
 右玉地下鉄飛車 3 K48,R99,L98 右に玉を置き、下段から逆の端を攻める。
 新石田流 2 R78,P74,B88,P67,p34,p85 早石田の出だしから、△８五歩に▲７四歩と仕掛ける代表形。
@@ -215,16 +215,30 @@ function detect(E,before,s,m,moves){
   const n=item.name;
   if(/角換わり|角交換|阪田流|ダイレクト|升田式/.test(n)&&!exchange)continue;
   if(n==='横歩取り'&&!(cap===1&&to===loc(34,false)))continue;
-  if(n==='引き飛車'&&(!s.h[side][1]||to!==loc(28,false)||b[loc(27,false)]===side||b[loc(23,false)]===-side))continue;
-  if(n==='角頭歩戦法'&&ply>6)continue;
+  if(n==='引き飛車'){
+   if(t!==7||to!==loc(28)||from<0||from%9!==to%9||rank<=y(from))continue;
+   const own=i=>i%2===(ply-1)%2;
+   if(!moves.some((v,i)=>own(i)&&v.from===loc(25)&&v.to===loc(24)&&
+      moves[i+1]?.from===loc(23)&&moves[i+1]?.to===loc(24)&&
+      moves[i+2]?.from===loc(28)&&moves[i+2]?.to===loc(24)))continue;
+  }
+  if(n==='角頭歩戦法'&&(ply>6||from!==loc(87)||to!==loc(86)))continue;
   if(n==='ひねり飛車'&&!moves.some((v,i)=>i%2===(ply-1)%2&&v.from===loc(26,false)&&v.to===loc(76,false)))continue;
   if(n==='早石田'&&b[loc(44,false)]===-side)continue;
-  if(n==='新石田流'&&(from!==loc(75,false)||to!==loc(74,false)))continue;
+  if(n==='新石田流'&&(side!==1||ply!==7||prev?.from!==loc(84)||prev.to!==loc(85)||from!==loc(75)||to!==loc(74)))continue;
   if(n==='端角戦法'&&b[loc(76,false)]===7*side&&b[loc(75,false)]===side)continue;
   if(n==='筋違い角'&&(!drop||t!==6))continue;
-  if(n==='パックマン'&&(side!==-1||ply!==2||a[loc(34,false)]!==1))continue;
+  if(n==='パックマン'){
+   // This diagram is always shown from Black's seat.
+   if(side===-1&&ply===2&&prev.from===loc(33)&&prev.to===loc(34)&&from===loc(67)&&to===loc(66))
+    hit(n,true,[to,loc(22),loc(34)]);
+   continue;
+  }
   
-  if(n==='嬉野流'&&!moves.some((m,i)=>i<3&&m.from===loc(79,false)&&m.to===loc(68,false)))continue;
+  if(n==='嬉野流'){
+   const first=moves[side===1?0:1];
+   if(first?.from!==loc(79)||first.to!==loc(68))continue;
+  }
   if(n==='相振り飛車'){
    const us=b.indexOf(side*7),them=b.indexOf(-side*7);
    if(us>=0&&them>=0&&at(us)%9<=4&&at(them)%9>=4&&to===us)hit(n,true,[us,them]);
