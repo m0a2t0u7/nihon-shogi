@@ -686,3 +686,9 @@ body:has(#mateInfo) #toast:not(.show){transition:none;visibility:hidden}
 @media(min-width:900px){
  #lobby .fujiTop #personal{flex:0 1 calc(53% - 125px);margin-right:auto}
 }
+
+body #mateInfo strong{align-items:center;gap:6px;justify-content:flex-start}
+body #mateInfo strong::after{margin-inline-start:auto}
+body #mateInfo .mateBadge{background:#942528;color:white;padding:0 8px;border-radius:5px;font-size:13px;white-space:nowrap}
+body #modalBody #gameQuery{padding-inline:10px;font-size:16px}
+body #modalBody #gameCount{line-height:1.55;overflow-wrap:anywhere;height:auto}

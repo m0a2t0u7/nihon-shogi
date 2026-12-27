@@ -96,7 +96,7 @@ $('hint').disabled=!playable()||!!lesson;$('hint').title='ヒントを使うと�
 $('recordTitle').textContent=lesson?lesson.kind==='castle'?'手順のお手本':'詰みの練習':'棋譜';let moves=lesson?lesson.moves:game.moves,states=lesson?lesson.states:game.states,idx=lesson?lesson.index:review??moves.length;
 $('record').innerHTML=moves?.length?moves.map((m,i)=>`<button class="recordrow ${idx===i+1?'current':''}" data-ply="${i+1}"><small>${i+1}</small><span><i class="moveSide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 L14.5 14 H1.5 Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" fill="${states[i].turn===1?'currentColor':'none'}"/></svg><span>${states[i].turn===1?'▲':'△'}</span></i> ${notation(states[i],m)}</span></button>`).join(''):`<p class="empty">${lesson?'持ち駒も使えます。<br>玉の逃げ道をよく見ましょう。':'最初の一手から、<br>対局の記録がここに残ります。'}</p>`;
 $('position').textContent=lesson?`${idx} / ${moves?.length||0}`:review===null?'現在の局面':`${review} / ${moves.length}`;$('first').disabled=idx===0||lesson?.kind==='puzzle';$('prev').disabled=$('first').disabled;$('next').disabled=idx===(moves?.length||0)||lesson?.kind==='puzzle';$('last').disabled=$('next').disabled;$('returnGame').hidden=!lesson&&review===null;
-$('hintPanel').hidden=!hintLine&&!engineError;if(engineError){$('hintPanel').innerHTML='<span>AIの思考を完了できませんでした。</span><button id="retryAI">もう一度考える</button>';$('retryAI').onclick=()=>{engineError=false;render();if(game.state.turn!==game.human)maybeAI();else $('hint').click()}} if(hintLine?.length){const kids=window.Plus?.kids?.();$('hintPanel').innerHTML=`<div class="hint-head"><strong>${kids?'おすすめ：':'最善手候補：'}${notation(game.state,hintLine[0])}</strong><small class="enginecredit">内蔵AIの読み</small></div><div class="hint-explain"><b>${kids?'かいせつ：':'解説：'}</b>${movePoint(game.state,hintLine[0],hintLine)}</div><div class="hint-actions"><button id="showPV">${kids?'よみすじ':'読み筋を見る'}</button><button id="applyHint">${kids?'このてをさす':'この手を指す'}</button></div>`;$('showPV').onclick=showPV;$('applyHint').onclick=()=>{if(playable()&&hintOrigin===E.key(game.state)&&hintLine?.[0]){game.assisted=true;makeMove(hintLine[0])}}}
+$('hintPanel').hidden=!hintLine&&!engineError;if(engineError){$('hintPanel').innerHTML='<span>AIの思考を完了できませんでした。</span><button id="retryAI">もう一度考える</button>';$('retryAI').onclick=()=>{engineError=false;render();if(game.state.turn!==game.human)maybeAI();else $('hint').click()}} if(hintLine?.length){const kids=window.Plus?.kids?.();$('hintPanel').innerHTML=`<div class="hint-head"><strong>${kids?'おすすめ：':'最善手候補：'}${notation(game.state,hintLine[0])}${hintLine[0].from<0?'':'（'+coord(hintLine[0].from)+'から）'}</strong><small class="enginecredit">内蔵AIの読み</small></div><div class="hint-explain"><b>${kids?'かいせつ：':'解説：'}</b>${movePoint(game.state,hintLine[0],hintLine)}</div><div class="hint-actions"><button id="showPV">${kids?'よみすじ':'読み筋を見る'}</button><button id="applyHint">${kids?'このてをさす':'この手を指す'}</button></div>`;$('showPV').onclick=showPV;$('applyHint').onclick=()=>{if(playable()&&hintOrigin===E.key(game.state)&&hintLine?.[0]){game.assisted=true;makeMove(hintLine[0])}}}
 $('sound').textContent=sound?(window.Plus?.kids?.()?'おと ON':'音 ON'):(window.Plus?.kids?.()?'おと OFF':'音 OFF');$('sound').setAttribute('aria-label',sound?'音をオフにする':'音をオンにする');$('playNav').classList.toggle('active',!lesson);$('learnNav').classList.toggle('active',!!lesson);applyKidsMode();renderStudio();renderTutor();Salon.faces();window.Plus?.paint();window.Plus?.topicBar();
  paintRematch();RecordReview.paint();paintPuzzle();
  if(lesson&&lesson.kind!=='trial'){
@@ -1062,13 +1062,16 @@ function maybeAI(){if(Plus.turn())return;if(game.mode!=='ai'||game.state.turn===
 function steppedHint(s,r){
  const line=verifiedLine(s,r),m=line[0];if(!m)return toast('合法な候補を取得できませんでした。');
  const idea=E.check(s)?'まず王手を防ぎましょう。':E.check(E.apply(s,m))?'王手をかける方法を探しましょう。':s.b[m.to]?'取りに行ける相手の駒があります。':m.promote?'駒を成れる場所を探しましょう。':m.from<0?'持ち駒を使える場所を考えましょう。':gain(s,m).some(i=>s.b[i]*s.turn>0&&Math.abs(s.b[i])!==8)?'味方の駒に新しくひもを付ける（守りを増やす）手を探しましょう。':gain(s,m).some(i=>s.b[i]*s.turn<0)?'相手の駒に新たに利きを向ける手を探しましょう。':'動かした後、どのマスに利くかを考えましょう。';
- const reveal=()=>{if(!playable()||game.state!==s)return;hintLine=line;hintEngine=r.engine||'internal';hintOrigin=E.key(s);hintMarks=[m.from,m.to];render()};
+ const originKey=E.key(s);
+ const stillCurrent=()=>playable()&&game.state===s&&E.key(game.state)===originKey;
+ const reveal=()=>{if(!stillCurrent())return;hintLine=line;hintEngine=r.engine||'internal';hintOrigin=E.key(s);hintMarks=[m.from,m.to];render()};
  if(extras.steps===false)return reveal();
  modal('ヒント　1 / 3','<section class="hy"><h3>考え方</h3><p>'+idea+'</p><p id="hintPieceLab"></p><button id="hintNextLab" class="primary full">動かす駒を見る</button><button class="outline full" id="hintCloseLab">自分で考える</button></section>');
  $('hintCloseLab').onclick=()=>$('modal').close();
  $('hintNextLab').onclick=()=>{
+  if(!stillCurrent()){$('modal').close();return}
   $('modalTitle').textContent='ヒント　2 / 3';
-  $('hintPieceLab').textContent=m.from<0?'持ち駒の'+E.names[m.drop]+'を打ちます。':'出発点は'+coord(m.from)+'。動かす駒は'+E.names[Math.abs(s.b[m.from])]+'です。';
+  $('hintPieceLab').textContent=m.from<0?'持ち駒の'+E.names[m.drop]+'を打ちます。':'盤上の'+coord(m.from)+'にいる'+E.names[Math.abs(s.b[m.from])]+'を動かします。';
   $('hintNextLab').textContent='3 / 3　推奨手と解説を見る';
   $('hintNextLab').onclick=()=>{$('modal').close();reveal()}
  }
@@ -1446,7 +1449,13 @@ function paintPuzzle(){
  const info=document.createElement('button');info.id='mateInfo';info.setAttribute('aria-live','polite');
  info.title='タップで解説を開く';
  const headline=document.createElement('strong'),message=document.createElement('span');
- headline.textContent=f.won?'正解！ 詰み':f.checked?'まだ詰みません':'もう一歩';
+ headline.textContent=f.won?'正解！':f.checked?'まだ詰みません':'もう一歩';
+ if(f.won){
+  const badge=document.createElement('b');
+  badge.className='mateBadge';
+  badge.textContent=(f.n.turn===-1?'先手':'後手')+' 詰み';
+  headline.append(badge);
+ }
  message.textContent=f.text;
  info.append(headline,message);
  info.onclick=()=>{
