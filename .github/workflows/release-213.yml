@@ -1,4 +1,4 @@
-name: Publish signed NihonShogi v2.21.6
+name: Publish signed NihonShogi v2.21.7
 on:
   push:
     branches: [main]
@@ -18,5 +18,5 @@ jobs:
         run: |
           set -eu
           python3 android-release/assemble.py
-          echo "7dca51aa6b21676ef9e5e19dea663e8a6c90cd840df8ff182bf750a022620e36  NihonShogi-v2.21.6.apk" | sha256sum -c -
-          gh release create v2.21.6 NihonShogi-v2.21.6.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.6' --notes 'アイコンと背景を各100種類追加。'
+          echo "adfaa7e22fd8128e7e1fadf72a7bfd23367680c48d5d2d65b8b805636c2e52ad  NihonShogi-v2.21.7.apk" | sha256sum -c -
+          gh release create v2.21.7 NihonShogi-v2.21.7.apk --target "$GITHUB_SHA" --title '将棋日和 v2.21.7' --notes '苦手に保存と自動復習を区別し、復元時の重複を整理。詰将棋470問の出題順、練習の戦績集計、対局再開とAndroidのファイル操作を改善しました。'
