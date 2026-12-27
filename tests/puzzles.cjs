@@ -47,8 +47,10 @@ for(const [depth,list] of Object.entries(practiceIds)){
   }
   if(line.length!==+depth)f.push('depth');
   let t=s;
+  record.defences=[];
   for(let j=0;j<line.length;j++){
    const m=line[j],leg=E.legal(t);
+   if(j%2===1)record.defences.push({choices:leg.length,king:m.from===t.b.indexOf(-8),drop:m.from<0});
    if(!leg.some(l=>eq(m,l)))f.push('illegal'+j);
    if(j%2===0){
     let wins=leg.filter(v=>win(t,v,line.length-j));record.wins.push(wins);
@@ -72,6 +74,18 @@ for(const [depth,list] of Object.entries(practiceIds)){
  for(let key of ['exact','shape','king','piece','kind','motif']){
   let r=rows.map(t=>t[key]);console.log(key,new Set(r).size,'adjacent',r.filter((v,i)=>i&&r[i-1]===v).length);
  }
+ // Compare lines relative to the starting king. Preserve the kind of the
+ // first piece, drops and promotions. This is not a tactical-equivalence test.
+ const relative=({line,king,piece},axis)=>{
+  const [x,y]=coord(king);
+  const offset=i=>i<0?null:[axis*(i%9-x),Math.floor(i/9)-y];
+  return JSON.stringify([piece,line.map(m=>[offset(m.from),offset(m.to),m.drop||0,!!m.promote])]);
+ };
+ const codes=rows.map(r=>[relative(r,1),relative(r,-1)].sort()[0]);
+ const replies=rows.flatMap(r=>r.defences);
+ console.log('relative lines',new Set(codes).size,'defences',replies.length,
+  'forced',replies.filter(d=>d.choices===1).length,
+  'king moves',replies.filter(d=>d.king).length,'drops',replies.filter(d=>d.drop).length);
  assert.equal(rows.length,({1:300,3:103,5:67})[depth]);
  assert.equal(new Set(rows.map(t=>t.shape)).size,rows.length);
  for(const row of rows){
@@ -88,4 +102,5 @@ for(const [depth,list] of Object.entries(practiceIds)){
 
 assert.equal(castleDefs.length,41);
 assert.equal(new Set(ids).size,470);
+assert.equal(new Set(info.map(x=>x.shape)).size,470);
 assert.equal(new Set(ids.map(i=>puzzleDefs[i][0])).size,470);

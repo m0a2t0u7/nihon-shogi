@@ -37,4 +37,4 @@ python3 tests/bookmarks.py
 
 - `app.js` と `home.js` が対局進行と各画面、`plus.js` が稽古・復習・追加設定を担当します。
 - `engine.js` が合法手と探索、`session.js` と `backup.js` が棋譜の保存と復元を担当します。
-- [Android版の更新手順](ANDROID-UPDATE.md) ・ [同梱のApache License 2.0](assets/AndroidX-LICENSE.txt)
+- [v2.21.7 の検証結果](VERIFICATION-2.21.7.md) ・ [Android版の更新手順](ANDROID-UPDATE.md) ・ [同梱のApache License 2.0](assets/AndroidX-LICENSE.txt)
