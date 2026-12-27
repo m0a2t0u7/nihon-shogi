@@ -1661,7 +1661,7 @@ function shapeBoard(item,mini=false){
    const p=grid[rr*9+cc];
    cells+='<span class="miniCell'+(p?' hasPiece':'')+(p<0?' rev':'')+'">'+(p?E.names[Math.abs(p)]:'')+'</span>';
   }
-  return '<span class="atlasMini" style="grid-template-columns:repeat('+cols+',1fr)" aria-hidden="true">'+cells+'</span>';
+  return '<span class="atlasMini" style="width:'+(cols*17+3)+'px;grid-template-columns:repeat('+cols+',minmax(0,1fr))" aria-hidden="true">'+cells+'</span>';
  }
  let cells='';
  for(let i=0;i<81;i++){

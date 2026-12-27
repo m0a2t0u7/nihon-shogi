@@ -692,3 +692,14 @@ body #mateInfo strong::after{margin-inline-start:auto}
 body #mateInfo .mateBadge{background:#942528;color:white;padding:0 8px;border-radius:5px;font-size:13px;white-space:nowrap}
 body #modalBody #gameQuery{padding-inline:10px;font-size:16px}
 body #modalBody #gameCount{line-height:1.55;overflow-wrap:anywhere;height:auto}
+
+/* A long technique name must size its row, including the rarity label. */
+#codexBook .scrollList {grid-auto-rows:max-content}
+#codexBook .scrollList button {height:auto;white-space:normal;line-height:1.45;padding-block:9px;text-wrap:balance}
+/* Preserve the complete board when a card is narrower than nine files. */
+.reader .volumes .atlasMini {min-width:0;flex-shrink:0;text-shadow:none}
+.reader .volumes .atlasMini .miniCell {min-width:0;width:100%;max-width:16px;justify-self:center}
+.reader .volumes button[id^="info"] > span:last-child {
+ background:rgba(13,25,22,.86);color:#fff9ec;border-radius:5px;
+ padding:2px 5px;max-width:100%;text-wrap:balance;overflow-wrap:anywhere;text-shadow:none;
+}

@@ -158,7 +158,7 @@ dialog .modalhead .iconbtn{margin-inline-start:auto;box-sizing:border-box;width:
 #trend button:is(:hover,[aria-current]) b{outline:2px solid white}
 #trend b:is(.loss,.warn){width:24px;height:24px;line-height:20px;font-size:18px;background:#bf3835}
 #trend b.warn{background:#ffca59;color:#422800}
-#trend small{position:absolute;top:36px;color:white;font-size:12px}
+#trend small{position:absolute;top:32px;color:white;font-size:12px;line-height:1}
 #trend .flags{display:grid;gap:5px;max-height:155px;overflow:auto}
 #trend .flags button{min-height:44px}
 #trend #overview{height:72px;background:#11231e;border-radius:10px;cursor:pointer;margin-bottom:5px}#trend .flags button{background:#493725;color:#ffdead;border-radius:9px}
