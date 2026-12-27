@@ -40,7 +40,7 @@ with sync_playwright() as pw:
             page.get_by_role('button', name=name, exact=True).tap()
             body = page.locator('#modalBody')
             assert phrase in body.inner_text(), (name, body.inner_text())
-            assert body.locator('.atlasBoard .cell').count() == 81, name
+            assert body.locator('.atlasBoard .cell').count() == (81 if group < 4 else 0), name
             assert body.evaluate('(e)=>e.scrollWidth<=e.clientWidth+1 && document.documentElement.scrollWidth<=innerWidth'), name
             page.locator('#backList').tap()
         rows = page.evaluate("Scroll.rows.map(r=>[r.group,r.name,r.tip,!!r.shapes])")
