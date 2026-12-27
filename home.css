@@ -720,3 +720,10 @@ body #modalBody #gameCount{line-height:1.55;overflow-wrap:anywhere;height:auto}
  content:"";height:20px;
  background:#f6cf80 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7 9V7a3 3 0 0 1 6 0v2' fill='none' stroke='%2336220a' stroke-width='1.7'/%3E%3Crect x='5' y='8' width='10' height='8' rx='2' fill='%2336220a'/%3E%3C/svg%3E") center/contain no-repeat;
 }
+
+#lobby .fujiWrap .homeVersion{
+ position:absolute;z-index:3;left:4%;bottom:9%;pointer-events:none;
+ padding:3px 10px;border:1px solid #dfbf78;border-radius:20px;
+ background:#102923f5;color:#ffebba;font:600 14px/1.3 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap
+}

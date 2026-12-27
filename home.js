@@ -202,7 +202,16 @@
    art.setAttribute('aria-hidden','true');
    home.querySelector('.myBanner').prepend(art);
    decorate(art,theme,false);
-  }else decorate(home.querySelector('.dawn'),theme);
+  }else{
+   const hero=home.querySelector('.dawn');
+   decorate(hero,theme);
+   const badge=document.createElement('span');
+   const version=document.querySelector('meta[name="application-version"]').content;
+   badge.className='homeVersion';
+   badge.textContent='v'+version;
+   hero.append(badge);
+   hero.setAttribute('aria-label',hero.getAttribute('aria-label')+'　バージョン '+version);
+  }
   const bind=(id,fn)=>{if($(id))$(id).onclick=fn};
   const click=id=>()=>$(id).click();
   bind('personal',mine?Salon.myIcon:()=>draw(true));
